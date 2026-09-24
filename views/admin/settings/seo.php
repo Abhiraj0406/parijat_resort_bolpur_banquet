@@ -1,13 +1,13 @@
-﻿<?php
+<?php
 // admin/seo_settings.php
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = __DIR__.'/../assets/uploads/';
+$uploadDir = ROOT_PATH . '/uploads/';
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $newFileName = 'og_' . bin2hex(random_bytes(5)) . '_' . time() . '.' . $ext;
                 if (move_uploaded_file($fileTmp, $uploadDir . $newFileName)) {
-                    $og_image_path = 'assets/uploads/' . $newFileName;
+                    $og_image_path = 'uploads/' . $newFileName;
                 }
             }
         }

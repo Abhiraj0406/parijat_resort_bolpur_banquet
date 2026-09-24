@@ -1,13 +1,13 @@
-﻿<?php
+<?php
 // admin/banquet.php
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = __DIR__.'/../assets/uploads/banquet/';
+$uploadDir = ROOT_PATH . '/uploads/banquet/';
 
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newFileName = 'banquet_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                 $destination = $uploadDir . $newFileName;
                 if (move_uploaded_file($fileTmp, $destination)) {
-                    $image_path = 'assets/uploads/banquet/' . $newFileName;
+                    $image_path = 'uploads/banquet/' . $newFileName;
                 }
             }
         }

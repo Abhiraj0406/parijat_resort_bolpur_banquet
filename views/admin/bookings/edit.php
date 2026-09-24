@@ -1,9 +1,9 @@
-﻿<?php
+<?php
 $page_title = "Edit Reservation - Parijat Resort Bolpur";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH above
 
 if (!isset($_GET['id']) || !ctype_digit($_GET['id'])) {
     echo '<div class="container my-5"><div class="alert alert-danger" role="alert">Invalid reservation ID.</div></div>';

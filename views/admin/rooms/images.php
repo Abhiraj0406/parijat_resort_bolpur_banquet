@@ -1,13 +1,13 @@
-﻿<?php
+<?php
 // admin/room_images.php
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = __DIR__.'/../assets/uploads/rooms/';
+$uploadDir = ROOT_PATH . '/uploads/rooms/';
 
 // Ensure upload directory exists
 if (!is_dir($uploadDir)) {
@@ -29,7 +29,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
                     // Delete actual file
-                    $filePath = __DIR__.'/../' . ltrim($img['image_path'], '/');
+                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
                     if (file_exists($filePath)) {
                         unlink($filePath);
                     }
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $newFileName = bin2hex(random_bytes(10)) . '_' . time() . '.' . $ext;
                 $destination = $uploadDir . $newFileName;
-                $dbPath = 'assets/uploads/rooms/' . $newFileName;
+                $dbPath = 'uploads/rooms/' . $newFileName;
                 
                 if (move_uploaded_file($fileTmp, $destination)) {
                     // Insert into DB
@@ -179,7 +179,7 @@ $csrfToken = generate_csrf_token();
                         <?php foreach ($images as $img): ?>
                         <div class="col-md-4 mb-4">
                             <div class="card h-100">
-                                <img src="../<?php echo htmlspecialchars($img['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="height: 150px; object-fit: cover;">
+                                <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="height: 150px; object-fit: cover;">
                                 <div class="card-body p-2">
                                     <h6 class="card-title mb-1"><?php echo htmlspecialchars($img['category_name']); ?></h6>
                                     <p class="card-text small text-muted mb-2">Order: <?php echo $img['sort_order']; ?></p>

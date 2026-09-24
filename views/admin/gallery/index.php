@@ -1,13 +1,13 @@
-﻿<?php
+<?php
 // admin/gallery.php
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = __DIR__.'/../assets/uploads/gallery/';
+$uploadDir = ROOT_PATH . '/uploads/gallery/';
 
 // Ensure upload directory exists
 if (!is_dir($uploadDir)) {
@@ -29,7 +29,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 $delStmt = $pdo->prepare("DELETE FROM gallery WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
                     // Delete actual file
-                    $filePath = __DIR__.'/../' . ltrim($img['image_path'], '/');
+                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
                     if (file_exists($filePath)) {
                         unlink($filePath);
                     }
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $newFileName = bin2hex(random_bytes(10)) . '_' . time() . '.' . $ext;
                 $destination = $uploadDir . $newFileName;
-                $dbPath = 'assets/uploads/gallery/' . $newFileName;
+                $dbPath = 'uploads/gallery/' . $newFileName;
                 
                 if (move_uploaded_file($fileTmp, $destination)) {
                     // Insert into DB
@@ -181,7 +181,7 @@ $csrfToken = generate_csrf_token();
                         <?php foreach ($images as $img): ?>
                         <div class="col-lg-4 col-md-6 mb-3">
                             <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden">
-                                <img src="../<?php echo htmlspecialchars($img['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['caption']); ?>" style="height: 180px; object-fit: cover;">
+                                <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['caption']); ?>" style="height: 180px; object-fit: cover;">
                                 <div class="card-body p-3 d-flex flex-column">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <?php if ($img['category']): ?>

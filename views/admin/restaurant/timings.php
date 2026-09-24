@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 // admin/restaurant_timings.php
-require_once __DIR__.'/../includes/config.php';
+// config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/admin/layouts/header.php';

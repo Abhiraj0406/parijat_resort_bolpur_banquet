@@ -37,7 +37,7 @@ if (empty($gallery_images)) {
         ['image_path' => 'image/gallery/08.jpg', 'caption' => 'Beautiful Resort Courtyard'],
         ['image_path' => 'image/gallery/09.jpg', 'caption' => 'Resort Path at Sunset'],
         ['image_path' => 'image/gallery/10.jpg', 'caption' => 'Main Building Exterior'],
-        ['image_path' => 'image/hall1.jpg', 'caption' => 'Banquet Hall Interior'],
+        ['image_path' => 'assets/images/hall1.jpg', 'caption' => 'Banquet Hall Interior'],
         ['image_path' => 'image/pool1.jpg', 'caption' => 'Swimming Pool Deck'],
         ['image_path' => 'image/pool3.jpg', 'caption' => 'Night View of Pool'],
         ['image_path' => 'image/pool4.jpg', 'caption' => 'Pool at Night'],
@@ -138,26 +138,16 @@ if (empty($gallery_images)) {
                 <div class="glass-card p-3 w-100 h-100 d-flex align-items-center justify-content-center">
                     <div id="aboutResortCarousel" class="carousel slide carousel-fade w-100 h-100" data-ride="carousel" data-interval="3500" data-pause="false" style="border-radius: 12px; overflow: hidden; min-height: 380px;">
                         <ol class="carousel-indicators" style="margin-bottom: 15px;">
-                            <li data-target="#aboutResortCarousel" data-slide-to="0" class="active"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="1"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="2"></li>
+                            <?php foreach ($gallery_images as $i => $img): ?>
+                                <li data-target="#aboutResortCarousel" data-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>"></li>
+                            <?php endforeach; ?>
                         </ol>
                         <div class="carousel-inner h-100" style="border-radius: 12px; min-height: 380px;">
-                            <div class="carousel-item active h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide_1.jpg" alt="Parijat Resort Deluxe Room" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide1.jpg" alt="Modern Bathroom Amenities" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide2.jpg" alt="Resort Swimming Pool & Greenery" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide3.jpg" alt="Resort Swimming Pool & Greenery" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide4.jpg" alt="Resort Swimming Pool & Greenery" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
+                            <?php foreach ($gallery_images as $i => $img): ?>
+                                <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?> h-100">
+                                    <img class="d-block w-100 h-100" src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort View'); ?>" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                                </div>
+                            <?php endforeach; ?>
                         </div>
                         <a class="carousel-control-prev" href="#aboutResortCarousel" role="button" data-slide="prev" style="width: 12%; opacity: 0.85;">
                             <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 18px;"></span>
@@ -192,132 +182,42 @@ if (empty($gallery_images)) {
             <div class="col-lg-6 col-md-12 mb-5" data-aos="fade-up" data-aos-delay="<?php echo $delay; ?>">
                 <div class="card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
                     <div class="position-relative" style="height: 280px; overflow: hidden; border-radius: 12px 12px 0 0;">
-                        <?php if ($room['id'] == 1): ?>
-                            <!-- Image Slider for Deluxe Cottage Room -->
-                            <div id="homeRoomCarousel1" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
+                        <?php 
+                            // Fetch dynamic images for this room
+                            $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
+                            $stmt_imgs->execute([$room['id']]);
+                            $room_images_list = $stmt_imgs->fetchAll();
+                            $carousel_id = "homeRoomCarousel" . $room['id'];
+                            
+                            if (count($room_images_list) > 1):
+                        ?>
+                            <!-- Dynamic Image Slider -->
+                            <div id="<?php echo $carousel_id; ?>" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
                                 <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
-                                    <li data-target="#homeRoomCarousel1" data-slide-to="0" class="active"></li>
-                                    <li data-target="#homeRoomCarousel1" data-slide-to="1"></li>
-                                    <li data-target="#homeRoomCarousel1" data-slide-to="2"></li>
+                                    <?php foreach ($room_images_list as $i => $img): ?>
+                                        <li data-target="#<?php echo $carousel_id; ?>" data-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>"></li>
+                                    <?php endforeach; ?>
                                 </ol>
                                 <div class="carousel-inner h-100">
-                                    <div class="carousel-item active h-100">
-                                        <img src="image/cottage_slide1.jpg" alt="Deluxe Cottage Room" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/cottage_slide2.jpg" alt="Deluxe Cottage Room Side View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/cottage_slide3.jpg" alt="Deluxe Cottage Bathroom with Geyser" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
+                                    <?php foreach ($room_images_list as $i => $img): ?>
+                                        <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?> h-100">
+                                            <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                                        </div>
+                                    <?php endforeach; ?>
                                 </div>
-                                <a class="carousel-control-prev" href="#homeRoomCarousel1" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
+                                <a class="carousel-control-prev" href="#<?php echo $carousel_id; ?>" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
                                     <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
                                     <span class="sr-only">Previous</span>
                                 </a>
-                                <a class="carousel-control-next" href="#homeRoomCarousel1" role="button" data-slide="next" style="width: 15%; z-index: 4;">
+                                <a class="carousel-control-next" href="#<?php echo $carousel_id; ?>" role="button" data-slide="next" style="width: 15%; z-index: 4;">
                                     <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
                                     <span class="sr-only">Next</span>
                                 </a>
                             </div>
-                        <?php elseif ($room['id'] == 2): ?>
-                            <!-- Image Slider for Deluxe Premium Ground Floor -->
-                            <div id="homeRoomCarousel2" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
-                                <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
-                                    <li data-target="#homeRoomCarousel2" data-slide-to="0" class="active"></li>
-                                    <li data-target="#homeRoomCarousel2" data-slide-to="1"></li>
-                                    <li data-target="#homeRoomCarousel2" data-slide-to="2"></li>
-                                    <li data-target="#homeRoomCarousel2" data-slide-to="3"></li>
-                                </ol>
-                                <div class="carousel-inner h-100">
-                                    <div class="carousel-item active h-100">
-                                        <img src="image/ground_slide1.jpg" alt="Deluxe Premium Ground Floor Bed View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/ground_slide2.jpg" alt="Deluxe Premium Ground Floor Room" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/ground_slide3.jpg" alt="Modern Bathroom with Shower & Geyser" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/ground_slide4.jpg" alt="Luxury Bathroom Wash Basin" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                </div>
-                                <a class="carousel-control-prev" href="#homeRoomCarousel2" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Previous</span>
-                                </a>
-                                <a class="carousel-control-next" href="#homeRoomCarousel2" role="button" data-slide="next" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Next</span>
-                                </a>
-                            </div>
-                        <?php elseif ($room['id'] == 3): ?>
-                            <!-- Image Slider for Deluxe Premium First Floor -->
-                            <div id="homeRoomCarousel3" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
-                                <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
-                                    <li data-target="#homeRoomCarousel3" data-slide-to="0" class="active"></li>
-                                    <li data-target="#homeRoomCarousel3" data-slide-to="1"></li>
-                                    <li data-target="#homeRoomCarousel3" data-slide-to="2"></li>
-                                    <li data-target="#homeRoomCarousel3" data-slide-to="3"></li>
-                                </ol>
-                                <div class="carousel-inner h-100">
-                                    <div class="carousel-item active h-100">
-                                        <img src="image/first_slide1.jpg" alt="Deluxe Premium First Floor Master Bed" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/first_slide2.jpg" alt="Deluxe Premium First Floor Side View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/first_slide3.jpg" alt="Deluxe Premium First Floor with Balcony View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/first_slide4.jpg" alt="Modern Bathroom with Geyser" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                </div>
-                                <a class="carousel-control-prev" href="#homeRoomCarousel3" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Previous</span>
-                                </a>
-                                <a class="carousel-control-next" href="#homeRoomCarousel3" role="button" data-slide="next" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Next</span>
-                                </a>
-                            </div>
-                        <?php elseif ($room['id'] == 4): ?>
-                            <!-- Image Slider for Family Premium Four Sharing -->
-                            <div id="homeRoomCarousel4" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
-                                <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
-                                    <li data-target="#homeRoomCarousel4" data-slide-to="0" class="active"></li>
-                                    <li data-target="#homeRoomCarousel4" data-slide-to="1"></li>
-                                    <li data-target="#homeRoomCarousel4" data-slide-to="2"></li>
-                                    <li data-target="#homeRoomCarousel4" data-slide-to="3"></li>
-                                </ol>
-                                <div class="carousel-inner h-100">
-                                    <div class="carousel-item active h-100">
-                                        <img src="image/family_slide1.jpg" alt="Family Premium Suite Double Bed View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/family_slide2.jpg" alt="Family Suite Two Beds Layout" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/family_slide3.jpg" alt="Family Suite Wardrobe and TV View" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="image/family_slide4.jpg" alt="Modern Bathroom with Geyser" class="w-100 h-100" style="object-fit: cover;">
-                                    </div>
-                                </div>
-                                <a class="carousel-control-prev" href="#homeRoomCarousel4" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Previous</span>
-                                </a>
-                                <a class="carousel-control-next" href="#homeRoomCarousel4" role="button" data-slide="next" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Next</span>
-                                </a>
-                            </div>
+                        <?php elseif (count($room_images_list) == 1): ?>
+                            <img src="<?php echo base_url(htmlspecialchars($room_images_list[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($room_images_list[0]['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                         <?php else: ?>
-                            <img src="<?php echo !empty($room['custom_image']) ? htmlspecialchars($room['custom_image']) : 'image/room1.jpg'; ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                            <img src="<?php echo base_url(!empty($room['custom_image']) ? htmlspecialchars($room['custom_image']) : 'image/room1.jpg'); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                         <?php endif; ?>
                         
                         <div class="position-absolute" style="top: 15px; left: 15px; display: flex; flex-direction: column; z-index: 5;">
@@ -500,7 +400,7 @@ if (empty($gallery_images)) {
             <!-- Dining -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="image/dining_out.jpg" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url(htmlspecialchars($gallery_images[0]['image_path'] ?? 'assets/images/dining_out.jpg')); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Labanya's Heshel Ghar</h4>
@@ -514,7 +414,7 @@ if (empty($gallery_images)) {
             <!-- Banquet -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="250">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo !empty($banquet['image_path']) ? htmlspecialchars($banquet['image_path']) : 'image/hall1.jpg'; ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo !empty($banquet['image_path']) ? htmlspecialchars($banquet['image_path']) : 'assets/images/hall1.jpg'; ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Grand Banquet & Lawns</h4>
@@ -528,7 +428,7 @@ if (empty($gallery_images)) {
             <!-- Pool & Nature -->
             <div class="col-lg-4 col-md-6 mb-4 mx-auto" data-aos="fade-up" data-aos-delay="400">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="image/pool1.jpg" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url(htmlspecialchars($gallery_images[1]['image_path'] ?? 'assets/images/pool1.jpg')); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Swimming Pool & Gardens</h4>
@@ -775,5 +675,8 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 <?php require_once ROOT_PATH . '/views/layouts/footer.php'; ?>
+
+
+
 
 
