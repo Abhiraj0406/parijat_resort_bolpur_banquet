@@ -68,68 +68,65 @@ class Router {
         // Global variables for page views
         global $site_settings;
 
-        // Route Table Mapping
+        // Route Table Mapping – All views load from views/ directory
         switch ($path) {
             case '':
             case 'home':
             case 'index':
                 $current_page = 'home';
-                // Serve homepage
-                if (file_exists(ROOT_PATH . '/views/home.php')) {
-                    require ROOT_PATH . '/views/home.php';
-                }
+                require ROOT_PATH . '/views/user/home/index.php';
                 break;
 
             case 'about':
             case 'about-us':
                 $current_page = 'about';
-                require ROOT_PATH . '/about.php';
+                require ROOT_PATH . '/views/user/about/index.php';
                 break;
 
             case 'accomodation':
             case 'accommodation':
             case 'rooms':
                 $current_page = 'accomodation';
-                require ROOT_PATH . '/accomodation.php';
+                require ROOT_PATH . '/views/user/accommodation/index.php';
                 break;
 
             case 'dining':
             case 'restaurant':
                 $current_page = 'dining';
-                require ROOT_PATH . '/dining.php';
+                require ROOT_PATH . '/views/user/dining/index.php';
                 break;
 
             case 'banquet':
             case 'events':
             case 'hall':
                 $current_page = 'banquet';
-                require ROOT_PATH . '/banquet.php';
+                require ROOT_PATH . '/views/user/banquet/index.php';
                 break;
 
             case 'gallery':
             case 'photos':
                 $current_page = 'gallery';
-                require ROOT_PATH . '/gallery.php';
+                require ROOT_PATH . '/views/user/gallery/index.php';
                 break;
 
             case 'rules':
             case 'policies':
             case 'terms':
                 $current_page = 'rules';
-                require ROOT_PATH . '/rules.php';
+                require ROOT_PATH . '/views/user/rules/index.php';
                 break;
 
             case 'contact':
             case 'contact-us':
                 $current_page = 'contact';
-                require ROOT_PATH . '/contact.php';
+                require ROOT_PATH . '/views/user/contact/index.php';
                 break;
 
             case 'booking':
             case 'book':
             case 'enquiry':
                 $current_page = 'booking';
-                require ROOT_PATH . '/booking.php';
+                require ROOT_PATH . '/views/user/booking/index.php';
                 break;
 
             case 'book_process':
@@ -144,18 +141,14 @@ class Router {
 
             case 'confirmation':
                 $current_page = 'confirmation';
-                require ROOT_PATH . '/confirmation.php';
+                require ROOT_PATH . '/views/user/booking/confirmation.php';
                 break;
 
             default:
                 // 404 Not Found
                 http_response_code(404);
                 $current_page = '404';
-                if (file_exists(ROOT_PATH . '/404.php')) {
-                    require ROOT_PATH . '/404.php';
-                } else {
-                    echo "<h1>404 Not Found</h1><p>The requested page does not exist.</p>";
-                }
+                require ROOT_PATH . '/views/user/errors/404.php';
                 break;
         }
     }

@@ -1,7 +1,8 @@
 <?php
-// admin/index.php
-require_once __DIR__.'/../includes/config.php';
-require_once __DIR__.'/includes/header.php';
+// admin/index.php – Admin Dashboard Front Controller Entry
+defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__));
+require_once ROOT_PATH . '/includes/config.php';
+require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 // Quick stats queries from database
 try {
@@ -637,4 +638,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<?php require_once __DIR__.'/includes/footer.php'; ?>
+<?php require_once ROOT_PATH . '/views/admin/layouts/footer.php'; ?>

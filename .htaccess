@@ -5,7 +5,7 @@
 # 1. Prevent Directory Indexing / Listing
 Options -Indexes
 
-# 2. Security Headers (Harden HTTP responses)
+# 2. Security Headers
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
@@ -14,8 +14,8 @@ Options -Indexes
     Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
-# 3. Block Sensitive Files and Environment Configurations (.env, .git, SQL, logs)
-<FilesMatch "^\.env|^\.git|\.(sql|log|ini|bak|sh|inc|swp|dist|md|json)$">
+# 3. Block Sensitive Files (.env, .git, SQL, logs, markdown, config files)
+<FilesMatch "(^\.env|^\.git|\.(sql|log|ini|bak|sh|inc|swp|dist|md|json)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -28,38 +28,54 @@ Options -Indexes
 # 4. Front Controller & Clean URL Rewriting Engine
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /
 
-    # Block direct HTTP access to includes folder
-    RewriteRule ^includes/ - [F,L]
+    # XAMPP subdirectory: RewriteBase /parijat_resort_bolpur_banquet/
+    # Production root domain: change to RewriteBase /
+    RewriteBase /parijat_resort_bolpur_banquet/
 
-    # Allow direct access to physical files and directories (CSS, JS, images, uploads, admin)
+    # Block direct HTTP access to sensitive server-side directories
+    RewriteRule ^includes/   - [F,L]
+    RewriteRule ^database/   - [F,L]
+    RewriteRule ^docs/       - [F,L]
+
+    # Redirect /index.php → / (remove index.php from homepage URL, 301)
+    # Only fires when index.php is literally in the browser request string
+    RewriteCond %{THE_REQUEST} /index\.php [NC]
+    RewriteRule ^index\.php$ / [R=301,L,NE]
+
+    # Redirect legacy .php page URLs → clean URLs (301 permanent)
+    # e.g. /about.php → /about | /booking.php → /booking
+    # Excluded: admin/* paths so admin panel keeps working
+    RewriteCond %{THE_REQUEST} /[a-zA-Z0-9_-]+\.php [NC]
+    RewriteCond %{REQUEST_URI} !^/parijat_resort_bolpur_banquet/admin [NC]
+    RewriteCond %{REQUEST_URI} !^/admin [NC]
+    RewriteRule ^([a-zA-Z0-9_-]+)\.php$ $1 [R=301,L,NE]
+
+    # Allow direct access to real static files and directories
+    # (CSS, JS, images, fonts, vendors, assets, uploads, admin panel)
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Clean URL support: if .php file exists (e.g. /about -> about.php)
-    RewriteCond %{REQUEST_FILENAME}.php -f
-    RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
+    # Route all remaining clean URL requests to Front Controller
+    RewriteRule ^ index.php [L,QSA]
 
-    # Front Controller: Route all other requests to index.php
-    RewriteRule ^(.*)$ index.php [L,QSA]
 </IfModule>
 
-# 5. Custom Error Document
-ErrorDocument 404 /404.php
+# 5. Custom Error Document (routed through Front Controller for styled 404)
+ErrorDocument 404 /parijat_resort_bolpur_banquet/index.php
 
 # 6. Browser Caching & Performance
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresByType image/jpeg "access plus 30 days"
-    ExpiresByType image/png "access plus 30 days"
-    ExpiresByType image/webp "access plus 30 days"
-    ExpiresByType image/svg+xml "access plus 30 days"
-    ExpiresByType image/x-icon "access plus 1 year"
-    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType image/jpeg             "access plus 30 days"
+    ExpiresByType image/png              "access plus 30 days"
+    ExpiresByType image/webp             "access plus 30 days"
+    ExpiresByType image/svg+xml          "access plus 30 days"
+    ExpiresByType image/x-icon           "access plus 1 year"
+    ExpiresByType text/css               "access plus 7 days"
     ExpiresByType application/javascript "access plus 7 days"
-    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff2             "access plus 1 year"
 </IfModule>
 
 # 7. GZIP / Deflate Compression
