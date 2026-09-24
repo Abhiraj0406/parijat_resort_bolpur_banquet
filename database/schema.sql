@@ -420,5 +420,10 @@ INSERT INTO `social_links` (`platform`, `url`, `icon_class`, `status`) VALUES
 ('GoogleMaps', 'https://maps.google.com/?q=Parijat+Resort+Bolpur', 'fa fa-map-marker', 'active')
 ON DUPLICATE KEY UPDATE `url` = VALUES(`url`);
 
+-- 11. Seed: Superadmin User
+INSERT INTO `admins` (`username`, `email`, `password_hash`, `name`, `role`, `status`) VALUES
+('superadmin', 'admin@parijatresort.com', '$2y$10$05Odaylq1NaQpvZ0bNVb5.NJyEh0oM1ymh7QEhs84/s/tXwYKxEpW', 'Super Administrator', 'super', 'active')
+ON DUPLICATE KEY UPDATE `password_hash` = VALUES(`password_hash`);
+
 SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;
