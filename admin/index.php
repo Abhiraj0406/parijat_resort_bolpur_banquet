@@ -73,23 +73,50 @@ try {
 // 5. Occupancy Rate
 $occupancyRate = $totalRooms > 0 ? round(($occupiedRooms / $totalRooms) * 100) : 0;
 
-// 6. Chart Data (Last 7 Days Bookings)
+// 6. Total Revenue (Confirmed bookings)
+try {
+    $revStmt = $pdo->query("SELECT COALESCE(SUM(estimated_total), 0) FROM booking_inquiries WHERE status = 'confirmed'");
+    $totalRevenue = (float)$revStmt->fetchColumn();
+} catch (Exception $e) {
+    $totalRevenue = 0.00;
+}
+
+// 7. Dynamic Chart Data (Last 7 Days)
 $chartDates = [];
 $chartBookings = [];
+$chartRevenue = [];
+$chartOccupancy = [];
 for ($i = 6; $i >= 0; $i--) {
     $date = date('Y-m-d', strtotime("-$i days"));
-    $chartDates[] = date('d M', strtotime("-$i days"));
+    $chartDates[] = date('D, j M', strtotime("-$i days"));
     
     try {
         $dayStmt = $pdo->prepare("SELECT COUNT(*) FROM booking_inquiries WHERE DATE(created_at) = :date");
         $dayStmt->execute([':date' => $date]);
         $chartBookings[] = (int)$dayStmt->fetchColumn();
+        
+        $dayRevStmt = $pdo->prepare("SELECT COALESCE(SUM(estimated_total), 0) FROM booking_inquiries WHERE status = 'confirmed' AND DATE(created_at) = :date");
+        $dayRevStmt->execute([':date' => $date]);
+        $chartRevenue[] = (float)$dayRevStmt->fetchColumn();
+        
+        if ($totalRooms > 0) {
+            $dayOccStmt = $pdo->prepare("SELECT COALESCE(SUM(number_of_rooms), 0) FROM booking_inquiries WHERE status = 'confirmed' AND check_in <= :date AND check_out >= :date");
+            $dayOccStmt->execute([':date' => $date]);
+            $occCount = (int)$dayOccStmt->fetchColumn();
+            $chartOccupancy[] = round(($occCount / $totalRooms) * 100);
+        } else {
+            $chartOccupancy[] = 0;
+        }
     } catch (Exception $e) {
         $chartBookings[] = 0;
+        $chartRevenue[] = 0;
+        $chartOccupancy[] = 0;
     }
 }
 $chartDatesJson = json_encode($chartDates);
 $chartBookingsJson = json_encode($chartBookings);
+$chartRevenueJson = json_encode($chartRevenue);
+$chartOccupancyJson = json_encode($chartOccupancy);
 
 // Fetch 5 recent bookings or inquiries
 try {
@@ -101,13 +128,24 @@ try {
 } catch (Exception $e) {
     $recentBookings = [];
 }
+
+// Dynamic Greeting based on time and logged in user
+$hour = (int)date('G');
+if ($hour >= 5 && $hour < 12) {
+    $greeting = 'Good Morning';
+} elseif ($hour >= 12 && $hour < 17) {
+    $greeting = 'Good Afternoon';
+} else {
+    $greeting = 'Good Evening';
+}
+$displayName = $_SESSION['admin_name'] ?? $_SESSION['admin_username'] ?? 'Administrator';
 ?>
 
 <!-- 1. HERO GREETING & SCENIC BANNER -->
 <div class="pr-hero-row">
     <div class="pr-greeting-col">
         <div class="pr-welcome-subtitle">WELCOME BACK,</div>
-        <h1 class="pr-welcome-title">Good Morning, Admin!</h1>
+        <h1 class="pr-welcome-title"><?php echo $greeting; ?>, <?php echo htmlspecialchars($displayName); ?>!</h1>
         <p class="pr-welcome-desc">Here's what's happening at Parijat Resort today.</p>
         
         <div class="pr-date-weather">
@@ -117,7 +155,7 @@ try {
             </div>
             <span class="pr-divider-dot">|</span>
             <div class="pr-weather-chip">
-                <span>☀️ 28°C Sunny</span>
+                <span><i class="bi bi-clock me-1 text-primary"></i> Live Resort Overview</span>
             </div>
         </div>
     </div>
@@ -129,7 +167,7 @@ try {
                 <i class="bi bi-flower3"></i>
                 <span>Parijat Resort</span>
             </div>
-            <div class="pr-banner-tagline">A perfect stay, every time</div>
+            <div class="pr-banner-tagline">Stay &middot; Relax &middot; Reconnect</div>
         </div>
     </div>
 </div>
@@ -143,9 +181,9 @@ try {
         </div>
         <div class="pr-stat-label">Total Rooms</div>
         <div class="pr-stat-value"><?php echo $totalRooms; ?></div>
-        <div class="pr-stat-desc">Total rooms in resort</div>
+        <div class="pr-stat-desc"><?php echo $categoryCount; ?> categories configured</div>
         <div class="pr-stat-trend neutral">
-            <i class="bi bi-dash"></i> &mdash;
+            <i class="bi bi-dot"></i> Live Capacity
         </div>
     </div>
 
@@ -157,8 +195,8 @@ try {
         <div class="pr-stat-label">Available Rooms</div>
         <div class="pr-stat-value"><?php echo $availableRooms; ?></div>
         <div class="pr-stat-desc">Ready for new bookings</div>
-        <div class="pr-stat-trend up">
-            <i class="bi bi-arrow-up-short"></i> 33% from last week
+        <div class="pr-stat-trend <?php echo $availableRooms > 0 ? 'up' : 'neutral'; ?>">
+            <i class="bi <?php echo $availableRooms > 0 ? 'bi-check-circle' : 'bi-dash'; ?>"></i> <?php echo $availableRooms > 0 ? 'Ready' : '0 Available'; ?>
         </div>
     </div>
 
@@ -170,8 +208,8 @@ try {
         <div class="pr-stat-label">Today's Check-ins</div>
         <div class="pr-stat-value"><?php echo $todayCheckins; ?></div>
         <div class="pr-stat-desc">Guests arriving today</div>
-        <div class="pr-stat-trend up">
-            <i class="bi bi-arrow-up-short"></i> 67% from yesterday
+        <div class="pr-stat-trend neutral">
+            <i class="bi bi-calendar2-check"></i> Today
         </div>
     </div>
 
@@ -183,8 +221,8 @@ try {
         <div class="pr-stat-label">Today's Check-outs</div>
         <div class="pr-stat-value"><?php echo $todayCheckouts; ?></div>
         <div class="pr-stat-desc">Guests leaving today</div>
-        <div class="pr-stat-trend up">
-            <i class="bi bi-arrow-up-short"></i> 33% from yesterday
+        <div class="pr-stat-trend neutral">
+            <i class="bi bi-box-arrow-right"></i> Today
         </div>
     </div>
 
@@ -196,8 +234,8 @@ try {
         <div class="pr-stat-label">Occupancy Rate</div>
         <div class="pr-stat-value"><?php echo $occupancyRate; ?>%</div>
         <div class="pr-stat-desc"><?php echo $occupiedRooms; ?> of <?php echo $totalRooms; ?> rooms occupied</div>
-        <div class="pr-stat-trend up">
-            <i class="bi bi-arrow-up-short"></i> 12% from last week
+        <div class="pr-stat-trend neutral">
+            <i class="bi bi-speedometer2"></i> Current Status
         </div>
     </div>
 
@@ -207,10 +245,10 @@ try {
             <i class="bi bi-currency-rupee"></i>
         </div>
         <div class="pr-stat-label">Total Revenue</div>
-        <div class="pr-stat-value">&#8377; 48,750</div>
-        <div class="pr-stat-desc">Today's revenue</div>
-        <div class="pr-stat-trend up">
-            <i class="bi bi-arrow-up-short"></i> 28% from yesterday
+        <div class="pr-stat-value">&#8377; <?php echo number_format($totalRevenue, 0); ?></div>
+        <div class="pr-stat-desc">Confirmed bookings total</div>
+        <div class="pr-stat-trend neutral">
+            <i class="bi bi-cash-stack"></i> Confirmed
         </div>
     </div>
 </div>
@@ -456,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     {
                         type: 'line',
                         label: 'Revenue (₹)',
-                        data: [22, 28, 45, 30, 55, 48, 62], // Mock revenue
+                        data: <?php echo $chartRevenueJson; ?>,
                         borderColor: '#6366f1',
                         backgroundColor: '#6366f1',
                         borderWidth: 2,
@@ -496,15 +534,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     y: {
                         position: 'left',
-                        max: 20,
-                        ticks: { stepSize: 5, font: { size: 10 } },
+                        min: 0,
+                        suggestedMax: 10,
+                        ticks: { stepSize: 2, font: { size: 10 } },
                         grid: { color: '#f1f5f3' }
                     },
                     y1: {
                         position: 'right',
-                        max: 80,
+                        min: 0,
+                        suggestedMax: 5000,
                         ticks: {
-                            callback: function(val) { return '₹' + val + 'K'; },
+                            callback: function(val) { return '₹' + val.toLocaleString(); },
                             font: { size: 10 }
                         },
                         grid: { display: false }
@@ -520,10 +560,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new Chart(ctxOccupancy, {
             type: 'line',
             data: {
-                labels: ['Mon\nSep 8', 'Tue\nSep 9', 'Wed\nSep 10', 'Thu\nSep 11', 'Fri\nSep 12', 'Sat\nSep 13', 'Sun\nSep 14'],
+                labels: <?php echo $chartDatesJson; ?>,
                 datasets: [{
                     label: 'Occupancy %',
-                    data: [42, 50, 62, 60, 72, 80, 80],
+                    data: <?php echo $chartOccupancyJson; ?>,
                     borderColor: '#10b981',
                     backgroundColor: 'rgba(16, 185, 129, 0.08)',
                     fill: true,

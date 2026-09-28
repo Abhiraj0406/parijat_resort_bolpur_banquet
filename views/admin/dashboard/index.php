@@ -533,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 datasets: [
                     {
                         type: 'line',
-                        label: 'Revenue (â‚¹)',
+                        label: 'Revenue (₹)',
                         data: [22, 28, 45, 30, 55, 48, 62], // Mock revenue
                         borderColor: '#6366f1',
                         backgroundColor: '#6366f1',
@@ -582,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         position: 'right',
                         max: 80,
                         ticks: {
-                            callback: function(val) { return 'â‚¹' + val + 'K'; },
+                            callback: function(val) { return '₹' + val + 'K'; },
                             font: { size: 10 }
                         },
                         grid: { display: false }

@@ -33,6 +33,9 @@ Options -Indexes
     # Production root domain: change to RewriteBase /
     RewriteBase /parijat_resort_bolpur_banquet/
 
+    # Completely bypass all URL rewrites and redirects for admin directory
+    RewriteRule ^admin(/.*)?$ - [L]
+
     # Block direct HTTP access to sensitive server-side directories
     RewriteRule ^includes/   - [F,L]
     RewriteRule ^database/   - [F,L]

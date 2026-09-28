@@ -145,9 +145,9 @@ $csrfToken = generate_csrf_token();
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Price (â‚¹) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold">Price (&#8377;) <span class="text-danger">*</span></label>
                         <div class="input-group">
-                            <span class="input-group-text">â‚¹</span>
+                            <span class="input-group-text">&#8377;</span>
                             <input type="number" step="0.01" class="form-control" name="price" value="<?php echo $editMode ? $editData['price'] : ''; ?>" placeholder="0.00" required>
                         </div>
                     </div>
@@ -218,7 +218,7 @@ $csrfToken = generate_csrf_token();
                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-triangle-fill" style="font-size:8px;"></i> Non-Veg</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><strong class="text-dark">â‚¹<?php echo number_format($item['price'], 2); ?></strong></td>
+                                    <td><strong class="text-dark">&#8377;<?php echo number_format($item['price'], 2); ?></strong></td>
                                     <td>
                                         <a href="restaurant.php?action=toggle_status&id=<?php echo $item['id']; ?>" class="badge text-decoration-none bg-<?php echo $item['status'] == 'active' ? 'success' : 'secondary'; ?>">
                                             <?php echo ucfirst($item['status']); ?>

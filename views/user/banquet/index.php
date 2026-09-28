@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "Banquet & Conference Hall - Parijat Resort Bolpur";
 $current_page = "banquet";
 $meta_description = "Host your weddings, corporate seminars, and family get-togethers at the Grand Parijat Banquet & Conference Hall.";
@@ -90,7 +90,7 @@ if (empty($banquet_images)) {
                                     <i class="fa fa-tag text-success mr-1"></i>
                                     <?php 
                                     if (!empty($banquet['price']) && $banquet['price'] > 0) {
-                                        echo 'â‚¹' . number_format($banquet['price'], 0);
+                                        echo '&#8377;' . number_format($banquet['price'], 0);
                                     } elseif (!empty($banquet['pricing_info'])) {
                                         echo htmlspecialchars($banquet['pricing_info']);
                                     } else {

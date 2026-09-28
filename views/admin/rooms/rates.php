@@ -194,16 +194,16 @@ $csrfToken = generate_csrf_token();
                         <div class="fw-semibold mb-2 text-dark"><i class="bi bi-cash-stack me-1"></i> Convertible Pricing (Per Night)</div>
                         <div class="row g-2">
                             <div class="col-6">
-                                <label class="form-label small fw-bold text-primary">AC Rate (â‚¹)</label>
+                                <label class="form-label small fw-bold text-primary">AC Rate (&#8377;)</label>
                                 <div class="input-group">
-                                    <span class="input-group-text">â‚¹</span>
+                                    <span class="input-group-text">&#8377;</span>
                                     <input type="number" step="0.01" class="form-control" name="rate_ac" placeholder="0.00" value="<?php echo $editMode ? ($editData['rate_ac'] ?? $editData['rate']) : ''; ?>">
                                 </div>
                             </div>
                             <div class="col-6">
-                                <label class="form-label small fw-bold text-success">Non-AC Rate (â‚¹)</label>
+                                <label class="form-label small fw-bold text-success">Non-AC Rate (&#8377;)</label>
                                 <div class="input-group">
-                                    <span class="input-group-text">â‚¹</span>
+                                    <span class="input-group-text">&#8377;</span>
                                     <input type="number" step="0.01" class="form-control" name="rate_non_ac" placeholder="0.00" value="<?php echo $editMode ? ($editData['rate_non_ac'] ?? '') : ''; ?>">
                                 </div>
                             </div>
@@ -261,7 +261,7 @@ $csrfToken = generate_csrf_token();
                                     </td>
                                     <td>
                                         <?php if (($r['rate_type'] ?? '') === 'long_weekend'): ?>
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-calendar-event me-1"></i>Long Weekend</span>
+                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-calendar-event me-1"></i>Long Weekend</span>
                                         <?php elseif (($r['rate_type'] ?? '') === 'season'): ?>
                                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-sun me-1"></i>Seasonal Rate</span>
                                         <?php else: ?>
@@ -270,14 +270,14 @@ $csrfToken = generate_csrf_token();
                                     </td>
                                     <td>
                                         <?php if (!empty($r['rate_ac']) && $r['rate_ac'] > 0): ?>
-                                            <strong class="text-primary">â‚¹<?php echo number_format($r['rate_ac'], 2); ?></strong>
+                                            <strong class="text-primary">&#8377;<?php echo number_format($r['rate_ac'], 2); ?></strong>
                                         <?php else: ?>
                                             <span class="text-muted small">On Request</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if (!empty($r['rate_non_ac']) && $r['rate_non_ac'] > 0): ?>
-                                            <strong class="text-success">â‚¹<?php echo number_format($r['rate_non_ac'], 2); ?></strong>
+                                            <strong class="text-success">&#8377;<?php echo number_format($r['rate_non_ac'], 2); ?></strong>
                                         <?php else: ?>
                                             <span class="text-muted small">On Request</span>
                                         <?php endif; ?>

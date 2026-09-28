@@ -174,7 +174,7 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                             <input type="number" class="form-control" name="total_rooms" min="1" value="<?php echo $editMode ? $editData['total_rooms'] : '1'; ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Extra Person (â‚¹/night)</label>
+                            <label class="form-label fw-semibold">Extra Person (&#8377;/night)</label>
                             <input type="number" step="0.01" class="form-control" name="extra_person_charge" value="<?php echo $editMode ? $editData['extra_person_charge'] : '500.00'; ?>">
                         </div>
                     </div>
@@ -272,7 +272,7 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="fw-semibold">â‚¹<?php echo number_format($cat['extra_person_charge'], 0); ?></span>
+                                        <span class="fw-semibold">&#8377;<?php echo number_format($cat['extra_person_charge'], 0); ?></span>
                                     </td>
                                     <td>
                                         <a href="room_categories.php?action=toggle_status&id=<?php echo $cat['id']; ?>" class="badge text-decoration-none bg-<?php echo $cat['status'] == 'active' ? 'success' : 'secondary'; ?>">

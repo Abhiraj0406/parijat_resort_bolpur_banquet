@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "Rooms & Cottages Tariff - Parijat Resort Bolpur";
 $current_page = "accomodation";
 $meta_description = "Explore all 19 rooms and cottages across 4 premium categories at Parijat Resort Bolpur. All rooms offer private balconies and AC/Non-AC options.";
@@ -246,7 +246,7 @@ $allRates = $ratesStmt->fetchAll();
                                             <i class="fa fa-bed text-warning mr-2" style="font-size: 18px;"></i>
                                             <div>
                                                 <small class="text-muted d-block">Extra Person Charge</small>
-                                                <strong>â‚¹<?php echo number_format($room['extra_person_charge'], 0); ?></strong> <span class="small text-muted">/ night</span>
+                                                <strong>&#8377;<?php echo number_format($room['extra_person_charge'], 0); ?></strong> <span class="small text-muted">/ night</span>
                                             </div>
                                         </div>
                                     </div>

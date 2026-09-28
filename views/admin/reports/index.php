@@ -15,20 +15,30 @@ $stats = [
     'total_guests' => 0
 ];
 
-$stats['total_inquiries'] = $pdo->query("SELECT COUNT(*) FROM booking_inquiries")->fetchColumn();
-$stats['confirmed_bookings'] = $pdo->query("SELECT COUNT(*) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
-$stats['total_revenue'] = $pdo->query("SELECT SUM(amount) FROM payments")->fetchColumn() ?: 0;
-
-// Unique guests based on email/phone
-$stats['total_guests'] = $pdo->query("SELECT COUNT(DISTINCT email, phone) FROM booking_inquiries")->fetchColumn();
+try {
+    $stats['total_inquiries'] = (int)$pdo->query("SELECT COUNT(*) FROM booking_inquiries")->fetchColumn();
+    $stats['confirmed_bookings'] = (int)$pdo->query("SELECT COUNT(*) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
+    $stats['total_revenue'] = (float)$pdo->query("SELECT COALESCE(SUM(estimated_total), 0) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
+    // Unique guests based on phone
+    $stats['total_guests'] = (int)$pdo->query("SELECT COUNT(DISTINCT phone) FROM booking_inquiries WHERE phone != ''")->fetchColumn();
+} catch (Exception $e) {
+    $stats['total_inquiries'] = 0;
+    $stats['confirmed_bookings'] = 0;
+    $stats['total_revenue'] = 0;
+    $stats['total_guests'] = 0;
+}
 
 
 // 2. Booking Status Breakdown (for Pie Chart)
-$statusCounts = $pdo->query("
-    SELECT status, COUNT(*) as count 
-    FROM booking_inquiries 
-    GROUP BY status
-")->fetchAll(PDO::FETCH_ASSOC);
+try {
+    $statusCounts = $pdo->query("
+        SELECT status, COUNT(*) as count 
+        FROM booking_inquiries 
+        GROUP BY status
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    $statusCounts = [];
+}
 
 $statusLabels = [];
 $statusData = [];
@@ -44,19 +54,23 @@ foreach ($statusCounts as $row) {
 
 
 // 3. Last 7 Days Revenue (for Bar Chart)
-// Using PHP to generate the last 7 dates to ensure zeroes are filled in if no payments occurred
+// Using PHP to generate the last 7 dates to ensure zeroes are filled in if no bookings occurred
 $last7Days = [];
 for ($i = 6; $i >= 0; $i--) {
     $last7Days[] = date('Y-m-d', strtotime("-$i days"));
 }
 
-$revenueStmt = $pdo->query("
-    SELECT DATE(created_at) as pay_date, SUM(amount) as daily_total
-    FROM payments
-    WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
-    GROUP BY DATE(created_at)
-");
-$revenueRows = $revenueStmt->fetchAll(PDO::FETCH_ASSOC);
+try {
+    $revenueStmt = $pdo->query("
+        SELECT DATE(created_at) as pay_date, SUM(estimated_total) as daily_total
+        FROM booking_inquiries
+        WHERE status = 'confirmed' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        GROUP BY DATE(created_at)
+    ");
+    $revenueRows = $revenueStmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    $revenueRows = [];
+}
 
 $revenueMap = [];
 foreach ($revenueRows as $r) {
@@ -72,14 +86,18 @@ foreach ($last7Days as $date) {
 
 
 // 4. Popular Room Categories
-$popularRooms = $pdo->query("
-    SELECT c.name, COUNT(b.id) as count
-    FROM booking_inquiries b
-    JOIN room_categories c ON b.category_id = c.id
-    GROUP BY c.id
-    ORDER BY count DESC
-    LIMIT 5
-")->fetchAll(PDO::FETCH_ASSOC);
+try {
+    $popularRooms = $pdo->query("
+        SELECT c.name, COUNT(b.id) as count
+        FROM booking_inquiries b
+        JOIN room_categories c ON b.category_id = c.id
+        GROUP BY c.id
+        ORDER BY count DESC
+        LIMIT 5
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    $popularRooms = [];
+}
 
 ?>
 
@@ -104,7 +122,7 @@ $popularRooms = $pdo->query("
                         <i class="bi bi-currency-rupee"></i>
                     </div>
                 </div>
-                <h3 class="mb-0 fw-bold">â‚¹<?php echo number_format($stats['total_revenue']); ?></h3>
+                <h3 class="mb-0 fw-bold">&#8377;<?php echo number_format($stats['total_revenue']); ?></h3>
             </div>
         </div>
     </div>
@@ -224,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function() {
         data: {
             labels: <?php echo json_encode($revenueLabels); ?>,
             datasets: [{
-                label: 'Revenue (â‚¹)',
+                label: 'Revenue (₹)',
                 data: <?php echo json_encode($revenueData); ?>,
                 backgroundColor: 'rgba(74, 222, 128, 0.5)',
                 borderColor: 'rgba(21, 128, 61, 1)',

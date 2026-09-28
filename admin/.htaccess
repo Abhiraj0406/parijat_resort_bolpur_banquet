@@ -1,0 +1,5 @@
+# admin/.htaccess
+# Completely disable mod_rewrite in admin directory to ensure direct PHP script execution
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>

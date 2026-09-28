@@ -188,7 +188,7 @@ $csrfToken = generate_csrf_token();
                             <small class="text-muted">Enter 0 to show "Capacity on Request".</small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Base Tariff (â‚¹)</label>
+                            <label class="form-label fw-semibold">Base Tariff (&#8377;)</label>
                             <input type="number" step="0.01" class="form-control" name="price" value="<?php echo $editMode ? $editData['price'] : '0.00'; ?>" placeholder="0.00">
                             <small class="text-muted">Leave at 0 for "Tariff on Request".</small>
                         </div>
@@ -271,7 +271,7 @@ $csrfToken = generate_csrf_token();
                                     </td>
                                     <td>
                                         <?php if ($item['price'] > 0): ?>
-                                            <strong class="text-dark">â‚¹<?php echo number_format($item['price'], 2); ?></strong>
+                                            <strong class="text-dark">&#8377;<?php echo number_format($item['price'], 2); ?></strong>
                                         <?php else: ?>
                                             <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
                                                 <?php echo htmlspecialchars($item['pricing_info'] ?: 'On Request'); ?>
