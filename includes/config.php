@@ -196,8 +196,8 @@ function validate_csrf_token(string $token): bool {
 
 /** Fetch an active admin user by username or email */
 function getUserByUsername(PDO $pdo, string $username): ?array {
-    $stmt = $pdo->prepare('SELECT * FROM admins WHERE (username = :u OR email = :u) AND status = "active"');
-    $stmt->execute([':u' => $username]);
+    $stmt = $pdo->prepare('SELECT * FROM admins WHERE (username = :u OR email = :e) AND status = "active"');
+    $stmt->execute([':u' => $username, ':e' => $username]);
     return $stmt->fetch() ?: null;
 }
 ?>

@@ -139,6 +139,16 @@ $csrfToken = generate_csrf_token();
     </div>
 <?php endif; ?>
 
+<?php if (empty($categories)): ?>
+    <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-info-circle-fill fs-4 me-3 text-warning"></i>
+        <div class="flex-grow-1">
+            <strong>No Room Categories Found:</strong> You need to create at least one Room Category before setting room rates and tariffs.
+        </div>
+        <a href="room_categories.php" class="btn btn-sm btn-dark ms-3"><i class="bi bi-plus-circle me-1"></i> Add Room Category</a>
+    </div>
+<?php endif; ?>
+
 <div class="row">
     <!-- Form Col -->
     <div class="col-12 mb-4">
@@ -155,8 +165,8 @@ $csrfToken = generate_csrf_token();
                     
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Room Category <span class="text-danger">*</span></label>
-                        <select class="form-select" name="category_id" required>
-                            <option value="">-- Select Room Category --</option>
+                        <select class="form-select" name="category_id" <?php echo empty($categories) ? 'disabled' : 'required'; ?>>
+                            <option value="">-- <?php echo empty($categories) ? 'Please add room categories first' : 'Select Room Category'; ?> --</option>
                             <?php foreach ($categories as $cat): ?>
                                 <option value="<?php echo $cat['id']; ?>" 
                                     <?php echo ($editMode && $editData['category_id'] == $cat['id']) ? 'selected' : ''; ?>>

@@ -1,7 +1,16 @@
-﻿<?php
-// views/admin/layouts/sidebar.php â€“ Admin panel sidebar navigation
+<?php
+// views/admin/layouts/sidebar.php – Admin panel sidebar navigation
 $currentPage = basename($_SERVER['PHP_SELF']);
 
+$unreadMsgCount = 0;
+if (isset($pdo)) {
+    try {
+        $stmtUnread = $pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status = 'unread'");
+        $unreadMsgCount = (int)$stmtUnread->fetchColumn();
+    } catch (Exception $e) {
+        $unreadMsgCount = 0;
+    }
+}
 ?>
 <div class="sidebar-wrapper" id="sidebar">
     <!-- Brand Logo & Tagline -->
@@ -37,7 +46,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
             <li class="pr-menu-item">
                 <a href="room_categories.php" class="pr-menu-link <?php echo $currentPage == 'room_categories.php' ? 'active' : ''; ?>">
                     <i class="bi bi-door-open"></i>
-                    <span>Room Categories (19)</span>
+                    <span>Room Categories</span>
                 </a>
             </li>
 
@@ -88,7 +97,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <a href="contacts.php" class="pr-menu-link <?php echo $currentPage == 'contacts.php' ? 'active' : ''; ?>">
                     <i class="bi bi-envelope"></i>
                     <span>Messages</span>
-                    <span class="pr-badge-count">3</span>
+                    <?php if ($unreadMsgCount > 0): ?>
+                        <span class="pr-badge-count"><?php echo $unreadMsgCount; ?></span>
+                    <?php endif; ?>
                 </a>
             </li>
 

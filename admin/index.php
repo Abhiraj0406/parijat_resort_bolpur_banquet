@@ -6,11 +6,17 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 // Quick stats queries from database
 try {
-    $totalRoomsStmt = $pdo->query('SELECT SUM(total_rooms) FROM room_categories');
+    $totalRoomsStmt = $pdo->query('SELECT SUM(total_rooms) FROM room_categories WHERE status = "active"');
     $totalRooms = (int)$totalRoomsStmt->fetchColumn();
-    if ($totalRooms <= 0) $totalRooms = 24; // Sensible default if not populated
 } catch (Exception $e) {
-    $totalRooms = 24;
+    $totalRooms = 0;
+}
+
+try {
+    $catCountStmt = $pdo->query('SELECT COUNT(*) FROM room_categories WHERE status = "active"');
+    $categoryCount = (int)$catCountStmt->fetchColumn();
+} catch (Exception $e) {
+    $categoryCount = 0;
 }
 
 try {
@@ -44,19 +50,23 @@ $availableRooms = max(0, $totalRooms - $occupiedRooms);
 
 // 3. Today's Check-ins
 try {
-    $checkinStmt = $pdo->prepare("SELECT COUNT(*) FROM booking_inquiries WHERE status != 'cancelled' AND check_in = :today");
+    $checkinStmt = $pdo->prepare("SELECT b.*, c.name as category_name FROM booking_inquiries b LEFT JOIN room_categories c ON b.category_id = c.id WHERE b.status != 'cancelled' AND b.check_in = :today ORDER BY b.id DESC");
     $checkinStmt->execute([':today' => $today]);
-    $todayCheckins = (int)$checkinStmt->fetchColumn();
+    $todayArrivalsList = $checkinStmt->fetchAll();
+    $todayCheckins = count($todayArrivalsList);
 } catch (Exception $e) {
+    $todayArrivalsList = [];
     $todayCheckins = 0;
 }
 
 // 4. Today's Check-outs
 try {
-    $checkoutStmt = $pdo->prepare("SELECT COUNT(*) FROM booking_inquiries WHERE status != 'cancelled' AND check_out = :today");
+    $checkoutStmt = $pdo->prepare("SELECT b.*, c.name as category_name FROM booking_inquiries b LEFT JOIN room_categories c ON b.category_id = c.id WHERE b.status != 'cancelled' AND b.check_out = :today ORDER BY b.id DESC");
     $checkoutStmt->execute([':today' => $today]);
-    $todayCheckouts = (int)$checkoutStmt->fetchColumn();
+    $todayDeparturesList = $checkoutStmt->fetchAll();
+    $todayCheckouts = count($todayDeparturesList);
 } catch (Exception $e) {
+    $todayDeparturesList = [];
     $todayCheckouts = 0;
 }
 
@@ -90,17 +100,6 @@ try {
     $recentBookings = $recentStmt->fetchAll();
 } catch (Exception $e) {
     $recentBookings = [];
-}
-
-// Sample fallback bookings matching the exact reference image if DB has few rows
-if (count($recentBookings) < 5) {
-    $sampleData = [
-        ['name' => 'Arjun Sharma', 'category_name' => 'Deluxe Room', 'room_no' => '101 (Deluxe)', 'check_in' => '2026-09-09', 'check_out' => '2026-09-11', 'status' => 'Checked In', 'amount' => '8,500'],
-        ['name' => 'Priya Verma', 'category_name' => 'Garden View Room', 'room_no' => '203 (Garden View)', 'check_in' => '2026-09-10', 'check_out' => '2026-09-12', 'status' => 'Checked In', 'amount' => '12,000'],
-        ['name' => 'Rohit Mehta', 'category_name' => 'Deluxe Room', 'room_no' => '105 (Deluxe)', 'check_in' => '2026-09-10', 'check_out' => '2026-09-11', 'status' => 'Arriving', 'amount' => '7,500'],
-        ['name' => 'Sneha Patel', 'category_name' => 'Premium Room', 'room_no' => '302 (Premium)', 'check_in' => '2026-09-11', 'check_out' => '2026-09-14', 'status' => 'Booked', 'amount' => '18,000'],
-        ['name' => 'Amit Kumar', 'category_name' => 'Deluxe Room', 'room_no' => '107 (Deluxe)', 'check_in' => '2026-09-11', 'check_out' => '2026-09-12', 'status' => 'Booked', 'amount' => '8,000'],
-    ];
 }
 ?>
 
@@ -261,77 +260,60 @@ if (count($recentBookings) < 5) {
         <div class="pr-activity-section">
             <div class="pr-activity-header">
                 <div class="pr-activity-tag tag-arrival">
-                    <i class="bi bi-box-arrow-in-right"></i> Arrivals <span>5</span>
+                    <i class="bi bi-box-arrow-in-right"></i> Arrivals <span><?php echo $todayCheckins; ?></span>
                 </div>
                 <a href="bookings.php" class="pr-view-all">View All &rarr;</a>
             </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">10:00 AM</span>
-                <span class="pr-activity-guest">2 Guests</span>
-                <span class="pr-activity-room">Deluxe Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">12:30 PM</span>
-                <span class="pr-activity-guest">1 Guest</span>
-                <span class="pr-activity-room">Garden View Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">02:00 PM</span>
-                <span class="pr-activity-guest">2 Guests</span>
-                <span class="pr-activity-room">Premium Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">04:15 PM</span>
-                <span class="pr-activity-guest">1 Guest</span>
-                <span class="pr-activity-room">Suite Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">06:00 PM</span>
-                <span class="pr-activity-guest">3 Guests</span>
-                <span class="pr-activity-room">Family Room</span>
-            </div>
+            <?php if (!empty($todayArrivalsList)): ?>
+                <?php foreach ($todayArrivalsList as $arr): ?>
+                <div class="pr-activity-item">
+                    <span class="pr-activity-time"><?php echo date('h:i A', strtotime($arr['created_at'])); ?></span>
+                    <span class="pr-activity-guest"><?php echo htmlspecialchars($arr['guest_name']); ?></span>
+                    <span class="pr-activity-room"><?php echo htmlspecialchars($arr['category_name'] ?? 'Room'); ?></span>
+                </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="text-muted text-center py-3" style="font-size: 0.82rem;">
+                    <i class="bi bi-calendar-check d-block text-secondary fs-4 mb-1"></i>
+                    No guest arrivals scheduled for today.
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- Departures -->
         <div class="pr-activity-section mt-3">
             <div class="pr-activity-header">
                 <div class="pr-activity-tag tag-departure">
-                    <i class="bi bi-box-arrow-right"></i> Departures <span>4</span>
+                    <i class="bi bi-box-arrow-right"></i> Departures <span><?php echo $todayCheckouts; ?></span>
                 </div>
                 <a href="bookings.php" class="pr-view-all">View All &rarr;</a>
             </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">09:00 AM</span>
-                <span class="pr-activity-guest">2 Guests</span>
-                <span class="pr-activity-room">Deluxe Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">11:30 AM</span>
-                <span class="pr-activity-guest">1 Guest</span>
-                <span class="pr-activity-room">Garden View Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">01:00 PM</span>
-                <span class="pr-activity-guest">2 Guests</span>
-                <span class="pr-activity-room">Premium Room</span>
-            </div>
-            <div class="pr-activity-item">
-                <span class="pr-activity-time">03:30 PM</span>
-                <span class="pr-activity-guest">1 Guest</span>
-                <span class="pr-activity-room">Suite Room</span>
-            </div>
+            <?php if (!empty($todayDeparturesList)): ?>
+                <?php foreach ($todayDeparturesList as $dep): ?>
+                <div class="pr-activity-item">
+                    <span class="pr-activity-time"><?php echo date('h:i A', strtotime($dep['created_at'])); ?></span>
+                    <span class="pr-activity-guest"><?php echo htmlspecialchars($dep['guest_name']); ?></span>
+                    <span class="pr-activity-room"><?php echo htmlspecialchars($dep['category_name'] ?? 'Room'); ?></span>
+                </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="text-muted text-center py-3" style="font-size: 0.82rem;">
+                    <i class="bi bi-box-arrow-right d-block text-secondary fs-4 mb-1"></i>
+                    No guest departures scheduled for today.
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
 
-<!-- 4. BOTTOM ROW (RECENT BOOKINGS + ROOM STATUS + UPCOMING RESERVATIONS) -->
+<!-- 4. BOTTOM ROW (RECENT BOOKINGS + ROOM STATUS + QUICK ACTIONS) -->
 <div class="pr-bottom-grid">
     <!-- Recent Bookings Table -->
     <div class="pr-card">
         <div class="pr-card-header">
             <div class="pr-card-title">
                 <i class="bi bi-calendar-check"></i>
-                <span>Recent Bookings</span>
+                <span>Recent Bookings & Inquiries</span>
             </div>
             <a href="bookings.php" class="pr-view-all">View All &rarr;</a>
         </div>
@@ -341,180 +323,121 @@ if (count($recentBookings) < 5) {
                 <thead>
                     <tr>
                         <th>Guest Name</th>
-                        <th>Room</th>
+                        <th>Room Category</th>
                         <th>Check-in</th>
                         <th>Check-out</th>
                         <th>Status</th>
-                        <th>Amount</th>
+                        <th>Contact</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (!empty($recentBookings) && count($recentBookings) >= 5): ?>
-                        <?php foreach (array_slice($recentBookings, 0, 5) as $rb): ?>
+                    <?php if (!empty($recentBookings)): ?>
+                        <?php foreach ($recentBookings as $rb): ?>
                             <?php 
-                                $status = strtolower($rb['status'] ?? 'booked');
-                                $statusClass = ($status == 'confirmed' || $status == 'checked in') ? 'status-checked-in' : (($status == 'arriving') ? 'status-arriving' : 'status-booked');
-                                $statusLabel = ($status == 'confirmed') ? 'Checked In' : ucfirst($status);
+                                $status = strtolower($rb['status'] ?? 'new');
+                                $statusClass = ($status == 'confirmed') ? 'status-checked-in' : (($status == 'contacted') ? 'status-arriving' : 'status-booked');
+                                $statusLabel = ucfirst($status);
                             ?>
                             <tr>
-                                <td class="fw-bold"><?php echo htmlspecialchars($rb['name'] ?? 'Guest'); ?></td>
-                                <td><?php echo htmlspecialchars($rb['category_name'] ?? 'Deluxe Room'); ?></td>
-                                <td><?php echo !empty($rb['check_in']) ? date('d M Y', strtotime($rb['check_in'])) : '09 Sep 2026'; ?></td>
-                                <td><?php echo !empty($rb['check_out']) ? date('d M Y', strtotime($rb['check_out'])) : '11 Sep 2026'; ?></td>
+                                <td class="fw-bold"><?php echo htmlspecialchars($rb['guest_name'] ?? 'Guest'); ?></td>
+                                <td><?php echo htmlspecialchars($rb['category_name'] ?? 'Standard Room'); ?></td>
+                                <td><?php echo !empty($rb['check_in']) ? date('d M Y', strtotime($rb['check_in'])) : '—'; ?></td>
+                                <td><?php echo !empty($rb['check_out']) ? date('d M Y', strtotime($rb['check_out'])) : '—'; ?></td>
                                 <td><span class="pr-status-badge <?php echo $statusClass; ?>"><?php echo $statusLabel; ?></span></td>
-                                <td class="fw-bold">&#8377; <?php echo number_format($rb['total_amount'] ?? 8500); ?></td>
+                                <td class="small text-muted"><?php echo htmlspecialchars($rb['phone'] ?? ''); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <?php foreach ($sampleData as $item): ?>
-                            <tr>
-                                <td class="fw-bold"><?php echo $item['name']; ?></td>
-                                <td><?php echo $item['room_no']; ?></td>
-                                <td><?php echo date('d M Y', strtotime($item['check_in'])); ?></td>
-                                <td><?php echo date('d M Y', strtotime($item['check_out'])); ?></td>
-                                <td>
-                                    <?php 
-                                        $sClass = ($item['status'] == 'Checked In') ? 'status-checked-in' : (($item['status'] == 'Arriving') ? 'status-arriving' : 'status-booked');
-                                    ?>
-                                    <span class="pr-status-badge <?php echo $sClass; ?>"><?php echo $item['status']; ?></span>
-                                </td>
-                                <td class="fw-bold">&#8377; <?php echo $item['amount']; ?></td>
-                            </tr>
-                        <?php endforeach; ?>
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                                    <div class="fw-semibold">No bookings or inquiries yet</div>
+                                    <small class="d-block mb-2">New online inquiries and front desk reservations will appear here.</small>
+                                </div>
+                            </td>
+                        </tr>
                     <?php endif; ?>
                 </tbody>
             </table>
         </div>
-
-        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-            <span class="text-muted" style="font-size: 0.75rem;">Showing 5 of 12 bookings</span>
-            <div class="pr-pagination">
-                <a href="#" class="pr-page-item"><i class="bi bi-chevron-left"></i></a>
-                <a href="#" class="pr-page-item active">1</a>
-                <a href="#" class="pr-page-item">2</a>
-                <a href="#" class="pr-page-item">3</a>
-                <a href="#" class="pr-page-item"><i class="bi bi-chevron-right"></i></a>
-            </div>
-        </div>
     </div>
 
-    <!-- Room Status (4 Mini-Cards) -->
+    <!-- Room Status (Live DB Metrics) -->
     <div class="pr-card">
         <div class="pr-card-header">
             <div class="pr-card-title">
                 <i class="bi bi-building"></i>
-                <span>Room Status</span>
+                <span>Room Capacity & Status</span>
             </div>
-            <a href="room_categories.php" class="pr-view-all">View All &rarr;</a>
+            <a href="room_categories.php" class="pr-view-all">Manage &rarr;</a>
         </div>
 
         <div class="pr-room-status-grid">
             <div class="pr-mini-status-card status-card-avail">
                 <div class="pr-mini-status-title">
-                    <i class="bi bi-door-closed"></i> Available
+                    <i class="bi bi-door-closed"></i> Available Rooms
                 </div>
-                <div class="pr-mini-status-val">8</div>
-                <div class="pr-mini-status-sub">Rooms ready for booking</div>
+                <div class="pr-mini-status-val"><?php echo $availableRooms; ?></div>
+                <div class="pr-mini-status-sub">Ready for new guest booking</div>
             </div>
 
             <div class="pr-mini-status-card status-card-occ">
                 <div class="pr-mini-status-title">
-                    <i class="bi bi-door-open"></i> Occupied
+                    <i class="bi bi-door-open"></i> Occupied Rooms
                 </div>
-                <div class="pr-mini-status-val">16</div>
-                <div class="pr-mini-status-sub">Rooms currently occupied</div>
+                <div class="pr-mini-status-val"><?php echo $occupiedRooms; ?></div>
+                <div class="pr-mini-status-sub">Currently booked guests</div>
             </div>
 
             <div class="pr-mini-status-card status-card-clean">
                 <div class="pr-mini-status-title">
-                    <i class="bi bi-bucket"></i> Cleaning
+                    <i class="bi bi-grid"></i> Categories
                 </div>
-                <div class="pr-mini-status-val">2</div>
-                <div class="pr-mini-status-sub">Rooms under cleaning</div>
+                <div class="pr-mini-status-val"><?php echo $categoryCount; ?></div>
+                <div class="pr-mini-status-sub">Configured room categories</div>
             </div>
 
             <div class="pr-mini-status-card status-card-maint">
                 <div class="pr-mini-status-title">
-                    <i class="bi bi-tools"></i> Maintenance
+                    <i class="bi bi-bell"></i> New Inquiries
                 </div>
-                <div class="pr-mini-status-val">0</div>
-                <div class="pr-mini-status-sub">Rooms under maintenance</div>
+                <div class="pr-mini-status-val"><?php echo $newBookings; ?></div>
+                <div class="pr-mini-status-sub">Awaiting confirmation</div>
             </div>
         </div>
     </div>
 
-    <!-- Upcoming Reservations & Mini Calendar -->
+    <!-- Quick Management Hub -->
     <div class="pr-card">
         <div class="pr-card-header">
             <div class="pr-card-title">
-                <i class="bi bi-calendar-check"></i>
-                <span>Upcoming Reservations</span>
-            </div>
-            <a href="bookings.php" class="pr-view-all">View All &rarr;</a>
-        </div>
-
-        <div class="pr-calendar-widget">
-            <div class="pr-calendar-header">
-                <span>&lt;</span>
-                <span>September 2026</span>
-                <span>&gt;</span>
-            </div>
-            <div class="pr-calendar-grid">
-                <span class="pr-cal-day-name">Mon</span>
-                <span class="pr-cal-day-name">Tue</span>
-                <span class="pr-cal-day-name">Wed</span>
-                <span class="pr-cal-day-name">Thu</span>
-                <span class="pr-cal-day-name">Fri</span>
-                <span class="pr-cal-day-name">Sat</span>
-                <span class="pr-cal-day-name">Sun</span>
-
-                <span class="pr-cal-day muted">31</span>
-                <span class="pr-cal-day">1</span>
-                <span class="pr-cal-day">2</span>
-                <span class="pr-cal-day">3</span>
-                <span class="pr-cal-day">4</span>
-                <span class="pr-cal-day">5</span>
-                <span class="pr-cal-day">6</span>
-
-                <span class="pr-cal-day">7</span>
-                <span class="pr-cal-day">8</span>
-                <span class="pr-cal-day active">9</span>
-                <span class="pr-cal-day">10</span>
-                <span class="pr-cal-day">11</span>
-                <span class="pr-cal-day">12</span>
-                <span class="pr-cal-day">13</span>
-
-                <span class="pr-cal-day">14</span>
-                <span class="pr-cal-day">15</span>
-                <span class="pr-cal-day">16</span>
-                <span class="pr-cal-day">17</span>
-                <span class="pr-cal-day">18</span>
-                <span class="pr-cal-day">19</span>
-                <span class="pr-cal-day">20</span>
-
-                <span class="pr-cal-day">21</span>
-                <span class="pr-cal-day">22</span>
-                <span class="pr-cal-day">23</span>
-                <span class="pr-cal-day">24</span>
-                <span class="pr-cal-day">25</span>
-                <span class="pr-cal-day">26</span>
-                <span class="pr-cal-day">27</span>
-
-                <span class="pr-cal-day">28</span>
-                <span class="pr-cal-day">29</span>
-                <span class="pr-cal-day">30</span>
-                <span class="pr-cal-day muted">1</span>
-                <span class="pr-cal-day muted">2</span>
-                <span class="pr-cal-day muted">3</span>
-                <span class="pr-cal-day muted">4</span>
+                <i class="bi bi-lightning-charge"></i>
+                <span>Quick Setup & Operations</span>
             </div>
         </div>
 
-        <div class="mt-3 pt-2 border-top" style="font-size: 0.78rem;">
-            <div class="d-flex align-items-center gap-2 text-dark fw-bold">
-                <i class="bi bi-calendar-event text-success"></i> Next 3 reservations
-            </div>
-            <div class="text-muted small mt-1">10 Sep &bull; 12 Sep &bull; 14 Sep</div>
+        <div class="d-flex flex-column gap-2 p-1">
+            <a href="room_categories.php" class="btn btn-outline-primary d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-plus-circle me-2"></i> Add Room Category</span>
+                <i class="bi bi-chevron-right small"></i>
+            </a>
+            <a href="room_rates.php" class="btn btn-outline-secondary d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-tag me-2"></i> Set Tariffs & Rates</span>
+                <i class="bi bi-chevron-right small"></i>
+            </a>
+            <a href="restaurant.php" class="btn btn-outline-success d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-cup-hot me-2"></i> Add Restaurant Menu Item</span>
+                <i class="bi bi-chevron-right small"></i>
+            </a>
+            <a href="gallery.php" class="btn btn-outline-info d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-images me-2"></i> Upload Photo to Gallery</span>
+                <i class="bi bi-chevron-right small"></i>
+            </a>
+            <a href="site_settings.php" class="btn btn-outline-dark d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-gear me-2"></i> Resort Settings & Contacts</span>
+                <i class="bi bi-chevron-right small"></i>
+            </a>
         </div>
     </div>
 </div>

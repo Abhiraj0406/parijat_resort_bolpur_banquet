@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // views/admin/layouts/header.php â€“ Admin panel layout header
 // Requires config to be loaded (done by admin/index.php or admin/login.php front controller)
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
@@ -54,60 +54,61 @@ requireLogin();
 
             <!-- Right Navbar: Notification Bell & Admin Profile -->
             <div class="pr-nav-right">
+                <?php
+                // Fetch dynamic notification count
+                $notifCount = 0;
+                $recentNotifs = [];
+                if (isset($pdo)) {
+                    try {
+                        $stmtNotif = $pdo->query("SELECT id, guest_name, phone, created_at FROM booking_inquiries WHERE status = 'new' ORDER BY id DESC LIMIT 5");
+                        $recentNotifs = $stmtNotif->fetchAll();
+                        $notifCount = count($recentNotifs);
+                    } catch (Exception $e) {
+                        $notifCount = 0;
+                    }
+                }
+                $adminName = $_SESSION['admin_name'] ?? $_SESSION['admin_username'] ?? 'Admin';
+                $adminRole = ($_SESSION['admin_role'] ?? 'super') === 'super' ? 'Super Admin' : 'Resort Staff';
+                $adminEmail = $_SESSION['admin_email'] ?? 'admin@parijatresortbolpur.com';
+                ?>
                 <!-- Notifications Dropdown -->
                 <div class="dropdown me-2 me-sm-3">
                     <button class="pr-notify-btn" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications" style="border: none; background: transparent;">
                         <i class="bi bi-bell"></i>
-                        <span class="pr-notify-badge">3</span>
+                        <?php if ($notifCount > 0): ?>
+                            <span class="pr-notify-badge"><?php echo $notifCount; ?></span>
+                        <?php endif; ?>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" aria-labelledby="notifDropdown" style="width: 300px; border-radius: 8px; overflow: hidden;">
-                        <li class="dropdown-header bg-light py-2 fw-bold text-dark border-bottom">
-                            Notifications (3)
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-0" aria-labelledby="notifDropdown" style="width: 320px; border-radius: 8px; overflow: hidden;">
+                        <li class="dropdown-header bg-light py-2 fw-bold text-dark border-bottom d-flex justify-content-between align-items-center">
+                            <span>Notifications</span>
+                            <span class="badge <?php echo $notifCount > 0 ? 'bg-danger' : 'bg-secondary'; ?>"><?php echo $notifCount; ?> New</span>
                         </li>
-                        <li>
-                            <a class="dropdown-item py-3 border-bottom" href="#">
-                                <div class="d-flex align-items-center">
-                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
-                                        <i class="bi bi-envelope"></i>
+                        <?php if ($notifCount > 0): ?>
+                            <?php foreach ($recentNotifs as $n): ?>
+                            <li>
+                                <a class="dropdown-item py-2 border-bottom" href="bookings.php">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px; flex-shrink: 0;">
+                                            <i class="bi bi-envelope"></i>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <div class="text-dark fw-bold text-truncate" style="font-size: 0.85rem;">New Enquiry: <?php echo htmlspecialchars($n['guest_name']); ?></div>
+                                            <div class="text-muted" style="font-size: 0.8rem;"><?php echo htmlspecialchars($n['phone']); ?></div>
+                                            <div class="text-muted mt-0" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i><?php echo date('d M, h:i A', strtotime($n['created_at'])); ?></div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <div class="text-dark fw-bold" style="font-size: 0.85rem;">New Booking Enquiry</div>
-                                        <div class="text-muted" style="font-size: 0.8rem;">From Rahul Gupta</div>
-                                        <div class="text-muted mt-1" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>10 mins ago</div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item py-3 border-bottom" href="#">
-                                <div class="d-flex align-items-center">
-                                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
-                                        <i class="bi bi-calendar-check"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-dark fw-bold" style="font-size: 0.85rem;">Booking Confirmed</div>
-                                        <div class="text-muted" style="font-size: 0.8rem;">Deluxe Cottage</div>
-                                        <div class="text-muted mt-1" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>1 hour ago</div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item py-3" href="#">
-                                <div class="d-flex align-items-center">
-                                    <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
-                                        <i class="bi bi-exclamation-triangle"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-dark fw-bold" style="font-size: 0.85rem;">Low Inventory</div>
-                                        <div class="text-muted" style="font-size: 0.8rem;">Water bottles running low</div>
-                                        <div class="text-muted mt-1" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>Yesterday</div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
+                                </a>
+                            </li>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <li class="text-center py-4 text-muted">
+                                <i class="bi bi-bell-slash fs-4 d-block mb-1 text-secondary"></i>
+                                <span style="font-size: 0.85rem;">No new notifications</span>
+                            </li>
+                        <?php endif; ?>
                         <li class="text-center py-2 bg-light border-top">
-                            <a href="#" class="text-decoration-none text-primary fw-bold" style="font-size: 0.85rem;">Mark all as read</a>
+                            <a href="bookings.php" class="text-decoration-none text-primary fw-semibold" style="font-size: 0.85rem;">View all inquiries &rarr;</a>
                         </li>
                     </ul>
                 </div>
@@ -115,16 +116,18 @@ requireLogin();
                 <!-- User Profile Dropdown -->
                 <div class="dropdown">
                     <button class="pr-user-profile dropdown-toggle" type="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" alt="Admin" class="pr-user-avatar">
-                        <div class="pr-user-info d-none d-sm-block">
-                            <div class="pr-user-name">Admin</div>
-                            <div class="pr-user-role">Resort Manager</div>
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 36px; height: 36px;">
+                            <?php echo strtoupper(substr($adminName, 0, 1)); ?>
+                        </div>
+                        <div class="pr-user-info d-none d-sm-block text-start">
+                            <div class="pr-user-name fw-bold"><?php echo htmlspecialchars($adminName); ?></div>
+                            <div class="pr-user-role small text-muted"><?php echo htmlspecialchars($adminRole); ?></div>
                         </div>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="profileDropdown">
                         <li class="dropdown-header">
-                            <div class="fw-bold text-dark">Admin (Resort Manager)</div>
-                            <small class="text-muted">Parijat Resort Bolpur</small>
+                            <div class="fw-bold text-dark"><?php echo htmlspecialchars($adminName); ?></div>
+                            <small class="text-muted"><?php echo htmlspecialchars($adminEmail); ?></small>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="profile.php"><i class="bi bi-person me-2"></i>My Profile</a></li>

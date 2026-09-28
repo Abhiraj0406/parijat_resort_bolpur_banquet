@@ -6,15 +6,35 @@
 -- Character Set : utf8mb4
 -- Collation     : utf8mb4_unicode_ci
 -- Timezone      : Asia/Kolkata (+05:30)
--- Description   : Complete relational schema supporting 19 resort units,
---                 multi-tier AC/Non-AC tariffs, multi-cuisine dining, banquet,
---                 media galleries, lead engine, SEO CMS, and admin RBAC.
+-- Compatibility : phpMyAdmin, MySQL CLI, cPanel Database Wizard, Navicat, DBeaver
 -- ==============================================================================
 
-SET FOREIGN_KEY_CHECKS = 0;
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-SET time_zone = "+05:30";
-START TRANSACTION;
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
+
+-- ------------------------------------------------------------------------------
+-- CLEAN DROP (Child tables dropped first in reverse dependency order)
+-- ------------------------------------------------------------------------------
+DROP TABLE IF EXISTS `room_category_amenities`;
+DROP TABLE IF EXISTS `room_images`;
+DROP TABLE IF EXISTS `room_rates`;
+DROP TABLE IF EXISTS `booking_inquiries`;
+DROP TABLE IF EXISTS `reservations`;
+DROP TABLE IF EXISTS `banquet_images`;
+DROP TABLE IF EXISTS `banquet_details`;
+DROP TABLE IF EXISTS `restaurant_timings`;
+DROP TABLE IF EXISTS `restaurant_items`;
+DROP TABLE IF EXISTS `amenities`;
+DROP TABLE IF EXISTS `room_categories`;
+DROP TABLE IF EXISTS `facilities`;
+DROP TABLE IF EXISTS `gallery`;
+DROP TABLE IF EXISTS `contact_inquiries`;
+DROP TABLE IF EXISTS `site_settings`;
+DROP TABLE IF EXISTS `seo_settings`;
+DROP TABLE IF EXISTS `policies`;
+DROP TABLE IF EXISTS `social_links`;
+DROP TABLE IF EXISTS `admins`;
 
 -- ==============================================================================
 -- MODULE 1: ACCESS CONTROL & AUTHENTICATION
@@ -22,9 +42,7 @@ START TRANSACTION;
 
 -- ------------------------------------------------------------------------------
 -- 1. TABLE: admins
--- Purpose: Back-office administration and front desk staff authentication.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `admins`;
 CREATE TABLE `admins` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `username` VARCHAR(50) NOT NULL UNIQUE,
@@ -47,9 +65,7 @@ CREATE TABLE `admins` (
 
 -- ------------------------------------------------------------------------------
 -- 2. TABLE: room_categories
--- Purpose: Master catalog of the 19 resort units mapped across 4 categories.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `room_categories`;
 CREATE TABLE `room_categories` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(120) NOT NULL,
@@ -71,9 +87,7 @@ CREATE TABLE `room_categories` (
 
 -- ------------------------------------------------------------------------------
 -- 3. TABLE: room_rates
--- Purpose: Dynamic tariffs supporting Base, Weekend, and Peak Season pricing.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `room_rates`;
 CREATE TABLE `room_rates` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `category_id` INT UNSIGNED NOT NULL,
@@ -92,9 +106,7 @@ CREATE TABLE `room_rates` (
 
 -- ------------------------------------------------------------------------------
 -- 4. TABLE: room_images
--- Purpose: HD photograph carousels and gallery slides assigned to each room type.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `room_images`;
 CREATE TABLE `room_images` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `category_id` INT UNSIGNED NOT NULL,
@@ -109,9 +121,7 @@ CREATE TABLE `room_images` (
 
 -- ------------------------------------------------------------------------------
 -- 5. TABLE: amenities
--- Purpose: Master dictionary of amenities and icons available across the resort.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `amenities`;
 CREATE TABLE `amenities` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(100) NOT NULL,
@@ -123,9 +133,7 @@ CREATE TABLE `amenities` (
 
 -- ------------------------------------------------------------------------------
 -- 6. TABLE: room_category_amenities
--- Purpose: Many-to-many relationship mapping amenities to room categories.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `room_category_amenities`;
 CREATE TABLE `room_category_amenities` (
     `category_id` INT UNSIGNED NOT NULL,
     `amenity_id` INT UNSIGNED NOT NULL,
@@ -141,9 +149,7 @@ CREATE TABLE `room_category_amenities` (
 
 -- ------------------------------------------------------------------------------
 -- 7. TABLE: restaurant_items
--- Purpose: Labanya's Heshel Ghar menu items (Bengali Thali, Chinese, Mughlai).
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `restaurant_items`;
 CREATE TABLE `restaurant_items` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(150) NOT NULL,
@@ -159,9 +165,7 @@ CREATE TABLE `restaurant_items` (
 
 -- ------------------------------------------------------------------------------
 -- 8. TABLE: restaurant_timings
--- Purpose: Daily operating hours for Breakfast, Thali Lunch, Snacks, and Dinner.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `restaurant_timings`;
 CREATE TABLE `restaurant_timings` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `day_of_week` VARCHAR(60) NOT NULL,
@@ -179,9 +183,7 @@ CREATE TABLE `restaurant_timings` (
 
 -- ------------------------------------------------------------------------------
 -- 9. TABLE: banquet_details
--- Purpose: AC Banquet hall specifications, seating capacity, and lawn details.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `banquet_details`;
 CREATE TABLE `banquet_details` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(150) NOT NULL,
@@ -196,9 +198,7 @@ CREATE TABLE `banquet_details` (
 
 -- ------------------------------------------------------------------------------
 -- 10. TABLE: banquet_images
--- Purpose: Showcase photo gallery for banquet hall, conference setups, and lawns.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `banquet_images`;
 CREATE TABLE `banquet_images` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `banquet_id` INT UNSIGNED NOT NULL,
@@ -217,9 +217,7 @@ CREATE TABLE `banquet_images` (
 
 -- ------------------------------------------------------------------------------
 -- 11. TABLE: facilities
--- Purpose: General resort amenities (Swimming Pool, Lawns, Parking, Reception).
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `facilities`;
 CREATE TABLE `facilities` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(100) NOT NULL,
@@ -231,9 +229,7 @@ CREATE TABLE `facilities` (
 
 -- ------------------------------------------------------------------------------
 -- 12. TABLE: gallery
--- Purpose: Public photo gallery with category filtering & Lightbox presentation.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `gallery`;
 CREATE TABLE `gallery` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `image_path` VARCHAR(255) NOT NULL,
@@ -252,9 +248,7 @@ CREATE TABLE `gallery` (
 
 -- ------------------------------------------------------------------------------
 -- 13. TABLE: booking_inquiries
--- Purpose: Online booking inquiry submissions from website forms & widgets.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `booking_inquiries`;
 CREATE TABLE `booking_inquiries` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `guest_name` VARCHAR(150) NOT NULL,
@@ -281,9 +275,7 @@ CREATE TABLE `booking_inquiries` (
 
 -- ------------------------------------------------------------------------------
 -- 14. TABLE: reservations
--- Purpose: Confirmed reservation audit log referenced by customer receipts.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `reservations`;
 CREATE TABLE `reservations` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(120) NOT NULL,
@@ -300,9 +292,7 @@ CREATE TABLE `reservations` (
 
 -- ------------------------------------------------------------------------------
 -- 15. TABLE: contact_inquiries
--- Purpose: Direct visitor inquiries submitted via Contact Us page.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `contact_inquiries`;
 CREATE TABLE `contact_inquiries` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(150) NOT NULL,
@@ -323,9 +313,7 @@ CREATE TABLE `contact_inquiries` (
 
 -- ------------------------------------------------------------------------------
 -- 16. TABLE: site_settings
--- Purpose: Global key-value store for resort contacts, management, and pool times.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `site_settings`;
 CREATE TABLE `site_settings` (
     `setting_key` VARCHAR(100) PRIMARY KEY,
     `setting_value` TEXT NOT NULL,
@@ -335,9 +323,7 @@ CREATE TABLE `site_settings` (
 
 -- ------------------------------------------------------------------------------
 -- 17. TABLE: seo_settings
--- Purpose: Dynamic SEO meta titles, meta descriptions, and OG tags per route.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `seo_settings`;
 CREATE TABLE `seo_settings` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `page_name` VARCHAR(100) NOT NULL UNIQUE,
@@ -354,9 +340,7 @@ CREATE TABLE `seo_settings` (
 
 -- ------------------------------------------------------------------------------
 -- 18. TABLE: policies
--- Purpose: 18 Guest guidelines, dining rules, pool regulations, and stay terms.
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `policies`;
 CREATE TABLE `policies` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `title` VARCHAR(150) NOT NULL,
@@ -370,9 +354,7 @@ CREATE TABLE `policies` (
 
 -- ------------------------------------------------------------------------------
 -- 19. TABLE: social_links
--- Purpose: External social media profile connections (Facebook, Instagram, WA).
 -- ------------------------------------------------------------------------------
-DROP TABLE IF EXISTS `social_links`;
 CREATE TABLE `social_links` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `platform` VARCHAR(50) NOT NULL UNIQUE,
@@ -400,8 +382,8 @@ CREATE TABLE `social_links` (
 -- ==============================================================================
 
 INSERT INTO `admins` (`id`, `username`, `email`, `password_hash`, `name`, `role`, `status`) VALUES
-(1, 'superadmin', 'admin@parijatresortbolpur.com', '$2y$10$nOuIs5kJ7naTuTFkBy1veuK0kSxUWBefnp4zWC9/YL4whPrs8vPnm', 'Super Administrator', 'super', 'active'),
-(2, 'staff', 'staff@parijatresortbolpur.com', '$2y$10$Kk91x62j81B8XbFf3Y.s9eN64fN.5m6G5w0hF6uF2E.R9pU0jL5iK', 'Front Desk Staff', 'staff', 'active')
+(1, 'superadmin', 'admin@parijatresortbolpur.com', '$2y$10$nf95XedUMstexl1MpMGYeOazM.hOBBdaj6SZVMxjqn3I6Is/uaKkG', 'Super Administrator', 'super', 'active'),
+(2, 'staff', 'staff@parijatresortbolpur.com', '$2y$10$6.Qppnjv9ekNkynpq/Iex.3zwrBopruT.dsCGp2GsQ8fdnkdYIWKi', 'Front Desk Staff', 'staff', 'active')
 ON DUPLICATE KEY UPDATE 
     `email`         = VALUES(`email`), 
     `password_hash` = VALUES(`password_hash`), 
@@ -409,5 +391,6 @@ ON DUPLICATE KEY UPDATE
     `role`          = VALUES(`role`), 
     `status`        = VALUES(`status`);
 
-SET FOREIGN_KEY_CHECKS = 1;
-COMMIT;
+SET FOREIGN_KEY_CHECKS = @OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS = @OLD_UNIQUE_CHECKS;
+SET SQL_MODE = @OLD_SQL_MODE;
