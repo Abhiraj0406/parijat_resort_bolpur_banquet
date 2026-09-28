@@ -44,6 +44,23 @@ class Router {
         $path   = self::getRequestPath();
         $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+        // 0. Direct Admin Module Dispatcher (Handles both /admin/bookings and /admin/bookings.php)
+        if ($path === 'admin' || strpos($path, 'admin/') === 0) {
+            $adminSub = ($path === 'admin') ? 'index.php' : substr($path, 6);
+            $adminSub = trim($adminSub, '/');
+            if ($adminSub === '' || $adminSub === 'index') {
+                $adminSub = 'index.php';
+            }
+            if (substr($adminSub, -4) !== '.php') {
+                $adminSub .= '.php';
+            }
+            $targetAdminPath = ROOT_PATH . '/admin/' . $adminSub;
+            if (file_exists($targetAdminPath)) {
+                require $targetAdminPath;
+                exit;
+            }
+        }
+
         // Canonical 301 redirect for legacy .php URLs (e.g. /about.php -> /about)
         if (preg_match('/^([a-zA-Z0-9_-]+)\.php$/i', $path, $matches)) {
             $cleanRoute = $matches[1];
