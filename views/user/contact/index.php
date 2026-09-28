@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $current_page = "contact";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -158,7 +158,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                         <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-In:</strong> 12:30 PM (Confirm if late arrival)</li>
                         <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-Out:</strong> 11:00 AM</li>
                         <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Advance:</strong> 50% deposit required for confirmed reservations</li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> 10:00 AM â€“ 9:30 PM</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> 10:00 AM &ndash; 9:30 PM</li>
                         <li><i class="fa fa-check text-success mr-2"></i> <strong>Outside Food:</strong> Strictly not allowed</li>
                     </ul>
                 </div>

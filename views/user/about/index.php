@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "About Us & Resort Policies - Parijat Resort Bolpur";
 $current_page = "about";
 $meta_description = "Learn about Parijat Resort Bolpur, our restaurant Labanya's Heshel Ghar, swimming pool rules, and resort policies.";
@@ -11,7 +11,7 @@ require_once ROOT_PATH . '/views/layouts/header.php';
 $polStmt = $pdo->query("SELECT * FROM policies WHERE status = 'active' ORDER BY id ASC");
 $policies = $polStmt->fetchAll();
 
-$poolTimings = !empty($site_settings['swimming_pool_timings']) ? $site_settings['swimming_pool_timings'] : '10:00 AM â€“ 9:30 PM';
+$poolTimings = !empty($site_settings['swimming_pool_timings']) ? $site_settings['swimming_pool_timings'] : '10:00 AM - 9:30 PM';
 $poolNote = !empty($site_settings['swimming_pool_timing_note']) ? $site_settings['swimming_pool_timing_note'] : 'Timings are subject to seasonal schedule and maintenance.';
 ?>
 
@@ -79,19 +79,19 @@ $poolNote = !empty($site_settings['swimming_pool_timing_note']) ? $site_settings
                         <ul class="list-group list-group-flush small mb-3 border rounded">
                             <li class="list-group-item d-flex justify-content-between py-2">
                                 <span><strong>Breakfast:</strong></span>
-                                <span class="font-monospace">9:00 AM â€“ 10:00 AM</span>
+                                <span class="font-monospace">9:00 AM &ndash; 10:00 AM</span>
                             </li>
                             <li class="list-group-item d-flex justify-content-between py-2">
                                 <span><strong>Lunch:</strong> (Authentic Thali Service)</span>
-                                <span class="font-monospace">1:00 PM â€“ 3:00 PM</span>
+                                <span class="font-monospace">1:00 PM &ndash; 3:00 PM</span>
                             </li>
                             <li class="list-group-item d-flex justify-content-between py-2">
                                 <span><strong>Evening Snacks:</strong> (Last Order: 8:00 PM)</span>
-                                <span class="font-monospace">6:00 PM â€“ 8:30 PM</span>
+                                <span class="font-monospace">6:00 PM &ndash; 8:30 PM</span>
                             </li>
                             <li class="list-group-item d-flex justify-content-between py-2">
                                 <span><strong>Dinner:</strong> (Last Order: 9:00 PM | Kitchen Closes: 10:30 PM)</span>
-                                <span class="font-monospace">9:00 PM â€“ 10:30 PM</span>
+                                <span class="font-monospace">9:00 PM &ndash; 10:30 PM</span>
                             </li>
                         </ul>
 

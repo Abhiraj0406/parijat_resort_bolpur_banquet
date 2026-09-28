@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "Labanya's Heshel Ghar - Multi-Cuisine Dining at Parijat Resort";
 $current_page = "restaurant";
 $meta_description = "Experience authentic Bengali, aromatic Mughlai, and wok-fresh Chinese delicacies at Labanya's Heshel Ghar, Parijat Resort Bolpur.";
@@ -6,34 +6,9 @@ defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
-// Fetch signature food items for the 3 cuisines: Bengali, Chinese, Mughlai
-$signature_items = [
-    [
-        'category' => 'Bengali',
-        'name' => 'Kolkata Style Chicken / Mutton Kosha',
-        'description' => 'Slow-cooked spicy meat delicacy infused with whole spices and mustard oil, served with Bengali thali accompaniments.',
-        'price' => 260,
-        'is_veg' => 0,
-        'image_path' => 'image/food2.jpg' // Authentic Bengali Thali feast image from resort
-    ],
-    [
-        'category' => 'Chinese',
-        'name' => 'Chilli Chicken (Dry / Gravy)',
-        'description' => 'Crispy wok-tossed chicken chunks in oriental soy-chilli sauce with fresh bell peppers, scallions, and aromatic spices.',
-        'price' => 220,
-        'is_veg' => 0,
-        'image_path' => 'image/chinese_food.jpg' // Authentic Chilli Chicken dish image
-    ],
-    [
-        'category' => 'Mughlai',
-        'name' => 'Royal Chicken Dum Biryani',
-        'description' => 'Aromatic long-grain Basmati rice slow-cooked in handi with tender chicken pieces, golden potato, and boiled egg in authentic Mughlai style.',
-        'price' => 260,
-        'is_veg' => 0,
-        'image_path' => 'image/mughlai_food.jpg' // Authentic Mughlai Dum Biryani image
-    ]
-];
-$food_items = $signature_items;
+// Fetch signature food items dynamically from database (Bengali, Chinese, Mughlai)
+$stmt = $pdo->query("SELECT * FROM restaurant_items WHERE status = 'active' ORDER BY FIELD(category, 'Bengali', 'Chinese', 'Mughlai'), id ASC");
+$food_items = $stmt->fetchAll();
 ?>
 
 <!--================Breadcrumb Area =================-->
@@ -74,8 +49,8 @@ $food_items = $signature_items;
                 <div class="card h-100 shadow-sm rounded-lg p-3 text-center border-top border-warning" style="border-top-width: 4px !important; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);">
                     <i class="fa fa-coffee fa-2x text-warning mb-2"></i>
                     <h5 class="font-weight-bold text-dark mb-1">Breakfast</h5>
-                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">9:00 AM â€“ 10:00 AM</div>
-                    <p class="small text-muted mb-0">Luchi-Alur Dom, Puri-Sabji, Toast, Aalu paratha, Eggs &amp; tea & coffee, etc.</p>
+                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">9:00 AM &ndash; 10:00 AM</div>
+                    <p class="small text-muted mb-0">Luchi-Alur Dom, Puri-Sabji, Toast, Aalu paratha, Eggs &amp; tea &amp; coffee, etc.</p>
                 </div>
             </div>
 
@@ -84,8 +59,8 @@ $food_items = $signature_items;
                 <div class="card h-100 shadow-sm rounded-lg p-3 text-center border-top border-primary" style="border-top-width: 4px !important; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);">
                     <i class="fa fa-cutlery fa-2x text-primary mb-2"></i>
                     <h5 class="font-weight-bold text-dark mb-1">Lunch</h5>
-                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">1:00 PM â€“ 3:00 PM</div>
-                    <p class="small text-muted mb-0"> Bengali  Thali Service , Prestige Service in the dining hall.</p>
+                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">1:00 PM &ndash; 3:00 PM</div>
+                    <p class="small text-muted mb-0">Bengali Thali Service, Prestige Service in the dining hall.</p>
                 </div>
             </div>
 
@@ -94,7 +69,7 @@ $food_items = $signature_items;
                 <div class="card h-100 shadow-sm rounded-lg p-3 text-center border-top border-success" style="border-top-width: 4px !important; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);">
                     <i class="fa fa-glass fa-2x text-success mb-2"></i>
                     <h5 class="font-weight-bold text-dark mb-1">Evening Snacks</h5>
-                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">6:00 PM â€“ 8:30 PM</div>
+                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">6:00 PM &ndash; 8:30 PM</div>
                     <p class="small text-muted mb-0">Chilli Chicken, Pakoras, Crispy Baby Corn, Kabab, etc. <br><strong class="text-danger">Last Order: 8:00 PM</strong></p>
                 </div>
             </div>
@@ -104,7 +79,7 @@ $food_items = $signature_items;
                 <div class="card h-100 shadow-sm rounded-lg p-3 text-center border-top border-danger" style="border-top-width: 4px !important; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);">
                     <i class="fa fa-moon-o fa-2x text-danger mb-2"></i>
                     <h5 class="font-weight-bold text-dark mb-1">Dinner</h5>
-                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">9:00 PM â€“ 10:30 PM</div>
+                    <div class="badge border text-dark font-weight-bold px-2 py-1 mb-2 font-monospace" style="background: rgba(255,255,255,0.6);">9:00 PM &ndash; 10:30 PM</div>
                     <p class="small text-muted mb-0">Biryani, Roti, Curries, etc. <br><strong class="text-danger">Last Order: 9:00 PM</strong> | Kitchen Closes: 10:30 PM</p>
                 </div>
             </div>
@@ -167,49 +142,65 @@ $food_items = $signature_items;
         </div>
 
         <div class="row">
-            <?php 
-            $food_fallbacks = ['image/food1.jpg', 'image/food2.jpg', 'image/food3.jpg'];
-            $f_index = 0;
-            foreach ($food_items as $item): 
-                $fallback = $food_fallbacks[$f_index % count($food_fallbacks)];
-                $f_index++;
-            ?>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <div class="card h-100 shadow-sm border-0 rounded-lg overflow-hidden bg-white" style="transition: transform 0.2s ease;">
-                    <?php if(!empty($item['image_path'])): ?>
-                    <img src="<?php echo htmlspecialchars($item['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
-                    <?php else: ?>
-                    <img src="<?php echo $fallback; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
-                    <?php endif; ?>
-                    
-                    <div class="p-3 d-flex flex-column h-100">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge badge-light border text-muted text-uppercase" style="font-size: 11px;">
-                                <?php echo htmlspecialchars($item['category']); ?>
-                            </span>
-                            <?php if(!empty($item['is_veg'])): ?>
-                                <span class="badge badge-success" style="font-size: 11px;"><i class="fa fa-leaf mr-1"></i>Veg</span>
-                            <?php else: ?>
-                                <span class="badge badge-danger" style="font-size: 11px;">Non-Veg</span>
+            <?php if (!empty($food_items)): ?>
+                <?php 
+                $food_fallbacks = ['image/food1.jpg', 'image/food2.jpg', 'image/food3.jpg'];
+                $f_index = 0;
+                foreach ($food_items as $item): 
+                    $fallback = $food_fallbacks[$f_index % count($food_fallbacks)];
+                    $f_index++;
+                ?>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm border-0 rounded-lg overflow-hidden bg-white" style="transition: transform 0.2s ease;">
+                        <?php if(!empty($item['image_path'])): ?>
+                        <img src="<?php echo htmlspecialchars($item['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
+                        <?php else: ?>
+                        <img src="<?php echo $fallback; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
+                        <?php endif; ?>
+                        
+                        <div class="p-3 d-flex flex-column h-100">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge badge-light border text-muted text-uppercase" style="font-size: 11px;">
+                                    <?php echo htmlspecialchars($item['category']); ?>
+                                </span>
+                                <?php if(!empty($item['is_veg'])): ?>
+                                    <span class="badge badge-success" style="font-size: 11px;"><i class="fa fa-leaf mr-1"></i>Veg</span>
+                                <?php else: ?>
+                                    <span class="badge badge-danger" style="font-size: 11px;">Non-Veg</span>
+                                <?php endif; ?>
+                            </div>
+                            
+                            <h5 class="card-title font-weight-bold text-dark mb-1" style="font-size: 1.05rem;">
+                                <?php echo htmlspecialchars($item['name']); ?>
+                            </h5>
+                            <p class="card-text text-muted small mb-3 flex-grow-1" style="line-height: 1.5;">
+                                <?php echo htmlspecialchars($item['description']); ?>
+                            </p>
+                            
+                            <?php if (!empty($item['price']) && $item['price'] > 0): ?>
+                            <div class="mb-2">
+                                <span class="text-warning font-weight-bold" style="font-size: 1.1rem;">&#8377;<?php echo number_format($item['price'], 0); ?></span>
+                            </div>
                             <?php endif; ?>
-                        </div>
-                        
-                        <h5 class="card-title font-weight-bold text-dark mb-1" style="font-size: 1.05rem;">
-                            <?php echo htmlspecialchars($item['name']); ?>
-                        </h5>
-                        <p class="card-text text-muted small mb-3 flex-grow-1" style="line-height: 1.5;">
-                            <?php echo htmlspecialchars($item['description']); ?>
-                        </p>
-                        
-                        <div class="pt-3 border-top mt-auto text-center">
-                            <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? ''); ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20<?php echo urlencode($item['name']); ?>%20at%20Labanya's%20Heshel%20Ghar." target="_blank" class="btn btn-outline-warning btn-sm btn-block font-weight-bold" style="border-radius: 20px; font-size: 13px; padding: 6px 16px;">
-                                <i class="fa fa-whatsapp mr-1 text-success font-weight-bold"></i> Enquire / Order
-                            </a>
+                            
+                            <div class="pt-3 border-top mt-auto text-center">
+                                <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? ''); ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20<?php echo urlencode($item['name']); ?>%20at%20Labanya's%20Heshel%20Ghar." target="_blank" class="btn btn-outline-warning btn-sm btn-block font-weight-bold" style="border-radius: 20px; font-size: 13px; padding: 6px 16px;">
+                                    <i class="fa fa-whatsapp mr-1 text-success font-weight-bold"></i> Enquire / Order
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-5">
+                    <div class="card p-5 border-0 shadow-sm rounded-lg bg-white">
+                        <i class="fa fa-cutlery fa-3x text-muted mb-3"></i>
+                        <h4 class="font-weight-bold text-dark">Menu Currently Being Updated</h4>
+                        <p class="text-muted mb-0">Our seasonal multi-cuisine menu is being updated by our chefs. Please contact the front desk or dining hall directly for today's specials.</p>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="text-center mt-3">

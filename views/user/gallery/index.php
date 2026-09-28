@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $current_page = "gallery";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -7,21 +7,6 @@ require_once ROOT_PATH . '/views/layouts/header.php';
 // Fetch gallery images managed dynamically by admin
 $stmt = $pdo->query("SELECT * FROM gallery ORDER BY sort_order ASC, id DESC");
 $dynamicGallery = $stmt->fetchAll();
-
-// Fallback if empty
-if (empty($dynamicGallery)) {
-    $dynamicGallery = [
-        ['image_path' => 'image/gallery/07.jpg', 'caption' => 'Resort Cottages', 'category' => 'Rooms'],
-        ['image_path' => 'image/gallery/08.jpg', 'caption' => 'Beautiful Resort Courtyard', 'category' => 'Resort'],
-        ['image_path' => 'image/hall1.jpg', 'caption' => 'Banquet Hall Interior', 'category' => 'Events'],
-        ['image_path' => 'image/pool3.jpg', 'caption' => 'Night View of Pool', 'category' => 'Pool'],
-        ['image_path' => 'image/reception1.jpg', 'caption' => 'Resort Reception', 'category' => 'Resort'],
-        ['image_path' => 'image/food2.jpg', 'caption' => 'Authentic Bengali Thali', 'category' => 'Dining'],
-        ['image_path' => 'image/dining_out.jpg', 'caption' => 'Labanya\'s Heshel Ghar Exterior', 'category' => 'Dining'],
-        ['image_path' => 'image/pool5.jpg', 'caption' => 'Illuminated Pool', 'category' => 'Pool'],
-        ['image_path' => 'image/hall3.jpg', 'caption' => 'Banquet Hall Decor', 'category' => 'Events']
-    ];
-}
 ?>
 
 <!--================Breadcrumb Area =================-->
@@ -108,21 +93,31 @@ if (empty($dynamicGallery)) {
         </div>
 
         <div class="row imageGallery1" id="gallery">
-            <?php foreach ($dynamicGallery as $img): ?>
-            <div class="col-lg-4 col-md-6 mb-4 gallery_item">
-                <div class="gallery_img" style="height: 270px;">
-                    <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async">
-                    <div class="hover">
-                        <?php if (!empty($img['caption'])): ?>
-                            <span class="font-weight-bold small mb-1"><?php echo htmlspecialchars($img['caption']); ?></span>
-                        <?php endif; ?>
-                        <a href="<?php echo htmlspecialchars($img['image_path']); ?>">
-                            <i class="fa fa-expand fa-lg"></i>
-                        </a>
+            <?php if (!empty($dynamicGallery)): ?>
+                <?php foreach ($dynamicGallery as $img): ?>
+                <div class="col-lg-4 col-md-6 mb-4 gallery_item">
+                    <div class="gallery_img" style="height: 270px;">
+                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async">
+                        <div class="hover">
+                            <?php if (!empty($img['caption'])): ?>
+                                <span class="font-weight-bold small mb-1"><?php echo htmlspecialchars($img['caption']); ?></span>
+                            <?php endif; ?>
+                            <a href="<?php echo htmlspecialchars($img['image_path']); ?>">
+                                <i class="fa fa-expand fa-lg"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-5">
+                    <div class="card p-5 border-0 shadow-sm rounded-lg bg-white">
+                        <i class="fa fa-picture-o fa-3x text-muted mb-3"></i>
+                        <h4 class="font-weight-bold text-dark">No Gallery Photos Yet</h4>
+                        <p class="text-muted mb-0">Photos will be uploaded soon by resort management. Please check back later or contact reception.</p>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- WhatsApp Enquiry CTA -->

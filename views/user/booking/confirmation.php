@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "Enquiry Submitted - Parijat Resort Bolpur";
 $meta_description = "Your room booking enquiry has been recorded for Parijat Resort Bolpur.";
 $og_image = "image/confirmation_og.jpg";
@@ -67,7 +67,7 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                             <strong class="text-primary"><?php echo htmlspecialchars($reservation['room_type']); ?></strong>
                         </li>
                         <li class="list-group-item d-flex justify-content-between">
-                            <span class="text-muted">CheckÃ¢â‚¬â€˜In &rarr; CheckÃ¢â‚¬â€˜Out:</span>
+                            <span class="text-muted">Check-In &rarr; Check-Out:</span>
                             <strong><?php echo date('d M Y', strtotime($reservation['check_in'])); ?> &rarr; <?php echo date('d M Y', strtotime($reservation['check_out'])); ?></strong>
                         </li>
                         <?php if (!empty($reservation['message'])): ?>

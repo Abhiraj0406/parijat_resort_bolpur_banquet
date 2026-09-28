@@ -29,28 +29,6 @@ $banquet = $stmt->fetch();
 // Fetch Gallery Images
 $stmt = $pdo->query("SELECT * FROM gallery ORDER BY id DESC LIMIT 6");
 $gallery_images = $stmt->fetchAll();
-
-// Fallback if empty
-if (empty($gallery_images)) {
-    $gallery_images = [
-        ['image_path' => 'image/gallery/07.jpg', 'caption' => 'Resort Cottages'],
-        ['image_path' => 'image/gallery/08.jpg', 'caption' => 'Beautiful Resort Courtyard'],
-        ['image_path' => 'image/gallery/09.jpg', 'caption' => 'Resort Path at Sunset'],
-        ['image_path' => 'image/gallery/10.jpg', 'caption' => 'Main Building Exterior'],
-        ['image_path' => 'assets/images/hall1.jpg', 'caption' => 'Banquet Hall Interior'],
-        ['image_path' => 'image/pool1.jpg', 'caption' => 'Swimming Pool Deck'],
-        ['image_path' => 'image/pool3.jpg', 'caption' => 'Night View of Pool'],
-        ['image_path' => 'image/pool4.jpg', 'caption' => 'Pool at Night'],
-        ['image_path' => 'image/pool5.jpg', 'caption' => 'Illuminated Pool'],
-        ['image_path' => 'image/reception1.jpg', 'caption' => 'Resort Reception'],
-        ['image_path' => 'image/reception2.jpg', 'caption' => 'Lobby Area'],
-        ['image_path' => 'image/food1.jpg', 'caption' => 'Evening Snacks'],
-        ['image_path' => 'image/food2.jpg', 'caption' => 'Authentic Bengali Thali'],
-        ['image_path' => 'image/food3.jpg', 'caption' => 'Special Dishes'],
-        ['image_path' => 'image/dining_in.jpg', 'caption' => 'Heshel Ghar Dining Area'],
-        ['image_path' => 'image/dining_out.jpg', 'caption' => 'Labanya\'s Heshel Ghar']
-    ];
-}
 ?>
 
 <section class="banner_area">
@@ -136,6 +114,7 @@ if (empty($gallery_images)) {
             </div>
             <div class="col-lg-6 col-md-12 d-flex" data-aos="fade-left" data-aos-delay="200">
                 <div class="glass-card p-3 w-100 h-100 d-flex align-items-center justify-content-center">
+                    <?php if (!empty($gallery_images)): ?>
                     <div id="aboutResortCarousel" class="carousel slide carousel-fade w-100 h-100" data-ride="carousel" data-interval="3500" data-pause="false" style="border-radius: 12px; overflow: hidden; min-height: 380px;">
                         <ol class="carousel-indicators" style="margin-bottom: 15px;">
                             <?php foreach ($gallery_images as $i => $img): ?>
@@ -158,6 +137,9 @@ if (empty($gallery_images)) {
                             <span class="sr-only">Next</span>
                         </a>
                     </div>
+                    <?php else: ?>
+                    <img class="d-block w-100 h-100 rounded" src="image/pool3.jpg" alt="Parijat Resort View" style="object-fit: cover; min-height: 380px; max-height: 440px; border-radius: 12px;">
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -173,165 +155,175 @@ if (empty($gallery_images)) {
         </div>
         
         <div class="row">
-            <?php 
-            $roomIndex = 0;
-            $delay = 100;
-            foreach (array_slice($rooms, 0, 2) as $room): 
-                $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
-            ?>
-            <div class="col-lg-6 col-md-12 mb-5" data-aos="fade-up" data-aos-delay="<?php echo $delay; ?>">
-                <div class="card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
-                    <div class="position-relative" style="height: 280px; overflow: hidden; border-radius: 12px 12px 0 0;">
-                        <?php 
-                            // Fetch dynamic images for this room
-                            $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
-                            $stmt_imgs->execute([$room['id']]);
-                            $room_images_list = $stmt_imgs->fetchAll();
-                            $carousel_id = "homeRoomCarousel" . $room['id'];
-                            
-                            if (count($room_images_list) > 1):
-                        ?>
-                            <!-- Dynamic Image Slider -->
-                            <div id="<?php echo $carousel_id; ?>" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
-                                <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
-                                    <?php foreach ($room_images_list as $i => $img): ?>
-                                        <li data-target="#<?php echo $carousel_id; ?>" data-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>"></li>
-                                    <?php endforeach; ?>
-                                </ol>
-                                <div class="carousel-inner h-100">
-                                    <?php foreach ($room_images_list as $i => $img): ?>
-                                        <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?> h-100">
-                                            <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
-                                        </div>
-                                    <?php endforeach; ?>
+            <?php if (!empty($rooms)): ?>
+                <?php 
+                $roomIndex = 0;
+                $delay = 100;
+                foreach (array_slice($rooms, 0, 2) as $room): 
+                    $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
+                ?>
+                <div class="col-lg-6 col-md-12 mb-5" data-aos="fade-up" data-aos-delay="<?php echo $delay; ?>">
+                    <div class="card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
+                        <div class="position-relative" style="height: 280px; overflow: hidden; border-radius: 12px 12px 0 0;">
+                            <?php 
+                                // Fetch dynamic images for this room
+                                $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
+                                $stmt_imgs->execute([$room['id']]);
+                                $room_images_list = $stmt_imgs->fetchAll();
+                                $carousel_id = "homeRoomCarousel" . $room['id'];
+                                
+                                if (count($room_images_list) > 1):
+                            ?>
+                                <!-- Dynamic Image Slider -->
+                                <div id="<?php echo $carousel_id; ?>" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
+                                    <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
+                                        <?php foreach ($room_images_list as $i => $img): ?>
+                                            <li data-target="#<?php echo $carousel_id; ?>" data-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>"></li>
+                                        <?php endforeach; ?>
+                                    </ol>
+                                    <div class="carousel-inner h-100">
+                                        <?php foreach ($room_images_list as $i => $img): ?>
+                                            <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?> h-100">
+                                                <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <a class="carousel-control-prev" href="#<?php echo $carousel_id; ?>" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
+                                        <span class="sr-only">Previous</span>
+                                    </a>
+                                    <a class="carousel-control-next" href="#<?php echo $carousel_id; ?>" role="button" data-slide="next" style="width: 15%; z-index: 4;">
+                                        <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
+                                        <span class="sr-only">Next</span>
+                                    </a>
                                 </div>
-                                <a class="carousel-control-prev" href="#<?php echo $carousel_id; ?>" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Previous</span>
-                                </a>
-                                <a class="carousel-control-next" href="#<?php echo $carousel_id; ?>" role="button" data-slide="next" style="width: 15%; z-index: 4;">
-                                    <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
-                                    <span class="sr-only">Next</span>
-                                </a>
-                            </div>
-                        <?php elseif (count($room_images_list) == 1): ?>
-                            <img src="<?php echo base_url(htmlspecialchars($room_images_list[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($room_images_list[0]['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
-                        <?php else: ?>
-                            <img src="<?php echo base_url(!empty($room['custom_image']) ? htmlspecialchars($room['custom_image']) : 'image/room1.jpg'); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
-                        <?php endif; ?>
-                        
-                        <div class="position-absolute" style="top: 15px; left: 15px; display: flex; flex-direction: column; z-index: 5;">
-                            <div class="mb-2">
-                                <span class="badge badge-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
-                                    <i class="fa fa-key mr-1"></i> <?php echo $room['total_rooms']; ?> Rooms Available
-                                </span>
-                            </div>
-
-                            <?php if (!empty($room['has_balcony'])): ?>
-                            <div>
-                                <span class="badge badge-success px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
-                                    <i class="fa fa-sun-o mr-1"></i> Private Balcony
-                                </span>
-                            </div>
+                            <?php elseif (count($room_images_list) == 1): ?>
+                                <img src="<?php echo base_url(htmlspecialchars($room_images_list[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($room_images_list[0]['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                            <?php else: ?>
+                                <img src="<?php echo base_url(!empty($room['custom_image']) ? htmlspecialchars($room['custom_image']) : 'image/room1.jpg'); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                             <?php endif; ?>
-                        </div>
-
-                        <div class="position-absolute" style="bottom: 12px; left: 15px; z-index: 5;">
-                            <span class="badge badge-warning text-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
-                                <i class="fa fa-snowflake-o mr-1"></i> Convertible: AC or Non-AC
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="card-body p-4 d-flex flex-column justify-content-between">
-                        <div>
-                            <h3 class="font-weight-bold text-dark mb-2" style="font-size: 1.35rem;">
-                                <?php echo htmlspecialchars($room['name']); ?>
-                            </h3>
                             
-                            <p class="text-muted mb-4" style="line-height: 1.6;">
-                                <?php echo htmlspecialchars($room['description']); ?>
-                            </p>
-
-                            <!-- Specifications Grid -->
-                            <div class="bg-light p-3 rounded mb-4">
-                                <div class="row">
-                                    <div class="col-sm-6 mb-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
-                                            <div>
-                                                <small class="text-muted d-block">Occupancy</small>
-                                                <strong><?php echo $room['adult_capacity']; ?> Adults, <?php echo $room['kids_capacity']; ?> Kids</strong>
-                                                <span class="small text-muted">(Max <?php echo $room['max_occupancy']; ?>)</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 mb-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fa fa-bed text-warning mr-2" style="font-size: 18px;"></i>
-                                            <div>
-                                                <small class="text-muted d-block">Extra Person Charge</small>
-                                                <strong>&#8377;<?php echo number_format($room['extra_person_charge'], 0); ?></strong> <span class="small text-muted">/ night</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 mb-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
-                                            <div>
-                                                <small class="text-muted d-block">Balcony</small>
-                                                <strong><?php echo $room['has_balcony'] ? 'Attached Private Balcony' : 'Standard View'; ?></strong>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 mb-2">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fa fa-sliders text-warning mr-2" style="font-size: 18px;"></i>
-                                            <div>
-                                                <small class="text-muted d-block">Flexibility</small>
-                                                <strong>AC &amp; Non-AC Convertible</strong>
-                                            </div>
-                                        </div>
-                                    </div>
+                            <div class="position-absolute" style="top: 15px; left: 15px; display: flex; flex-direction: column; z-index: 5;">
+                                <div class="mb-2">
+                                    <span class="badge badge-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
+                                        <i class="fa fa-key mr-1"></i> <?php echo $room['total_rooms']; ?> Rooms Available
+                                    </span>
                                 </div>
+
+                                <?php if (!empty($room['has_balcony'])): ?>
+                                <div>
+                                    <span class="badge badge-success px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
+                                        <i class="fa fa-sun-o mr-1"></i> Private Balcony
+                                    </span>
+                                </div>
+                                <?php endif; ?>
                             </div>
 
-                            <!-- Room Facilities -->
-                            <?php if (!empty($facilitiesList)): ?>
-                            <div class="mb-4">
-                                <h6 class="font-weight-bold text-dark mb-2">Room Amenities &amp; Facilities:</h6>
-                                <div class="d-flex flex-wrap" style="gap: 6px;">
-                                    <?php foreach ($facilitiesList as $fac): ?>
-                                        <span class="badge badge-light border text-dark py-2 px-3" style="font-size: 12px; font-weight: 500;">
-                                            <i class="fa fa-check text-success mr-1"></i> <?php echo trim(htmlspecialchars($fac)); ?>
-                                        </span>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <!-- Pricing & Action -->
-                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="d-block text-muted small">Standard Plan:</span>
-                                <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
-                                    <i class="fa fa-tag mr-1"></i> Tariff on Request
+                            <div class="position-absolute" style="bottom: 12px; left: 15px; z-index: 5;">
+                                <span class="badge badge-warning text-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
+                                    <i class="fa fa-snowflake-o mr-1"></i> Convertible: AC or Non-AC
                                 </span>
                             </div>
+                        </div>
+
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div>
-                                <a href="booking.php?category=<?php echo $room['id']; ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow-sm">
-                                    Book This Room
-                                </a>
+                                <h3 class="font-weight-bold text-dark mb-2" style="font-size: 1.35rem;">
+                                    <?php echo htmlspecialchars($room['name']); ?>
+                                </h3>
+                                
+                                <p class="text-muted mb-4" style="line-height: 1.6;">
+                                    <?php echo htmlspecialchars($room['description']); ?>
+                                </p>
+
+                                <!-- Specifications Grid -->
+                                <div class="bg-light p-3 rounded mb-4">
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
+                                                <div>
+                                                    <small class="text-muted d-block">Occupancy</small>
+                                                    <strong><?php echo $room['adult_capacity']; ?> Adults, <?php echo $room['kids_capacity']; ?> Kids</strong>
+                                                    <span class="small text-muted">(Max <?php echo $room['max_occupancy']; ?>)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa fa-bed text-warning mr-2" style="font-size: 18px;"></i>
+                                                <div>
+                                                    <small class="text-muted d-block">Extra Person Charge</small>
+                                                    <strong>&#8377;<?php echo number_format($room['extra_person_charge'], 0); ?></strong> <span class="small text-muted">/ night</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
+                                                <div>
+                                                    <small class="text-muted d-block">Balcony</small>
+                                                    <strong><?php echo $room['has_balcony'] ? 'Attached Private Balcony' : 'Standard View'; ?></strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa fa-sliders text-warning mr-2" style="font-size: 18px;"></i>
+                                                <div>
+                                                    <small class="text-muted d-block">Flexibility</small>
+                                                    <strong>AC &amp; Non-AC Convertible</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Room Facilities -->
+                                <?php if (!empty($facilitiesList)): ?>
+                                <div class="mb-4">
+                                    <h6 class="font-weight-bold text-dark mb-2">Room Amenities &amp; Facilities:</h6>
+                                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                                        <?php foreach ($facilitiesList as $fac): ?>
+                                            <span class="badge badge-light border text-dark py-2 px-3" style="font-size: 12px; font-weight: 500;">
+                                                <i class="fa fa-check text-success mr-1"></i> <?php echo trim(htmlspecialchars($fac)); ?>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <!-- Pricing & Action -->
+                            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="d-block text-muted small">Standard Plan:</span>
+                                    <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
+                                        <i class="fa fa-tag mr-1"></i> Tariff on Request
+                                    </span>
+                                </div>
+                                <div>
+                                    <a href="booking.php?category=<?php echo $room['id']; ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow-sm">
+                                        Book This Room
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <?php 
-                $delay += 200;
-            endforeach; 
-            ?>
+                <?php 
+                    $delay += 200;
+                endforeach; 
+                ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-5">
+                    <div class="card p-5 border-0 shadow-sm rounded-lg bg-white">
+                        <i class="fa fa-bed fa-3x text-muted mb-3"></i>
+                        <h4 class="font-weight-bold text-dark">Rooms Updating Soon</h4>
+                        <p class="text-muted mb-0">Our room categories and cottages are being updated by resort management. Please contact us directly for bookings.</p>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="text-center mt-4" data-aos="fade-up" data-aos-delay="200">
@@ -350,39 +342,49 @@ if (empty($gallery_images)) {
             <p>Everything you need for a perfect stay</p>
         </div>
         <div class="row mb_30">
-            <?php 
-            $f_delay = 100;
-            foreach ($amenities as $amenity): 
-            ?>
-            <div class="col-lg-4 col-md-6 mb-4" data-aos="zoom-in" data-aos-delay="<?php echo $f_delay; ?>">
-                <div class="facilities_item glass-card text-center p-4 h-100">
-                    <?php 
-                    if($amenity['icon_class']){
-                        $ic = trim($amenity['icon_class']);
-                        // Remove potential duplicates
-                        $ic = str_replace(['bi ', 'fa '], '', $ic);
-                        
-                        if(strpos($ic, 'bi-') === 0) {
-                            echo '<i class="bi ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
-                        } elseif(strpos($ic, 'fa-') === 0) {
-                            echo '<i class="fa ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+            <?php if (!empty($amenities)): ?>
+                <?php 
+                $f_delay = 100;
+                foreach ($amenities as $amenity): 
+                ?>
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="zoom-in" data-aos-delay="<?php echo $f_delay; ?>">
+                    <div class="facilities_item glass-card text-center p-4 h-100">
+                        <?php 
+                        if($amenity['icon_class']){
+                            $ic = trim($amenity['icon_class']);
+                            // Remove potential duplicates
+                            $ic = str_replace(['bi ', 'fa '], '', $ic);
+                            
+                            if(strpos($ic, 'bi-') === 0) {
+                                echo '<i class="bi ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                            } elseif(strpos($ic, 'fa-') === 0) {
+                                echo '<i class="fa ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                            } else {
+                                echo '<i class="' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                            }
                         } else {
-                            echo '<i class="' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                            echo '<i class="fa fa-star fa-3x text-info mb-3"></i>';
                         }
-                    } else {
-                        echo '<i class="fa fa-star fa-3x text-info mb-3"></i>';
-                    }
-                    ?>
-                    <h5 class="text-white font-weight-bold mb-2">
-                        <?php echo htmlspecialchars($amenity['name']); ?>
-                    </h5>
-                    <p class="text-white small mb-0"><?php echo htmlspecialchars($amenity['description']); ?></p>
+                        ?>
+                        <h5 class="text-white font-weight-bold mb-2">
+                            <?php echo htmlspecialchars($amenity['name']); ?>
+                        </h5>
+                        <p class="text-white small mb-0"><?php echo htmlspecialchars($amenity['description']); ?></p>
+                    </div>
                 </div>
-            </div>
-            <?php 
-                $f_delay += 100;
-            endforeach; 
-            ?>
+                <?php 
+                    $f_delay += 100;
+                endforeach; 
+                ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-4">
+                    <div class="facilities_item glass-card text-center p-4">
+                        <i class="fa fa-star-o fa-3x text-warning mb-3"></i>
+                        <h5 class="text-white font-weight-bold mb-2">Amenities &amp; Facilities</h5>
+                        <p class="text-white small mb-0">Swimming Pool &bull; Multi-Cuisine Restaurant &bull; Banquet Hall &bull; AC Cottages &bull; Lush Green Lawns &bull; Free Wi-Fi</p>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </section>
@@ -400,7 +402,7 @@ if (empty($gallery_images)) {
             <!-- Dining -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url(htmlspecialchars($gallery_images[0]['image_path'] ?? 'assets/images/dining_out.jpg')); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url('image/food2.jpg'); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Labanya's Heshel Ghar</h4>
@@ -428,7 +430,7 @@ if (empty($gallery_images)) {
             <!-- Pool & Nature -->
             <div class="col-lg-4 col-md-6 mb-4 mx-auto" data-aos="fade-up" data-aos-delay="400">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url(htmlspecialchars($gallery_images[1]['image_path'] ?? 'assets/images/pool1.jpg')); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url('image/pool1.jpg'); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Swimming Pool & Gardens</h4>
@@ -451,16 +453,25 @@ if (empty($gallery_images)) {
             <h2 class="title_color font-weight-bold mt-2">Glimpses of Paradise</h2>
         </div>
         <div class="row imageGallery1" id="gallery">
-            <?php foreach(array_slice($gallery_images, 0, 4) as $img): ?>
-            <div class="col-lg-3 col-md-6 mb-4 gallery_item">
-                <div class="gallery_img rounded shadow-sm overflow-hidden" style="height: 200px;">
-                    <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="Gallery Image - Parijat Resort Bolpur" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
-                    <div class="hover">
-                        <a class="light" href="<?php echo htmlspecialchars($img['image_path']); ?>"><i class="fa fa-expand"></i></a>
+            <?php if (!empty($gallery_images)): ?>
+                <?php foreach(array_slice($gallery_images, 0, 4) as $img): ?>
+                <div class="col-lg-3 col-md-6 mb-4 gallery_item">
+                    <div class="gallery_img rounded shadow-sm overflow-hidden" style="height: 200px;">
+                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="Gallery Image - Parijat Resort Bolpur" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
+                        <div class="hover">
+                            <a class="light" href="<?php echo htmlspecialchars($img['image_path']); ?>"><i class="fa fa-expand"></i></a>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-4">
+                    <div class="card p-4 border-0 shadow-sm rounded-lg bg-light">
+                        <i class="fa fa-picture-o fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">Photos will be uploaded soon by resort management.</p>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
         <div class="text-center mt-4">
             <a href="gallery.php" class="btn theme_btn button_hover font-weight-bold px-4 py-2">

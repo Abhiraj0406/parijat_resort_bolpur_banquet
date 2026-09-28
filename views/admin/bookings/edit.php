@@ -66,11 +66,11 @@ if (!$reservation) {
             <input type="text" name="phone" class="form-control" value="<?php echo htmlspecialchars($reservation['phone']); ?>">
         </div>
         <div class="mb-3">
-            <label class="form-label">Checkâ€‘in</label>
+            <label class="form-label">Check-in</label>
             <input type="date" name="check_in" class="form-control" value="<?php echo $reservation['check_in']; ?>" required>
         </div>
         <div class="mb-3">
-            <label class="form-label">Checkâ€‘out</label>
+            <label class="form-label">Check-out</label>
             <input type="date" name="check_out" class="form-control" value="<?php echo $reservation['check_out']; ?>" required>
         </div>
         <div class="mb-3">

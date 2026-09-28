@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $current_page = "rules";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -91,28 +91,28 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
                     <div class="col-lg-3 col-md-6 mb-3">
                         <div class="border rounded p-3 h-100 bg-white">
                             <strong class="text-dark d-block mb-1"><i class="fa fa-coffee text-warning mr-1"></i> Breakfast</strong>
-                            <div class="badge badge-light border text-dark font-monospace mb-2">9:00 AM â€“ 10:00 AM</div>
+                            <div class="badge badge-light border text-dark font-monospace mb-2">9:00 AM &ndash; 10:00 AM</div>
                             <div class="small text-muted">Freshly prepared morning breakfast served hot.</div>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-6 mb-3">
                         <div class="border rounded p-3 h-100 bg-white">
                             <strong class="text-dark d-block mb-1"><i class="fa fa-cutlery text-primary mr-1"></i> Lunch (Thali)</strong>
-                            <div class="badge badge-light border text-dark font-monospace mb-2">1:00 PM â€“ 3:00 PM</div>
+                            <div class="badge badge-light border text-dark font-monospace mb-2">1:00 PM &ndash; 3:00 PM</div>
                             <div class="small text-muted">Authentic Bengali &amp; multi-cuisine Thali service.</div>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-6 mb-3">
                         <div class="border rounded p-3 h-100 bg-white">
                             <strong class="text-dark d-block mb-1"><i class="fa fa-glass text-success mr-1"></i> Snacks</strong>
-                            <div class="badge badge-light border text-dark font-monospace mb-2">6:00 PM â€“ 8:30 PM</div>
+                            <div class="badge badge-light border text-dark font-monospace mb-2">6:00 PM &ndash; 8:30 PM</div>
                             <div class="small text-danger font-weight-bold">Last order: 8:00 PM</div>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-6 mb-3">
                         <div class="border rounded p-3 h-100 bg-white">
                             <strong class="text-dark d-block mb-1"><i class="fa fa-moon-o text-danger mr-1"></i> Dinner</strong>
-                            <div class="badge badge-light border text-dark font-monospace mb-2">9:00 PM â€“ 10:30 PM</div>
+                            <div class="badge badge-light border text-dark font-monospace mb-2">9:00 PM &ndash; 10:30 PM</div>
                             <div class="small text-danger font-weight-bold">Last order: 9:00 PM | Closes: 10:30 PM</div>
                         </div>
                     </div>
@@ -244,7 +244,7 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
                     <div class="col-lg-4 mb-3 mb-lg-0">
                         <div class="p-3 bg-light rounded h-100 border-top border-primary" style="border-top-width: 3px !important;">
                             <strong class="text-dark d-block mb-1"><i class="fa fa-clock-o text-primary mr-1"></i> Pool Operational Hours</strong>
-                            <div class="badge badge-primary font-monospace px-2 py-1 mb-2">10:00 AM â€“ 9:30 PM</div>
+                            <div class="badge badge-primary font-monospace px-2 py-1 mb-2">10:00 AM &ndash; 9:30 PM</div>
                             <p class="small text-muted mb-0">
                                 The swimming pool is open daily. Night swimming after 9:30 PM is strictly prohibited for filtration, chlorination and safety purposes.
                             </p>
@@ -282,7 +282,7 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
                 <div class="row">
                     <div class="col-md-6 mb-3 mb-md-0">
                         <div class="p-3 bg-light rounded border-left border-success" style="border-left-width: 4px !important;">
-                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-calendar-check-o text-success mr-1"></i> Housekeeping Timings: 10:00 AM â€“ 11:00 AM</h6>
+                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-calendar-check-o text-success mr-1"></i> Housekeeping Timings: 10:00 AM &ndash; 11:00 AM</h6>
                             <p class="small text-muted mb-0">
                                 Daily room cleaning and bed making is performed between <strong>10:00 AM and 11:00 AM</strong> only. 
                                 <strong class="text-danger d-block mt-1">Please note: After 11:00 AM, daily room cleaning service will not be available.</strong>

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "Room Booking Enquiry - Parijat Resort Bolpur";
 $meta_description = "Submit your room reservation enquiry for Parijat Resort Bolpur. All 19 rooms across 4 categories feature private balconies with AC / Non-AC options.";
 $og_image = "image/booking_og.jpg";
@@ -158,12 +158,12 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
 
                         <div class="form-row">
                             <div class="form-group col-md-6">
-                                <label for="check_in" class="font-weight-bold">CheckÃ¢â‚¬â€˜In Date <span class="text-danger">*</span></label>
+                                <label for="check_in" class="font-weight-bold">Check-In Date <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="check_in" name="check_in" min="<?php echo date('Y-m-d'); ?>" required>
                                 <div class="invalid-feedback">Please select check-in date.</div>
                             </div>
                             <div class="form-group col-md-6">
-                                <label for="check_out" class="font-weight-bold">CheckÃ¢â‚¬â€˜Out Date <span class="text-danger">*</span></label>
+                                <label for="check_out" class="font-weight-bold">Check-Out Date <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="check_out" name="check_out" min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" required>
                                 <div class="invalid-feedback">Please select check-out date.</div>
                             </div>

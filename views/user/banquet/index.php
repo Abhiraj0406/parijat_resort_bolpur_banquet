@@ -10,25 +10,18 @@ require_once ROOT_PATH . '/views/layouts/header.php';
 $banquetStmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
 $banquet = $banquetStmt->fetch();
 
+$banquet_id = $banquet['id'] ?? $banquet['banquet_id'] ?? 0;
 $banquet_images = [];
-if ($banquet && isset($banquet['banquet_id'])) {
+if ($banquet_id > 0) {
     try {
         $imgStmt = $pdo->prepare("SELECT * FROM banquet_images WHERE banquet_id = ? ORDER BY is_featured DESC");
-        $imgStmt->execute([$banquet['banquet_id']]);
+        $imgStmt->execute([$banquet_id]);
         $banquet_images = $imgStmt->fetchAll();
     } catch (PDOException $e) {}
 }
 // Add the main image if images list is empty
-if (empty($banquet_images)) {
-    if (!empty($banquet['image_path'])) {
-        $banquet_images[] = ['image_path' => $banquet['image_path'], 'alt_text' => 'Banquet Hall'];
-    } else {
-        $banquet_images = [
-            ['image_path' => 'image/hall1.jpg', 'alt_text' => 'Banquet Hall Interior'],
-            ['image_path' => 'image/hall2.jpg', 'alt_text' => 'Banquet Hall Layout'],
-            ['image_path' => 'image/hall3.jpg', 'alt_text' => 'Banquet Hall Decor']
-        ];
-    }
+if (empty($banquet_images) && !empty($banquet['image_path'])) {
+    $banquet_images[] = ['image_path' => $banquet['image_path'], 'alt_text' => $banquet['name'] ?? 'Banquet Hall'];
 }
 ?>
 

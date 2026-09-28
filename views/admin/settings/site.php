@@ -83,17 +83,17 @@ $csrfToken = generate_csrf_token();
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Pool Display Timings <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="settings[swimming_pool_timings]" value="<?php echo htmlspecialchars($s['swimming_pool_timings'] ?? '10:00 AM â€“ 9:30 PM'); ?>" placeholder="e.g. 10:00 AM â€“ 9:30 PM">
-                        <small class="text-muted">Currently active on website: <strong><?php echo htmlspecialchars($s['swimming_pool_timings'] ?? '10:00 AM â€“ 9:30 PM'); ?></strong></small>
+                        <input type="text" class="form-control" name="settings[swimming_pool_timings]" value="<?php echo htmlspecialchars($s['swimming_pool_timings'] ?? '10:00 AM - 9:30 PM'); ?>" placeholder="e.g. 10:00 AM - 9:30 PM">
+                        <small class="text-muted">Currently active on website: <strong><?php echo htmlspecialchars($s['swimming_pool_timings'] ?? '10:00 AM - 9:30 PM'); ?></strong></small>
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label fw-semibold">Quick Presets</label>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-primary btn-sm flex-fill" onclick="document.querySelector('[name=\'settings[swimming_pool_timings]\']').value = '10:00 AM â€“ 9:30 PM';">
+                            <button type="button" class="btn btn-outline-primary btn-sm flex-fill" onclick="document.querySelector('[name=\'settings[swimming_pool_timings]\']').value = '10:00 AM - 9:30 PM';">
                                 9:30 PM Close
                             </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="document.querySelector('[name=\'settings[swimming_pool_timings]\']').value = '10:00 AM â€“ 9:00 PM';">
+                            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="document.querySelector('[name=\'settings[swimming_pool_timings]\']').value = '10:00 AM - 9:00 PM';">
                                 9:00 PM Close
                             </button>
                         </div>
