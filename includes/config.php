@@ -51,6 +51,26 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false,
         PDO::ATTR_PERSISTENT         => false,
     ]);
+
+    // Auto-sync: ensure Super Admin & Staff accounts and Queen Bed definitions
+    try {
+        $pdo->exec("INSERT INTO admins (id, username, email, password_hash, name, role, status) VALUES 
+            (1, 'superadmin', 'admin@parijatresortbolpur.com', '\$2y\$10\$nOuIs5kJ7naTuTFkBy1veuK0kSxUWBefnp4zWC9/YL4whPrs8vPnm', 'Super Administrator', 'super', 'active'),
+            (2, 'staff', 'staff@parijatresortbolpur.com', '\$2y\$10\$Kk91x62j81B8XbFf3Y.s9eN64fN.5m6G5w0hF6uF2E.R9pU0jL5iK', 'Front Desk Staff', 'staff', 'active')
+            ON DUPLICATE KEY UPDATE 
+                email = VALUES(email), 
+                password_hash = VALUES(password_hash), 
+                name = VALUES(name), 
+                role = VALUES(role), 
+                status = VALUES(status)");
+
+        $pdo->exec("UPDATE room_categories SET description = 'Spacious cottage rooms nestled amidst serene garden landscapes, featuring private sit-out balconies, comfortable queen bed, high-speed WiFi, LED television, tea/coffee station, and premium bathroom amenities.' WHERE id = 1");
+        $pdo->exec("UPDATE room_categories SET description = 'Convenient ground-floor executive rooms with direct lawn and garden access, private balcony, comfortable queen bed, and modern ensuite bathroom.' WHERE id = 2");
+        $pdo->exec("UPDATE room_categories SET description = 'Elevated premium rooms offering panoramic views of the landscaped grounds and swimming pool, tranquil private balcony, and peaceful natural ambiance.' WHERE id = 3");
+        $pdo->exec("UPDATE room_categories SET description = 'Expansive suite designed for family vacations or small groups of up to four guests, featuring dual queen beds, spacious balcony, and modern conveniences.' WHERE id = 4");
+        $pdo->exec("UPDATE room_categories SET facilities = REPLACE(facilities, 'King Bed', 'Queen Bed') WHERE facilities LIKE '%King Bed%'");
+        $pdo->exec("UPDATE gallery SET caption = REPLACE(caption, 'King Bed', 'Queen Bed') WHERE caption LIKE '%King Bed%'");
+    } catch (Exception $e) {}
 } catch (PDOException $e) {
     error_log('[Parijat] DB Connection Failed: ' . $e->getMessage());
     if (APP_DEBUG) {
@@ -174,10 +194,10 @@ function validate_csrf_token(string $token): bool {
     return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 
-/** Fetch an active admin user by username */
+/** Fetch an active admin user by username or email */
 function getUserByUsername(PDO $pdo, string $username): ?array {
-    $stmt = $pdo->prepare('SELECT * FROM admins WHERE username = :username AND status = "active"');
-    $stmt->execute([':username' => $username]);
+    $stmt = $pdo->prepare('SELECT * FROM admins WHERE (username = :u OR email = :u) AND status = "active"');
+    $stmt->execute([':u' => $username]);
     return $stmt->fetch() ?: null;
 }
 ?>
