@@ -153,8 +153,21 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
             border-color: #2e7d32 !important;
             background-color: #2e7d32 !important;
         }
-        .navbar-light .navbar-toggler .icon-bar {
-            background-color: #fff !important;
+        /* High Clarity Hero Banner Styling */
+        .banner_area {
+            background: #111 !important;
+        }
+        .banner_area .bg-parallax {
+            background: url('image/banner_bg.jpg') no-repeat center center / cover !important;
+            opacity: 0.90 !important;
+            background-attachment: scroll !important;
+            transform: none !important;
+        }
+        .banner_content h2 {
+            text-shadow: 0 3px 18px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95) !important;
+        }
+        .banner_content h6, .banner_content p {
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9) !important;
         }
         
         @media (max-width: 768px) {

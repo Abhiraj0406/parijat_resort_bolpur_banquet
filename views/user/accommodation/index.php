@@ -59,6 +59,7 @@ $allRates = $ratesStmt->fetchAll();
                     $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
                     $stmt_imgs->execute([$room['id']]);
                     $room_images_list = $stmt_imgs->fetchAll();
+
                     $carousel_id = "roomCarousel" . $room['id'];
                     $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
                 ?>

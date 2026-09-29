@@ -7,8 +7,13 @@ if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
 // Fetch signature food items dynamically from database (Bengali, Chinese, Mughlai)
-$stmt = $pdo->query("SELECT * FROM restaurant_items WHERE status = 'active' ORDER BY FIELD(category, 'Bengali', 'Chinese', 'Mughlai'), id ASC");
-$food_items = $stmt->fetchAll();
+$food_items = [];
+try {
+    $stmt = $pdo->query("SELECT * FROM restaurant_items WHERE status = 'active' ORDER BY FIELD(category, 'Bengali', 'Chinese', 'Mughlai'), id ASC");
+    if ($stmt) {
+        $food_items = $stmt->fetchAll();
+    }
+} catch (Exception $e) {}
 ?>
 
 <!--================Breadcrumb Area =================-->

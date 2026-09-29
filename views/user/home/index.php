@@ -24,11 +24,11 @@ $food_items = $stmt->fetchAll();
 
 // Fetch Banquet Details
 $stmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
-$banquet = $stmt->fetch();
+$banquet = $stmt ? $stmt->fetch() : null;
 
-// Fetch Gallery Images
-$stmt = $pdo->query("SELECT * FROM gallery ORDER BY id DESC LIMIT 6");
-$gallery_images = $stmt->fetchAll();
+// Fetch Gallery Preview (Admin-managed)
+$stmt = $pdo->query("SELECT * FROM gallery ORDER BY sort_order ASC, id DESC LIMIT 4");
+$homeGallery = $stmt ? $stmt->fetchAll() : [];
 ?>
 
 <section class="banner_area">
@@ -37,7 +37,7 @@ $gallery_images = $stmt->fetchAll();
         <div class="container">
             <div class="banner_content text-center" data-aos="zoom-in" data-aos-duration="1000">
                 <h6 data-aos="fade-down" data-aos-delay="300">Experience Luxury & Nature</h6>
-                <h2 data-aos="fade-up" data-aos-delay="500">Welcome to <?php echo htmlspecialchars($resort_name); ?></h2>
+                <h2 data-aos="fade-up" data-aos-delay="500">Welcome to Parijat Resort Bolpur &amp; Banquet</h2>
                 <p data-aos="fade-up" data-aos-delay="700">A serene getaway in the heart of Bolpur. <br> Perfectly blending modern luxury with natural tranquility.</p>
                 <a href="#rooms" class="btn theme_btn button_hover" data-aos="fade-up" data-aos-delay="900">Explore Rooms</a>
             </div>
@@ -98,8 +98,6 @@ $gallery_images = $stmt->fetchAll();
     </div>
 </section>
 
-</section>
-
 <section class="about_history_area section_gap">
     <div class="container">
         <div class="row align-items-stretch">
@@ -114,19 +112,34 @@ $gallery_images = $stmt->fetchAll();
             </div>
             <div class="col-lg-6 col-md-12 d-flex" data-aos="fade-left" data-aos-delay="200">
                 <div class="glass-card p-3 w-100 h-100 d-flex align-items-center justify-content-center">
-                    <?php if (!empty($gallery_images)): ?>
                     <div id="aboutResortCarousel" class="carousel slide carousel-fade w-100 h-100" data-ride="carousel" data-interval="3500" data-pause="false" style="border-radius: 12px; overflow: hidden; min-height: 380px;">
                         <ol class="carousel-indicators" style="margin-bottom: 15px;">
-                            <?php foreach ($gallery_images as $i => $img): ?>
-                                <li data-target="#aboutResortCarousel" data-slide-to="<?php echo $i; ?>" class="<?php echo $i === 0 ? 'active' : ''; ?>"></li>
-                            <?php endforeach; ?>
+                            <li data-target="#aboutResortCarousel" data-slide-to="0" class="active"></li>
+                            <li data-target="#aboutResortCarousel" data-slide-to="1"></li>
+                            <li data-target="#aboutResortCarousel" data-slide-to="2"></li>
+                            <li data-target="#aboutResortCarousel" data-slide-to="3"></li>
+                            <li data-target="#aboutResortCarousel" data-slide-to="4"></li>
+                            <li data-target="#aboutResortCarousel" data-slide-to="5"></li>
                         </ol>
                         <div class="carousel-inner h-100" style="border-radius: 12px; min-height: 380px;">
-                            <?php foreach ($gallery_images as $i => $img): ?>
-                                <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?> h-100">
-                                    <img class="d-block w-100 h-100" src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort View'); ?>" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                                </div>
-                            <?php endforeach; ?>
+                            <div class="carousel-item active h-100">
+                                <img class="d-block w-100 h-100" src="image/about_slide1.jpg" alt="Parijat Resort Cottages & Living Spaces" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img class="d-block w-100 h-100" src="image/reception1.jpg" alt="Parijat Resort Reception & Welcome Desk" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img class="d-block w-100 h-100" src="image/reception2.jpg" alt="Parijat Resort Reception Lounge & Entrance" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img class="d-block w-100 h-100" src="image/cottage_slide1.jpg" alt="Parijat Resort Premium Accommodation Cottages" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img class="d-block w-100 h-100" src="image/cottage_slide2.jpg" alt="Premium Cottage Suite Bedroom" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img class="d-block w-100 h-100" src="image/about_slide3.jpg" alt="Resort Swimming Pool & Greenery" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                            </div>
                         </div>
                         <a class="carousel-control-prev" href="#aboutResortCarousel" role="button" data-slide="prev" style="width: 12%; opacity: 0.85;">
                             <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 18px;"></span>
@@ -137,9 +150,6 @@ $gallery_images = $stmt->fetchAll();
                             <span class="sr-only">Next</span>
                         </a>
                     </div>
-                    <?php else: ?>
-                    <img class="d-block w-100 h-100 rounded" src="image/pool3.jpg" alt="Parijat Resort View" style="object-fit: cover; min-height: 380px; max-height: 440px; border-radius: 12px;">
-                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -170,6 +180,7 @@ $gallery_images = $stmt->fetchAll();
                                 $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
                                 $stmt_imgs->execute([$room['id']]);
                                 $room_images_list = $stmt_imgs->fetchAll();
+
                                 $carousel_id = "homeRoomCarousel" . $room['id'];
                                 
                                 if (count($room_images_list) > 1):
@@ -453,11 +464,11 @@ $gallery_images = $stmt->fetchAll();
             <h2 class="title_color font-weight-bold mt-2">Glimpses of Paradise</h2>
         </div>
         <div class="row imageGallery1" id="gallery">
-            <?php if (!empty($gallery_images)): ?>
-                <?php foreach(array_slice($gallery_images, 0, 4) as $img): ?>
+            <?php if (!empty($homeGallery)): ?>
+                <?php foreach ($homeGallery as $img): ?>
                 <div class="col-lg-3 col-md-6 mb-4 gallery_item">
                     <div class="gallery_img rounded shadow-sm overflow-hidden" style="height: 200px;">
-                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="Gallery Image - Parijat Resort Bolpur" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
+                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
                         <div class="hover">
                             <a class="light" href="<?php echo htmlspecialchars($img['image_path']); ?>"><i class="fa fa-expand"></i></a>
                         </div>
@@ -466,10 +477,7 @@ $gallery_images = $stmt->fetchAll();
                 <?php endforeach; ?>
             <?php else: ?>
                 <div class="col-12 text-center py-4">
-                    <div class="card p-4 border-0 shadow-sm rounded-lg bg-light">
-                        <i class="fa fa-picture-o fa-2x text-muted mb-2"></i>
-                        <p class="text-muted mb-0">Photos will be uploaded soon by resort management.</p>
-                    </div>
+                    <p class="text-white-50 small mb-0">Gallery photos will appear here as they are uploaded in the admin panel.</p>
                 </div>
             <?php endif; ?>
         </div>

@@ -8,9 +8,9 @@ require_once ROOT_PATH . '/views/layouts/header.php';
 
 // Fetch Banquet Details
 $banquetStmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
-$banquet = $banquetStmt->fetch();
+$banquet = $banquetStmt ? $banquetStmt->fetch() : null;
 
-$banquet_id = $banquet['id'] ?? $banquet['banquet_id'] ?? 0;
+$banquet_id = $banquet ? ($banquet['id'] ?? $banquet['banquet_id'] ?? 0) : 0;
 $banquet_images = [];
 if ($banquet_id > 0) {
     try {
@@ -18,10 +18,6 @@ if ($banquet_id > 0) {
         $imgStmt->execute([$banquet_id]);
         $banquet_images = $imgStmt->fetchAll();
     } catch (PDOException $e) {}
-}
-// Add the main image if images list is empty
-if (empty($banquet_images) && !empty($banquet['image_path'])) {
-    $banquet_images[] = ['image_path' => $banquet['image_path'], 'alt_text' => $banquet['name'] ?? 'Banquet Hall'];
 }
 ?>
 
