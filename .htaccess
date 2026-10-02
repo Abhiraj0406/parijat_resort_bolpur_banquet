@@ -29,8 +29,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # XAMPP subdirectory (localhost). On live production domain change to: RewriteBase /
-    RewriteBase /parijat_resort_bolpur_banquet/
+    # Use absolute path rewrites (no RewriteBase dependency)
+    # Works on both localhost subdirectory AND live root domain automatically.
 
     # Completely bypass all URL rewrites and redirects for admin directory
     RewriteRule ^admin(/.*)?$ - [L]
@@ -41,12 +41,10 @@ Options -Indexes
     RewriteRule ^docs/       - [F,L]
 
     # Redirect /index.php → / (remove index.php from homepage URL, 301)
-    # Only fires when index.php is literally in the browser request string
     RewriteCond %{THE_REQUEST} /index\.php [NC]
     RewriteRule ^index\.php$ / [R=301,L,NE]
 
     # Redirect legacy .php page URLs → clean URLs (301 permanent)
-    # e.g. /about.php → /about | /booking.php → /booking
     # Excluded: admin/* paths so admin panel keeps working
     RewriteCond %{THE_REQUEST} /[a-zA-Z0-9_-]+\.php [NC]
     RewriteCond %{REQUEST_URI} !^/parijat_resort_bolpur_banquet/admin [NC]
@@ -54,17 +52,23 @@ Options -Indexes
     RewriteRule ^([a-zA-Z0-9_-]+)\.php$ $1 [R=301,L,NE]
 
     # Allow direct access to real static files and directories
-    # (CSS, JS, images, fonts, vendors, assets, uploads, admin panel)
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
     # Route all remaining clean URL requests to Front Controller
-    RewriteRule ^ index.php [L,QSA]
+    # Localhost (XAMPP subdirectory): index.php is at /parijat_resort_bolpur_banquet/index.php
+    RewriteCond %{HTTP_HOST} ^localhost [NC]
+    RewriteRule ^ /parijat_resort_bolpur_banquet/index.php [L,QSA]
+
+    # Live production (root domain): index.php is at /index.php
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteRule ^ /index.php [L,QSA]
 
 </IfModule>
 
-# 5. Custom Error Document (routed through Front Controller for styled 404)
+# 5. Custom Error Document
+# Localhost
 ErrorDocument 404 /parijat_resort_bolpur_banquet/index.php
 
 # 6. Browser Caching & Performance
