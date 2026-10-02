@@ -47,14 +47,18 @@
     //------- Mailchimp js --------//  
 
     function mailChimp(){
-        $('#mc_embed_signup').find('form').ajaxChimp();
+        if ($('#mc_embed_signup').length && typeof $.fn.ajaxChimp === 'function') {
+            $('#mc_embed_signup').find('form').ajaxChimp();
+        }
     }
     mailChimp();
     
     /* ===== Parallax Effect===== */
 	
 	function parallaxEffect() {
-    	$('.bg-parallax').parallax();
+    	if (typeof $.fn.parallax === 'function' && $('.bg-parallax').length) {
+            $('.bg-parallax').parallax();
+        }
 	}
 	parallaxEffect();
     

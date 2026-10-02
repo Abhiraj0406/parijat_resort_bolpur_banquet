@@ -148,10 +148,56 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
             color: #2e7d32 !important; /* Premium Emerald Hover */
         }
         
-        /* Mobile Menu Hamburger Visibility Fix */
-        .navbar-light .navbar-toggler {
-            border-color: #2e7d32 !important;
+        /* Mobile Menu Hamburger & Drawer Visibility Fix */
+        .navbar-light .navbar-toggler, .navbar-toggler {
+            border: 1px solid #2e7d32 !important;
             background-color: #2e7d32 !important;
+            padding: 8px 12px !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            outline: none !important;
+            box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3) !important;
+        }
+        .navbar-toggler .icon-bar, .navbar-toggler span {
+            display: block !important;
+            width: 24px !important;
+            height: 3px !important;
+            background-color: #ffffff !important;
+            border-radius: 2px !important;
+            margin: 4px 0 !important;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: all 0.3s ease !important;
+        }
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                background: #ffffff !important;
+                padding: 15px 20px !important;
+                border-radius: 12px !important;
+                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18) !important;
+                margin-top: 12px !important;
+                max-height: 80vh !important;
+                overflow-y: auto !important;
+                z-index: 9999 !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            }
+            .navbar .menu_nav .nav-item {
+                border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+            }
+            .navbar .menu_nav .nav-item:last-child {
+                border-bottom: none !important;
+            }
+            .navbar .menu_nav .nav-item .nav-link {
+                line-height: 42px !important;
+                color: #222222 !important;
+                font-size: 15px !important;
+                font-weight: 600 !important;
+                padding: 0 5px !important;
+            }
+            .navbar .menu_nav .nav-item.active .nav-link,
+            .navbar .menu_nav .nav-item:hover .nav-link {
+                color: #2e7d32 !important;
+            }
         }
         /* High Clarity Hero Banner Styling */
         .banner_area {
@@ -619,7 +665,7 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
                         <img src="image/logo-parijat.png?v=3" alt="<?php echo htmlspecialchars($resort_name); ?>" style="max-height: 80px; width: auto; max-width: 100%; transform: scale(1.25); transform-origin: left center; margin-left: 10px;">
                     </a>
                     
-                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="icon-bar"></span>
                         <span class="icon-bar"></span>
                         <span class="icon-bar"></span>
@@ -640,4 +686,48 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
                 </nav>
             </div>
         </header>
+        <script>
+        // Bulletproof Vanilla JS Header Toggler (Immediate execution)
+        (function() {
+            function initNavToggle() {
+                var toggler = document.querySelector('.navbar-toggler');
+                var menu = document.getElementById('navbarSupportedContent');
+                if (!toggler || !menu) return;
+                
+                // Avoid double registration
+                if (toggler.dataset.navBound === 'true') return;
+                toggler.dataset.navBound = 'true';
+                
+                toggler.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var isOpen = menu.classList.contains('show');
+                    if (isOpen) {
+                        menu.classList.remove('show');
+                        toggler.setAttribute('aria-expanded', 'false');
+                        menu.style.display = '';
+                    } else {
+                        menu.classList.add('show');
+                        toggler.setAttribute('aria-expanded', 'true');
+                        menu.style.display = 'block';
+                    }
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (window.innerWidth < 992 && menu.classList.contains('show')) {
+                        if (!menu.contains(e.target) && !toggler.contains(e.target)) {
+                            menu.classList.remove('show');
+                            toggler.setAttribute('aria-expanded', 'false');
+                            menu.style.display = '';
+                        }
+                    }
+                });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initNavToggle);
+            } else {
+                initNavToggle();
+            }
+        })();
+        </script>
         <!--================Header Area =================-->
