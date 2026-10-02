@@ -12,6 +12,35 @@
 // ----- 1. Load .env --------------------------------------------------------
 require_once __DIR__ . '/env.php';
 
+// ----- 1b. Auto-detect Environment & Override for Production ----------------
+// If NOT on localhost, override credentials with live production values.
+// This means you NEVER need to manually edit .env before deploying.
+$_isLocalhost = (
+    isset($_SERVER['HTTP_HOST']) &&
+    (strpos($_SERVER['HTTP_HOST'], 'localhost') !== false ||
+     strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false)
+);
+
+if (!$_isLocalhost) {
+    // Override with live production settings
+    putenv('APP_ENV=production');
+    putenv('APP_DEBUG=false');
+    putenv('APP_URL=https://parijat-resortbanquet.aidigitalinnovation.com');
+    putenv('DB_HOST=localhost');
+    putenv('DB_NAME=u463638053_parijat');
+    putenv('DB_USER=u463638053_parijat');
+    putenv('DB_PASS=m5=Nx0~aP');
+    putenv('SESSION_SECURE=true');
+    $_ENV['APP_ENV']      = 'production';
+    $_ENV['APP_DEBUG']    = 'false';
+    $_ENV['APP_URL']      = 'https://parijat-resortbanquet.aidigitalinnovation.com';
+    $_ENV['DB_HOST']      = 'localhost';
+    $_ENV['DB_NAME']      = 'u463638053_parijat';
+    $_ENV['DB_USER']      = 'u463638053_parijat';
+    $_ENV['DB_PASS']      = 'm5=Nx0~aP';
+    $_ENV['SESSION_SECURE'] = 'true';
+}
+
 // ----- 2. Application Constants --------------------------------------------
 defined('ROOT_PATH')   || define('ROOT_PATH',   dirname(__DIR__));
 defined('APP_PATH')    || define('APP_PATH',    __DIR__);
