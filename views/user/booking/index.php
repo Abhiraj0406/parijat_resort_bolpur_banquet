@@ -23,8 +23,8 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
         <div class="page-cover text-center">
             <h2 class="page-cover-tittle">Room Booking Enquiry</h2>
             <ol class="breadcrumb">
-                <li><a href="index.php">Home</a></li>
-                <li><a href="accomodation.php">Rooms</a></li>
+                <li><a href="<?php echo base_url(); ?>">Home</a></li>
+                <li><a href="<?php echo base_url('accommodation'); ?>">Rooms</a></li>
                 <li class="active">Booking Enquiry</li>
             </ol>
         </div>
@@ -109,7 +109,7 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                         </div>
                     <?php endif; ?>
 
-                    <form action="book_process.php" method="POST" class="needs-validation" novalidate id="bookingForm">
+                    <form action="<?php echo base_url('book_process'); ?>" method="POST" class="needs-validation" novalidate id="bookingForm">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         
                         <h5 class="font-weight-bold text-dark border-bottom pb-2 mb-3">

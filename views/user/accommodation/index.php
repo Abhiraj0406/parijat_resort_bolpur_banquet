@@ -2,7 +2,7 @@
 $page_title = "Rooms & Cottages Tariff - Parijat Resort Bolpur";
 $current_page = "accomodation";
 $meta_description = "Explore all 19 rooms and cottages across 4 premium categories at Parijat Resort Bolpur. All rooms offer private balconies and AC/Non-AC options.";
-$og_image = "image/room1.jpg";
+$og_image = base_url('image/cottage_outside_lawn_garden.jpeg');
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
@@ -16,7 +16,14 @@ $stmt = $pdo->query("SELECT c.*,
         FROM room_categories c 
         WHERE c.status = 'active' 
         ORDER BY c.id ASC");
-$rooms = $stmt->fetchAll();
+$rooms = $stmt ? $stmt->fetchAll() : [];
+
+// Calculate total rooms
+$totalRoomCount = 0;
+foreach ($rooms as $r) {
+    $totalRoomCount += (int)($r['total_rooms'] ?? 1);
+}
+if ($totalRoomCount === 0) { $totalRoomCount = 19; }
 
 // Fetch seasonal and weekend rates for transparency table
 $ratesStmt = $pdo->query("SELECT r.*, c.name as category_name 
@@ -24,7 +31,7 @@ $ratesStmt = $pdo->query("SELECT r.*, c.name as category_name
                           JOIN room_categories c ON r.category_id = c.id 
                           WHERE c.status = 'active' 
                           ORDER BY c.id ASC, r.rate_type ASC");
-$allRates = $ratesStmt->fetchAll();
+$allRates = $ratesStmt ? $ratesStmt->fetchAll() : [];
 ?>
 
 <!--================Breadcrumb Area =================-->
@@ -34,8 +41,8 @@ $allRates = $ratesStmt->fetchAll();
         <div class="page-cover text-center">
             <h2 class="page-cover-tittle">Resort Accommodation</h2>
             <ol class="breadcrumb">
-                <li><a href="index.php">Home</a></li>
-                <li class="active">Rooms & Cottages</li>
+                <li><a href="<?php echo base_url(); ?>/">Home</a></li>
+                <li class="active">Rooms &amp; Cottages</li>
             </ol>
         </div>
     </div>
@@ -46,9 +53,9 @@ $allRates = $ratesStmt->fetchAll();
 <section class="accomodation_area section_gap">
     <div class="container">
         <div class="section_title text-center pt-5 mt-4">
-            <span class="text-uppercase text-warning font-weight-bold text-wrap" style="letter-spacing: 1px; white-space: normal; display: inline-block; max-width: 100%;">19 Serene Units</span>
+            <span class="text-uppercase text-warning font-weight-bold text-wrap" style="letter-spacing: 1px; white-space: normal; display: inline-block; max-width: 100%;"><?php echo $totalRoomCount; ?> Serene Units</span>
             <h2 class="title_color mt-1">Our Room Categories</h2>
-            <p>Every room at Parijat Resort Bolpur is convertible to <strong>AC or Non-AC</strong> and includes a <strong>private balcony</strong> with serene views.</p>
+            <p>Every room at <?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?> is convertible to <strong>AC or Non-AC</strong> and includes a <strong>private balcony</strong> with serene views.</p>
         </div>
 
         <div class="row">
@@ -192,15 +199,30 @@ $allRates = $ratesStmt->fetchAll();
                         <!-- Price Box & Action Buttons -->
                             <div class="pt-3 border-top mt-auto">
                                 <div class="mb-3">
-                                    <div class="text-warning font-weight-bold" style="font-size: 1.1rem;">
-                                        <i class="fa fa-tag mr-1"></i> Tariff on Request
-                                    </div>
-                                    <small class="text-muted d-block">Contact us for best rates</small>
+                                    <?php if (!empty($room['rate_ac']) && $room['rate_ac'] > 0): ?>
+                                        <div class="text-warning font-weight-bold" style="font-size: 1.25rem;">
+                                            &#8377;<?php echo number_format($room['rate_ac'], 0); ?>
+                                            <small class="text-muted" style="font-size: 0.8rem;">/ night (AC)</small>
+                                        </div>
+                                        <?php if (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
+                                            <small class="text-muted d-block">&#8377;<?php echo number_format($room['rate_non_ac'], 0); ?> / night (Non-AC)</small>
+                                        <?php endif; ?>
+                                    <?php elseif (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
+                                        <div class="text-warning font-weight-bold" style="font-size: 1.25rem;">
+                                            &#8377;<?php echo number_format($room['rate_non_ac'], 0); ?>
+                                            <small class="text-muted" style="font-size: 0.8rem;">/ night (Non-AC)</small>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="text-warning font-weight-bold" style="font-size: 1.1rem;">
+                                            <i class="fa fa-tag mr-1"></i> Tariff on Request
+                                        </div>
+                                        <small class="text-muted d-block">Contact front desk for seasonal rates</small>
+                                    <?php endif; ?>
                                 </div>
 
                                 <div class="row m-0 w-100">
                                     <div class="col-6 pl-0 pr-1">
-                                        <a href="booking.php?category=<?php echo $room['id']; ?>" class="btn btn-sm btn-dark w-100 text-white py-2 rounded-pill font-weight-bold shadow-sm text-center">
+                                        <a href="<?php echo base_url('booking?category=' . $room['id']); ?>" class="btn btn-sm btn-dark w-100 text-white py-2 rounded-pill font-weight-bold shadow-sm text-center">
                                             Book Online
                                         </a>
                                     </div>
@@ -232,12 +254,12 @@ $allRates = $ratesStmt->fetchAll();
                 <div class="col-lg-8">
                     <h5 class="font-weight-bold text-white mb-2"><i class="fa fa-info-circle text-warning mr-2"></i>Flexible Tariff Policy</h5>
                     <p class="text-white mb-0" style="font-size: 0.95rem; line-height: 1.6;">
-                        Prices vary according to high season (Durga Puja, Winter holidays, Shantiniketan festivals) and long weekends. All 19 rooms are convertible and can be booked with AC or Non-AC based on your preference and budget. To check real-time availability and custom group discounts, please submit an enquiry or contact our reservations desk.
+                        Prices vary according to high season (Durga Puja, Winter holidays, Shantiniketan festivals) and long weekends. All rooms are convertible and can be booked with AC or Non-AC based on your preference and budget. To check real-time availability and custom group discounts, please submit an enquiry or contact our reservations desk.
                     </p>
                 </div>
                 <div class="col-lg-4 mt-4 mt-lg-0">
-                    <a href="index.php#contact" class="btn btn-dark font-weight-bold btn-block rounded-pill py-2 mb-2 shadow-sm">Online Reservation</a>
-                    <a href="contact.php" class="btn btn-outline-light font-weight-bold btn-block rounded-pill py-2 shadow-sm">Contact Front Desk</a>
+                    <a href="<?php echo base_url('booking'); ?>" class="btn btn-dark font-weight-bold btn-block rounded-pill py-2 mb-2 shadow-sm">Online Reservation</a>
+                    <a href="<?php echo base_url('contact'); ?>" class="btn btn-outline-light font-weight-bold btn-block rounded-pill py-2 shadow-sm">Contact Front Desk</a>
                 </div>
             </div>
         </div>

@@ -28,7 +28,7 @@ if ($banquet_id > 0) {
         <div class="page-cover text-center">
             <h2 class="page-cover-tittle">Banquet &amp; Conference Hall</h2>
             <ol class="breadcrumb">
-                <li><a href="index.php">Home</a></li>
+                <li><a href="<?php echo base_url(); ?>">Home</a></li>
                 <li class="active">Banquet</li>
             </ol>
         </div>
@@ -192,7 +192,8 @@ if ($banquet_id > 0) {
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0 rounded-lg">
                     <div class="card-body p-4 p-md-5">
-                        <form action="contact_process.php" method="POST" id="banquetForm">
+                        <form action="<?php echo base_url('contact_process'); ?>" method="POST" id="banquetForm">
+                            <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                             <input type="hidden" name="subject" value="Banquet Booking Enquiry">
                             <div class="form-row">
                                 <div class="form-group col-md-6">

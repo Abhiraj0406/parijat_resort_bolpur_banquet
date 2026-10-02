@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $current_page = "404";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -15,13 +15,13 @@ require_once ROOT_PATH . '/views/layouts/header.php';
                 The page or resource you are looking for may have been relocated, renamed, or is temporarily unavailable.
             </p>
             <div class="d-flex justify-content-center gap-3">
-                <a href="index.php" class="btn theme_btn mr-2">
+                <a href="<?php echo base_url(); ?>" class="btn theme_btn mr-2">
                     <i class="fa fa-home mr-2"></i>Return Home
                 </a>
-                <a href="accomodation.php" class="btn theme_btn_two mr-2">
+                <a href="<?php echo base_url('accommodation'); ?>" class="btn theme_btn_two mr-2">
                     <i class="fa fa-bed mr-2"></i>Explore Rooms
                 </a>
-                <a href="contact.php" class="btn btn-outline-dark rounded-pill px-4">
+                <a href="<?php echo base_url('contact'); ?>" class="btn btn-outline-dark rounded-pill px-4">
                     <i class="fa fa-envelope-o mr-2"></i>Contact Us
                 </a>
             </div>

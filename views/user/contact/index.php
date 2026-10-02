@@ -31,7 +31,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
         <div class="page-cover text-center">
             <h2 class="page-cover-tittle font-weight-bold">Management &amp; Contact</h2>
             <ol class="breadcrumb">
-                <li><a href="index.php">Home</a></li>
+                <li><a href="<?php echo base_url(); ?>">Home</a></li>
                 <li class="active">Contact Us</li>
             </ol>
         </div>
@@ -155,10 +155,10 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 <div class="card border-0 shadow-sm rounded-lg p-4 bg-white h-100">
                     <h5 class="font-weight-bold text-dark mb-3"><i class="fa fa-info-circle text-primary mr-2"></i> Reservation Notes</h5>
                     <ul class="list-unstyled text-muted small leading-loose mb-0">
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-In:</strong> 12:30 PM (Confirm if late arrival)</li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-Out:</strong> 11:00 AM</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-In:</strong> <?php echo htmlspecialchars($site_settings['check_in_time'] ?? '12:30 PM'); ?> (Confirm if late arrival)</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-Out:</strong> <?php echo htmlspecialchars($site_settings['check_out_time'] ?? '11:00 AM'); ?></li>
                         <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Advance:</strong> 50% deposit required for confirmed reservations</li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> 10:00 AM &ndash; 9:30 PM</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> <?php echo htmlspecialchars($site_settings['swimming_pool_timings'] ?? '10:00 AM – 9:30 PM'); ?></li>
                         <li><i class="fa fa-check text-success mr-2"></i> <strong>Outside Food:</strong> Strictly not allowed</li>
                     </ul>
                 </div>
@@ -167,7 +167,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-lg p-4 bg-white">
                     <h5 class="font-weight-bold text-dark mb-3">Send Us a Direct Message</h5>
-                    <form class="contact_form" action="contact_process.php" method="post" id="contactForm">
+                    <form class="contact_form" action="<?php echo base_url('contact_process'); ?>" method="post" id="contactForm">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                         <input type="hidden" name="type" value="general_contact">
                         

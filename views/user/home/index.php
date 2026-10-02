@@ -24,11 +24,76 @@ $food_items = $stmt->fetchAll();
 
 // Fetch Banquet Details
 $stmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
-$banquet = $stmt ? $stmt->fetch() : null;
+$banquet = ($stmt && ($bRow = $stmt->fetch())) ? $bRow : null;
+$banquet_name = !empty($banquet['name']) ? $banquet['name'] : 'Grand Banquet Hall';
+$banquet_desc = !empty($banquet['description']) ? $banquet['description'] : 'Host your dream wedding, corporate event, or family gathering in our spacious fully AC banquet hall and open lawns.';
 
 // Fetch Gallery Preview (Admin-managed)
-$stmt = $pdo->query("SELECT * FROM gallery ORDER BY sort_order ASC, id DESC LIMIT 4");
+$stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 4");
 $homeGallery = $stmt ? $stmt->fetchAll() : [];
+
+// Fetch Gallery Slides for About Carousel (dynamic from gallery table managed by admin)
+$aboutSlideStmt = $pdo->query("SELECT image_path, caption FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id ASC LIMIT 8");
+$aboutSlides = [];
+if ($aboutSlideStmt) {
+    while ($row = $aboutSlideStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/' . $cleanPath)) {
+            $aboutSlides[] = $row;
+        }
+    }
+}
+
+// Dynamic Experience Cover Images (Purely database-driven from admin records)
+$banquet_cover = 'image/hall1.jpg';
+if (!empty($banquet['id'])) {
+    try {
+        $bImgStmt = $pdo->prepare("SELECT image_path FROM banquet_images WHERE banquet_id = ? ORDER BY is_featured DESC, id ASC");
+        $bImgStmt->execute([$banquet['id']]);
+        while ($bRow = $bImgStmt->fetch()) {
+            $bPath = ltrim($bRow['image_path'], '/\\');
+            if (!empty($bPath) && file_exists(ROOT_PATH . '/' . $bPath)) {
+                $banquet_cover = $bRow['image_path'];
+                break;
+            }
+        }
+    } catch (Exception $e) {}
+}
+
+$pool_cover = 'image/pool1.jpg';
+try {
+    $pImgStmt = $pdo->query("SELECT image_path FROM gallery WHERE (category LIKE '%pool%' OR title LIKE '%pool%') AND status = 'active' ORDER BY sort_order ASC, id ASC");
+    if ($pImgStmt) {
+        while ($pRow = $pImgStmt->fetch()) {
+            $pPath = ltrim($pRow['image_path'], '/\\');
+            if (!empty($pPath) && file_exists(ROOT_PATH . '/' . $pPath)) {
+                $pool_cover = $pRow['image_path'];
+                break;
+            }
+        }
+    }
+} catch (Exception $e) {}
+
+$dining_cover = 'image/food2.jpg';
+try {
+    $dImgStmt = $pdo->query("SELECT image_path FROM restaurant_items WHERE status = 'active' AND image_path IS NOT NULL AND image_path != ''");
+    if ($dImgStmt) {
+        while ($dRow = $dImgStmt->fetch()) {
+            $dPath = ltrim($dRow['image_path'], '/\\');
+            if (!empty($dPath) && file_exists(ROOT_PATH . '/' . $dPath)) {
+                $dining_cover = $dRow['image_path'];
+                break;
+            }
+        }
+    }
+} catch (Exception $e) {}
+
+$totalRoomCount = 0;
+foreach ($rooms as $r) {
+    $totalRoomCount += (int)($r['total_rooms'] ?? 1);
+}
+if ($totalRoomCount === 0) { $totalRoomCount = 19; }
+$categoryCount = count($rooms) ?: 4;
 ?>
 
 <section class="banner_area">
@@ -37,8 +102,8 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
         <div class="container">
             <div class="banner_content text-center" data-aos="zoom-in" data-aos-duration="1000">
                 <h6 data-aos="fade-down" data-aos-delay="300">Experience Luxury & Nature</h6>
-                <h2 data-aos="fade-up" data-aos-delay="500">Welcome to Parijat Resort Bolpur &amp; Banquet</h2>
-                <p data-aos="fade-up" data-aos-delay="700">A serene getaway in the heart of Bolpur. <br> Perfectly blending modern luxury with natural tranquility.</p>
+                <h2 data-aos="fade-up" data-aos-delay="500"><?php echo htmlspecialchars($site_settings['hero_title'] ?? ('Welcome to ' . ($resort_name ?? 'Parijat Resort Bolpur & Banquet'))); ?></h2>
+                <p data-aos="fade-up" data-aos-delay="700"><?php echo nl2br(htmlspecialchars($site_settings['hero_desc'] ?? "A serene getaway in the heart of Bolpur.\nPerfectly blending modern luxury with natural tranquility.")); ?></p>
                 <a href="#rooms" class="btn theme_btn button_hover" data-aos="fade-up" data-aos-delay="900">Explore Rooms</a>
             </div>
         </div>
@@ -53,7 +118,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                     </div>
                     <div class="col-md-9">
                         <div class="boking_table">
-                            <form action="contact_process.php" method="POST">
+                            <form action="<?php echo base_url('contact_process'); ?>" method="POST">
                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <input type="hidden" name="type" value="quick_booking">
                                 <div class="row">
@@ -104,43 +169,31 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
             <div class="col-lg-6 col-md-12 mb-4 mb-lg-0 d-flex" data-aos="fade-right">
                 <div class="about_content p-5 glass-card d-flex flex-column justify-content-center h-100 w-100">
                     <h2 class="title text-white font-weight-bold mb-4" style="line-height: 1.3;">About Us <br>A Haven of Peace</h2>
-                    <p class="text-white mb-4" style="font-size: 1.05rem; line-height: 1.7;">Escape the hustle and bustle of city life. Parijat Resort offers an eco-friendly environment filled with lush greenery, providing you the ultimate comfort and relaxation. Whether it's a family vacation or a corporate retreat, we have everything you need.</p>
+                    <p class="text-white mb-4" style="font-size: 1.05rem; line-height: 1.7;"><?php echo htmlspecialchars($site_settings['about_description'] ?? 'Escape the hustle and bustle of city life. Parijat Resort offers an eco-friendly environment filled with lush greenery, providing you the ultimate comfort and relaxation. Whether it\'s a family vacation or a corporate retreat, we have everything you need.'); ?></p>
                     <div>
-                        <a href="#contact" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow">Contact Us</a>
+                        <a href="<?php echo base_url('contact'); ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow">Contact Us</a>
                     </div>
                 </div>
             </div>
             <div class="col-lg-6 col-md-12 d-flex" data-aos="fade-left" data-aos-delay="200">
                 <div class="glass-card p-3 w-100 h-100 d-flex align-items-center justify-content-center">
+                    <?php if (!empty($aboutSlides)): ?>
                     <div id="aboutResortCarousel" class="carousel slide carousel-fade w-100 h-100" data-ride="carousel" data-interval="3500" data-pause="false" style="border-radius: 12px; overflow: hidden; min-height: 380px;">
+                        <?php if (count($aboutSlides) > 1): ?>
                         <ol class="carousel-indicators" style="margin-bottom: 15px;">
-                            <li data-target="#aboutResortCarousel" data-slide-to="0" class="active"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="1"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="2"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="3"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="4"></li>
-                            <li data-target="#aboutResortCarousel" data-slide-to="5"></li>
+                            <?php foreach ($aboutSlides as $sIdx => $slide): ?>
+                                <li data-target="#aboutResortCarousel" data-slide-to="<?php echo $sIdx; ?>" class="<?php echo $sIdx === 0 ? 'active' : ''; ?>"></li>
+                            <?php endforeach; ?>
                         </ol>
+                        <?php endif; ?>
                         <div class="carousel-inner h-100" style="border-radius: 12px; min-height: 380px;">
-                            <div class="carousel-item active h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide1.jpg" alt="Parijat Resort Cottages & Living Spaces" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/reception1.jpg" alt="Parijat Resort Reception & Welcome Desk" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/reception2.jpg" alt="Parijat Resort Reception Lounge & Entrance" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/cottage_slide1.jpg" alt="Parijat Resort Premium Accommodation Cottages" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/cottage_slide2.jpg" alt="Premium Cottage Suite Bedroom" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
-                            <div class="carousel-item h-100">
-                                <img class="d-block w-100 h-100" src="image/about_slide3.jpg" alt="Resort Swimming Pool & Greenery" style="object-fit: cover; min-height: 380px; max-height: 440px;">
-                            </div>
+                            <?php foreach ($aboutSlides as $sIdx => $slide): ?>
+                                <div class="carousel-item <?php echo $sIdx === 0 ? 'active' : ''; ?> h-100">
+                                    <img class="d-block w-100 h-100" src="<?php echo base_url(htmlspecialchars($slide['image_path'])); ?>" alt="<?php echo htmlspecialchars($slide['caption'] ?? 'Parijat Resort Bolpur'); ?>" style="object-fit: cover; min-height: 380px; max-height: 440px;">
+                                </div>
+                            <?php endforeach; ?>
                         </div>
+                        <?php if (count($aboutSlides) > 1): ?>
                         <a class="carousel-control-prev" href="#aboutResortCarousel" role="button" data-slide="prev" style="width: 12%; opacity: 0.85;">
                             <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 18px;"></span>
                             <span class="sr-only">Previous</span>
@@ -149,7 +202,16 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                             <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 18px;"></span>
                             <span class="sr-only">Next</span>
                         </a>
+                        <?php endif; ?>
                     </div>
+                    <?php else: ?>
+                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-4" style="min-height: 380px; border-radius: 12px; background: rgba(0,0,0,0.25);">
+                        <i class="fa fa-picture-o fa-3x text-warning mb-3"></i>
+                        <h5 class="text-white font-weight-bold">Moments at Parijat Resort</h5>
+                        <p class="text-white-50 small mb-3" style="max-width: 320px;">Photos added through the admin gallery panel will appear here automatically.</p>
+                        <a href="<?php echo base_url('gallery'); ?>" class="btn btn-sm btn-outline-warning rounded-pill px-3 font-weight-bold">View Gallery</a>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -161,7 +223,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
         <div class="section_title text-center mb-5" data-aos="fade-up">
             <span class="text-uppercase text-warning font-weight-bold letter-spacing-1">Stay with Luxury & Serenity</span>
             <h2 class="title_color mt-2">Resort Rooms & Cottages</h2>
-            <p>19 thoughtfully crafted units across 4 distinct categories. All rooms feature private balconies and convertible AC / Non-AC comfort.</p>
+            <p><?php echo $totalRoomCount; ?> thoughtfully crafted units across <?php echo $categoryCount; ?> distinct categories. All rooms feature private balconies and convertible AC / Non-AC comfort.</p>
         </div>
         
         <div class="row">
@@ -309,12 +371,27 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                             <div class="pt-3 border-top d-flex justify-content-between align-items-center">
                                 <div>
                                     <span class="d-block text-muted small">Standard Plan:</span>
-                                    <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
-                                        <i class="fa fa-tag mr-1"></i> Tariff on Request
-                                    </span>
+                                    <?php if (!empty($room['rate_ac']) && $room['rate_ac'] > 0): ?>
+                                        <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
+                                            &#8377;<?php echo number_format($room['rate_ac'], 0); ?>
+                                            <small class="text-muted" style="font-size: 0.75rem;">/ night (AC)</small>
+                                        </span>
+                                        <?php if (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
+                                            <small class="text-muted d-block">&#8377;<?php echo number_format($room['rate_non_ac'], 0); ?> / night (Non-AC)</small>
+                                        <?php endif; ?>
+                                    <?php elseif (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
+                                        <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
+                                            &#8377;<?php echo number_format($room['rate_non_ac'], 0); ?>
+                                            <small class="text-muted" style="font-size: 0.75rem;">/ night (Non-AC)</small>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-warning font-weight-bold" style="font-size: 1.15rem;">
+                                            <i class="fa fa-tag mr-1"></i> Tariff on Request
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
                                 <div>
-                                    <a href="booking.php?category=<?php echo $room['id']; ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow-sm">
+                                    <a href="<?php echo base_url('booking?category=' . $room['id']); ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow-sm">
                                         Book This Room
                                     </a>
                                 </div>
@@ -338,7 +415,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
         </div>
 
         <div class="text-center mt-4" data-aos="fade-up" data-aos-delay="200">
-            <a href="accomodation.php" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow">
+            <a href="<?php echo base_url('accommodation'); ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow">
                 View All Categories
             </a>
         </div>
@@ -413,13 +490,13 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
             <!-- Dining -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url('image/food2.jpg'); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url(htmlspecialchars($dining_cover)); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Labanya's Heshel Ghar</h4>
                             <p class="text-muted small">Experience authentic Bengali thalis, sizzling Chinese woks, and rich Mughlai dishes crafted by expert chefs.</p>
                         </div>
-                        <a href="dining.php" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Explore Menu</a>
+                        <a href="<?php echo base_url('dining'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Explore Menu</a>
                     </div>
                 </div>
             </div>
@@ -427,13 +504,13 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
             <!-- Banquet -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="250">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo !empty($banquet['image_path']) ? htmlspecialchars($banquet['image_path']) : 'assets/images/hall1.jpg'; ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url(htmlspecialchars($banquet_cover)); ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
-                            <h4 class="font-weight-bold mb-3">Grand Banquet & Lawns</h4>
-                            <p class="text-muted small">Host your dream wedding, corporate event, or family gathering in our spacious fully AC banquet hall and open lawns.</p>
+                            <h4 class="font-weight-bold mb-3"><?php echo htmlspecialchars($banquet_name); ?></h4>
+                            <p class="text-muted small"><?php echo htmlspecialchars(mb_substr(strip_tags($banquet_desc), 0, 130) . '...'); ?></p>
                         </div>
-                        <a href="banquet.php" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Plan Event</a>
+                        <a href="<?php echo base_url('banquet'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Plan Event</a>
                     </div>
                 </div>
             </div>
@@ -441,13 +518,13 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
             <!-- Pool & Nature -->
             <div class="col-lg-4 col-md-6 mb-4 mx-auto" data-aos="fade-up" data-aos-delay="400">
                 <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url('image/pool1.jpg'); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
+                    <img src="<?php echo base_url(htmlspecialchars($pool_cover)); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Swimming Pool & Gardens</h4>
                             <p class="text-muted small">Take a refreshing dip in our crystal clear pool or stroll through our manicured gardens to reconnect with nature.</p>
                         </div>
-                        <a href="gallery.php" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">View Gallery</a>
+                        <a href="<?php echo base_url('gallery'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">View Gallery</a>
                     </div>
                 </div>
             </div>
@@ -468,9 +545,9 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                 <?php foreach ($homeGallery as $img): ?>
                 <div class="col-lg-3 col-md-6 mb-4 gallery_item">
                     <div class="gallery_img rounded shadow-sm overflow-hidden" style="height: 200px;">
-                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
+                        <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
                         <div class="hover">
-                            <a class="light" href="<?php echo htmlspecialchars($img['image_path']); ?>"><i class="fa fa-expand"></i></a>
+                            <a class="light" href="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>"><i class="fa fa-expand"></i></a>
                         </div>
                     </div>
                 </div>
@@ -482,7 +559,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
             <?php endif; ?>
         </div>
         <div class="text-center mt-4">
-            <a href="gallery.php" class="btn theme_btn button_hover font-weight-bold px-4 py-2">
+            <a href="<?php echo base_url('gallery'); ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2">
                 <i class="fa fa-picture-o mr-2"></i> View Full Gallery
             </a>
         </div>
@@ -530,7 +607,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-bed fa-3x text-info mb-3"></i>
                     <h4 class="text-white font-weight-bold mb-3">Luxury Rooms</h4>
-                    <p class="text-white small mb-0">19 Premium AC & Non-AC convertible spacious rooms.</p>
+                    <p class="text-white small mb-0"><?php echo $totalRoomCount; ?> Premium AC &amp; Non-AC convertible spacious rooms.</p>
                 </div>
             </div>
             
@@ -539,7 +616,7 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-glass fa-3x text-warning mb-3"></i>
                     <h5 class="text-white font-weight-bold mb-2">Event Spaces</h5>
-                    <p class="text-white small mb-0">Grand Banquet Hall & open lawns for your celebrations.</p>
+                    <p class="text-white small mb-0"><?php echo htmlspecialchars($banquet_name); ?> &amp; open lawns for celebrations.</p>
                 </div>
             </div>
             
@@ -623,9 +700,9 @@ $homeGallery = $stmt ? $stmt->fetchAll() : [];
     <div class="container">
         <h3 class="mb-2 text-white font-weight-bold">Resort Rules &amp; Regulations</h3>
         <p class="mb-4 text-white-50" style="max-width: 650px; margin: 0 auto;">
-            Please review our 18 resort guidelines regarding check-in (12:30 PM), check-out (11:00 AM), dining schedules, swimming pool etiquette, and cancellation terms.
+            Please review our resort guidelines regarding check-in (<?php echo htmlspecialchars($site_settings['check_in_time'] ?? '12:30 PM'); ?>), check-out (<?php echo htmlspecialchars($site_settings['check_out_time'] ?? '11:00 AM'); ?>), dining schedules, swimming pool etiquette, and cancellation terms.
         </p>
-        <a href="rules.php" class="btn theme_btn button_hover font-weight-bold shadow px-4 py-2 text-wrap d-block d-md-inline-block" style="white-space: normal; line-height: 1.5;">
+        <a href="<?php echo base_url('rules'); ?>" class="btn theme_btn button_hover font-weight-bold shadow px-4 py-2 text-wrap d-block d-md-inline-block" style="white-space: normal; line-height: 1.5;">
             <i class="fa fa-book mr-2"></i>View Dedicated Rules &amp; Regulations Page
         </a>
     </div>

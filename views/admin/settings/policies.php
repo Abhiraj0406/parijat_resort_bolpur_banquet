@@ -109,10 +109,12 @@ $csrfToken = generate_csrf_token();
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Type</label>
                         <select class="form-select" name="type" required>
-                            <option value="privacy" <?php echo ($editMode && $editData['type'] == 'privacy') ? 'selected' : ''; ?>>Privacy Policy</option>
-                            <option value="terms" <?php echo ($editMode && $editData['type'] == 'terms') ? 'selected' : ''; ?>>Terms & Conditions</option>
-                            <option value="cancellation" <?php echo ($editMode && $editData['type'] == 'cancellation') ? 'selected' : ''; ?>>Cancellation Policy</option>
-                            <option value="other" <?php echo ($editMode && $editData['type'] == 'other') ? 'selected' : ''; ?>>Other Rules</option>
+                            <option value="checkin" <?php echo ($editMode && $editData['type'] == 'checkin') ? 'selected' : ''; ?>>Check-In / Check-Out</option>
+                            <option value="dining" <?php echo ($editMode && $editData['type'] == 'dining') ? 'selected' : ''; ?>>Dining &amp; Food Policy</option>
+                            <option value="pool" <?php echo ($editMode && $editData['type'] == 'pool') ? 'selected' : ''; ?>>Swimming Pool Guidelines</option>
+                            <option value="cancellation" <?php echo ($editMode && $editData['type'] == 'cancellation') ? 'selected' : ''; ?>>Booking &amp; Cancellation Policy</option>
+                            <option value="stay" <?php echo ($editMode && $editData['type'] == 'stay') ? 'selected' : ''; ?>>Occupancy, Stay &amp; Visitors</option>
+                            <option value="other" <?php echo ($editMode && $editData['type'] == 'other') ? 'selected' : ''; ?>>Housekeeping &amp; General Rules</option>
                         </select>
                     </div>
                     
