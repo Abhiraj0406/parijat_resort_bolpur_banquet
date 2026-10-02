@@ -44,9 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $description = trim($_POST['description'] ?? '');
         $facilities = trim($_POST['facilities'] ?? '');
         $total_rooms = (int)($_POST['total_rooms'] ?? 1);
-        $ac = isset($_POST['ac']) ? 1 : 0;
-        $has_balcony = isset($_POST['has_balcony']) ? 1 : 0;
-        $is_convertible_ac = isset($_POST['is_convertible_ac']) ? 1 : 0;
+        $ac = 1;
+        $has_balcony = 1;
+        $is_convertible_ac = 1;
         $max_occupancy = (int)($_POST['max_occupancy'] ?? 2);
         $adult_capacity = (int)($_POST['adult_capacity'] ?? 2);
         $kids_capacity = (int)($_POST['kids_capacity'] ?? 0);
@@ -173,22 +173,6 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                         <input type="number" class="form-control" name="total_rooms" min="1" value="<?php echo $editMode ? $editData['total_rooms'] : '1'; ?>" required>
                     </div>
 
-                    <!-- Convertible & Balcony Features -->
-                    <div class="p-3 mb-3 bg-light rounded border">
-                        <div class="fw-semibold mb-2 text-dark"><i class="bi bi-gear-fill me-1"></i> Room Configuration</div>
-                        <div class="form-check form-switch mb-2">
-                            <input class="form-check-input" type="checkbox" id="convSwitch" name="is_convertible_ac" <?php echo (!$editMode || !empty($editData['is_convertible_ac'])) ? 'checked' : ''; ?>>
-                            <label class="form-check-label" for="convSwitch"><strong>Convertible AC / Non-AC</strong> (Bookable as either)</label>
-                        </div>
-                        <div class="form-check form-switch mb-2">
-                            <input class="form-check-input" type="checkbox" id="balconySwitch" name="has_balcony" <?php echo (!$editMode || !empty($editData['has_balcony'])) ? 'checked' : ''; ?>>
-                            <label class="form-check-label" for="balconySwitch"><strong>Has Private Balcony</strong></label>
-                        </div>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="acSwitch" name="ac" <?php echo (!$editMode || $editData['ac'] == 1) ? 'checked' : ''; ?>>
-                            <label class="form-check-label" for="acSwitch">AC Unit Fitted</label>
-                        </div>
-                    </div>
                     
                     <div class="row g-2 mb-3">
                         <div class="col-md-4">
@@ -233,7 +217,7 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Category & Features</th>
+                                <th>Category</th>
                                 <th class="text-center">Rooms</th>
                                 <th>Capacity</th>
                                 <th>Status</th>
@@ -246,14 +230,6 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                 <tr>
                                     <td>
                                         <div class="fw-bold text-dark"><?php echo htmlspecialchars($cat['name']); ?></div>
-                                        <div class="d-flex flex-wrap gap-1 mt-1">
-                                            <?php if (!empty($cat['has_balcony'])): ?>
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 11px;"><i class="bi bi-flower2"></i> Balcony</span>
-                                            <?php endif; ?>
-                                            <?php if (!empty($cat['is_convertible_ac'])): ?>
-                                                <span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size: 11px;"><i class="bi bi-arrow-left-right"></i> AC / Non-AC</span>
-                                            <?php endif; ?>
-                                        </div>
                                     </td>
                                     <td class="text-center">
                                         <span class="badge bg-dark fs-6 px-2 py-1"><?php echo $cat['total_rooms']; ?></span>

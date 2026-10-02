@@ -292,11 +292,13 @@ $categoryCount = count($rooms) ?: 4;
                                 <?php endif; ?>
                             </div>
 
+                            <?php if (!empty($room['is_convertible_ac'])): ?>
                             <div class="position-absolute" style="bottom: 12px; left: 15px; z-index: 5;">
                                 <span class="badge badge-warning text-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
-                                    <i class="fa fa-snowflake-o mr-1"></i> Convertible: AC or Non-AC
+                                    <i class="fa fa-snowflake-o mr-1"></i> Convertible
                                 </span>
                             </div>
+                            <?php endif; ?>
                         </div>
 
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
@@ -317,8 +319,7 @@ $categoryCount = count($rooms) ?: 4;
                                                 <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Occupancy</small>
-                                                    <strong><?php echo $room['adult_capacity']; ?> Adults, <?php echo $room['kids_capacity']; ?> Kids</strong>
-                                                    <span class="small text-muted">(Max <?php echo $room['max_occupancy']; ?>)</span>
+                                                    <strong>2 Adults, 1 Kids (Max 3)</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -336,7 +337,7 @@ $categoryCount = count($rooms) ?: 4;
                                                 <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Balcony</small>
-                                                    <strong><?php echo $room['has_balcony'] ? 'Attached Private Balcony' : 'Standard View'; ?></strong>
+                                                    <strong>Attached Private Balcony</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -345,7 +346,7 @@ $categoryCount = count($rooms) ?: 4;
                                                 <i class="fa fa-sliders text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Flexibility</small>
-                                                    <strong>AC &amp; Non-AC Convertible</strong>
+                                                    <strong>Convertible</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -353,13 +354,27 @@ $categoryCount = count($rooms) ?: 4;
                                 </div>
 
                                 <!-- Room Facilities -->
-                                <?php if (!empty($facilitiesList)): ?>
+                                <?php 
+                                $cleanFacilities = [];
+                                foreach ($facilitiesList as $fac) {
+                                    $facTrim = trim($fac);
+                                    if (empty($facTrim)) continue;
+                                    if (empty($room['has_balcony']) && stripos($facTrim, 'balcony') !== false) {
+                                        continue;
+                                    }
+                                    if (empty($room['ac']) && (stripos($facTrim, 'air conditioning') !== false || strcasecmp($facTrim, 'ac') === 0)) {
+                                        continue;
+                                    }
+                                    $cleanFacilities[] = $facTrim;
+                                }
+                                ?>
+                                <?php if (!empty($cleanFacilities)): ?>
                                 <div class="mb-4">
                                     <h6 class="font-weight-bold text-dark mb-2">Room Amenities &amp; Facilities:</h6>
                                     <div class="d-flex flex-wrap" style="gap: 6px;">
-                                        <?php foreach ($facilitiesList as $fac): ?>
+                                        <?php foreach ($cleanFacilities as $fac): ?>
                                             <span class="badge badge-light border text-dark py-2 px-3" style="font-size: 12px; font-weight: 500;">
-                                                <i class="fa fa-check text-success mr-1"></i> <?php echo trim(htmlspecialchars($fac)); ?>
+                                                <i class="fa fa-check text-success mr-1"></i> <?php echo htmlspecialchars($fac); ?>
                                             </span>
                                         <?php endforeach; ?>
                                     </div>
