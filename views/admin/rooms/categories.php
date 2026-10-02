@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $max_occupancy = (int)($_POST['max_occupancy'] ?? 2);
         $adult_capacity = (int)($_POST['adult_capacity'] ?? 2);
         $kids_capacity = (int)($_POST['kids_capacity'] ?? 0);
-        $extra_person_charge = (float)($_POST['extra_person_charge'] ?? 0);
+        $extra_person_charge = 0.00;
         $status = $_POST['status'] ?? 'active';
 
         if (empty($name)) {
@@ -168,15 +168,9 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                         <small class="text-muted">These tags will appear as facility badges on the website.</small>
                     </div>
                     
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Number of Rooms <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" name="total_rooms" min="1" value="<?php echo $editMode ? $editData['total_rooms'] : '1'; ?>" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Extra Person (&#8377;/night)</label>
-                            <input type="number" step="0.01" class="form-control" name="extra_person_charge" value="<?php echo $editMode ? $editData['extra_person_charge'] : '500.00'; ?>">
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Number of Rooms <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="total_rooms" min="1" value="<?php echo $editMode ? $editData['total_rooms'] : '1'; ?>" required>
                     </div>
 
                     <!-- Convertible & Balcony Features -->
@@ -242,7 +236,6 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                 <th>Category & Features</th>
                                 <th class="text-center">Rooms</th>
                                 <th>Capacity</th>
-                                <th>Extra Person</th>
                                 <th>Status</th>
                                 <th class="text-end">Actions</th>
                             </tr>
@@ -271,9 +264,7 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                             <span class="text-muted">Max: <?php echo $cat['max_occupancy']; ?></span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span class="fw-semibold">&#8377;<?php echo number_format($cat['extra_person_charge'], 0); ?></span>
-                                    </td>
+
                                     <td>
                                         <a href="room_categories.php?action=toggle_status&id=<?php echo $cat['id']; ?>" class="badge text-decoration-none bg-<?php echo $cat['status'] == 'active' ? 'success' : 'secondary'; ?>">
                                             <?php echo ucfirst($cat['status']); ?>
@@ -286,7 +277,7 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                 </tr>
                                 <?php endforeach; ?>
                             <?php else: ?>
-                                <tr><td colspan="6" class="text-center py-4">No categories found.</td></tr>
+                                <tr><td colspan="5" class="text-center py-4">No categories found.</td></tr>
                             <?php endif; ?>
                         </tbody>
                     </table>

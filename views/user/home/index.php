@@ -326,8 +326,8 @@ $categoryCount = count($rooms) ?: 4;
                                             <div class="d-flex align-items-center">
                                                 <i class="fa fa-bed text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
-                                                    <small class="text-muted d-block">Extra Person Charge</small>
-                                                    <strong>&#8377;<?php echo number_format($room['extra_person_charge'], 0); ?></strong> <span class="small text-muted">/ night</span>
+                                                    <small class="text-muted d-block">Extra Person</small>
+                                                    <strong>Available on Request, Chargeable.</strong>
                                                 </div>
                                             </div>
                                         </div>
