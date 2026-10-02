@@ -29,8 +29,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # XAMPP subdirectory: RewriteBase /parijat_resort_bolpur_banquet/
-    # Production root domain: change to RewriteBase /
+    # XAMPP subdirectory (localhost). On live production domain change to: RewriteBase /
     RewriteBase /parijat_resort_bolpur_banquet/
 
     # Completely bypass all URL rewrites and redirects for admin directory

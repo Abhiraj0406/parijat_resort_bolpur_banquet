@@ -1,25 +1,37 @@
 <?php
+defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
+if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
+
 $page_title = "Rooms & Cottages with Balcony | Parijat Resort Bolpur";
 $current_page = "accomodation";
 $meta_description = "Explore 19 convertible AC/Non-AC rooms and cottages across 4 categories with private balconies, deluxe amenities, and family suites in Bolpur Shantiniketan.";
 $meta_keywords = "rooms in bolpur, cottages in bolpur, deluxe rooms shantiniketan, parijat resort accommodation";
 $og_title = "Rooms & Cottages | Parijat Resort Bolpur";
 $og_description = "Explore our 19 convertible rooms and cottages with balconies.";
-$og_image = base_url('image/banner/banner-2.jpg');
-defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
-if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
+$og_image = function_exists('base_url') ? base_url('image/banner/banner-2.jpg') : 'image/banner/banner-2.jpg';
+
 require_once ROOT_PATH . '/views/layouts/header.php';
 
 // Fetch Active Room Categories with images and rates (All managed via Admin Panel)
-$stmt = $pdo->query("SELECT c.*, 
-        (SELECT image_path FROM room_images WHERE category_id = c.id AND status = 'active' ORDER BY sort_order ASC, id ASC LIMIT 1) as custom_image,
-        (SELECT rate_ac FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_ac,
-        (SELECT rate_non_ac FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_non_ac,
-        (SELECT rate_title FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_title
-        FROM room_categories c 
-        WHERE c.status = 'active' 
-        ORDER BY c.id ASC");
-$rooms = $stmt ? $stmt->fetchAll() : [];
+$rooms = [];
+try {
+    $stmt = $pdo->query("SELECT c.*, 
+            (SELECT image_path FROM room_images WHERE category_id = c.id AND status = 'active' ORDER BY sort_order ASC, id ASC LIMIT 1) as custom_image,
+            (SELECT rate_ac FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_ac,
+            (SELECT rate_non_ac FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_non_ac,
+            (SELECT rate_title FROM room_rates WHERE category_id = c.id AND (rate_ac > 0 OR rate_non_ac > 0) ORDER BY rate_type ASC, id DESC LIMIT 1) as rate_title
+            FROM room_categories c 
+            WHERE c.status = 'active' 
+            ORDER BY c.id ASC");
+    $rooms = $stmt ? $stmt->fetchAll() : [];
+} catch (Exception $e) {
+    try {
+        $stmt = $pdo->query("SELECT * FROM room_categories WHERE status = 'active' ORDER BY id ASC");
+        $rooms = $stmt ? $stmt->fetchAll() : [];
+    } catch (Exception $e2) {
+        $rooms = [];
+    }
+}
 
 // Calculate total rooms dynamically from database
 $totalRoomCount = 0;
@@ -58,9 +70,14 @@ if ($totalRoomCount === 0) { $totalRoomCount = 19; }
                 <?php 
                 foreach ($rooms as $room): 
                     // Fetch dynamic images uploaded through Admin Panel for this room category
-                    $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
-                    $stmt_imgs->execute([$room['id']]);
-                    $room_images_list = $stmt_imgs->fetchAll();
+                    $room_images_list = [];
+                    try {
+                        $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
+                        $stmt_imgs->execute([$room['id']]);
+                        $room_images_list = $stmt_imgs->fetchAll();
+                    } catch (Exception $e) {
+                        $room_images_list = [];
+                    }
 
                     $carousel_id = "roomCarousel" . $room['id'];
                     $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];

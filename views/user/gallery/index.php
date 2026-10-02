@@ -5,8 +5,13 @@ if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
 // Fetch gallery images dynamically added and managed via Admin Panel
-$stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC");
-$galleryItems = $stmt ? $stmt->fetchAll() : [];
+$galleryItems = [];
+try {
+    $stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC");
+    $galleryItems = $stmt ? $stmt->fetchAll() : [];
+} catch (Exception $e) {
+    $galleryItems = [];
+}
 
 // Extract unique categories dynamically
 $categories = [];

@@ -168,7 +168,8 @@ defined('RECAPTCHA_SECRET_KEY')   || define('RECAPTCHA_SECRET_KEY',   env('RECAP
 /** Generate absolute URL using APP_URL from .env */
 function base_url(string $path = ''): string {
     $path = ltrim($path, '/');
-    return $path === '' ? APP_URL : APP_URL . '/' . $path;
+    $root = rtrim(APP_URL, '/');
+    return $path === '' ? $root : $root . '/' . $path;
 }
 
 /** Escape string for safe HTML output */
