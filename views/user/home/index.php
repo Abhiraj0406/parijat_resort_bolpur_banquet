@@ -450,20 +450,22 @@ $categoryCount = count($rooms) ?: 4;
                 <div class="col-lg-4 col-md-6 mb-4" data-aos="zoom-in" data-aos-delay="<?php echo $f_delay; ?>">
                     <div class="facilities_item glass-card text-center p-4 h-100">
                         <?php 
-                        if($amenity['icon_class']){
-                            $ic = trim($amenity['icon_class']);
-                            // Remove potential duplicates
-                            $ic = str_replace(['bi ', 'fa '], '', $ic);
-                            
-                            if(strpos($ic, 'bi-') === 0) {
-                                echo '<i class="bi ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
-                            } elseif(strpos($ic, 'fa-') === 0) {
-                                echo '<i class="fa ' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                        $rawIcon = trim($amenity['icon_class'] ?? '');
+                        if (!empty($rawIcon)) {
+                            // Strip any duplicate "bi " or "fa " prefix
+                            $clean = preg_replace('/^(bi\s+|fa\s+|fas\s+|far\s+)+/i', '', $rawIcon);
+                            $clean = trim($clean);
+
+                            if (stripos($clean, 'fa-') === 0) {
+                                echo '<i class="fa ' . htmlspecialchars($clean) . ' text-info mb-3 d-inline-block" style="font-size: 2.8rem; line-height: 1;"></i>';
                             } else {
-                                echo '<i class="' . htmlspecialchars($ic) . ' fa-3x text-info mb-3"></i>';
+                                if (stripos($clean, 'bi-') !== 0) {
+                                    $clean = 'bi-' . $clean;
+                                }
+                                echo '<i class="bi ' . htmlspecialchars($clean) . ' text-info mb-3 d-inline-block" style="font-size: 2.8rem; line-height: 1;"></i>';
                             }
                         } else {
-                            echo '<i class="fa fa-star fa-3x text-info mb-3"></i>';
+                            echo '<i class="bi bi-star text-info mb-3 d-inline-block" style="font-size: 2.8rem; line-height: 1;"></i>';
                         }
                         ?>
                         <h5 class="text-white font-weight-bold mb-2">

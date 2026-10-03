@@ -52,7 +52,7 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
         <link rel="stylesheet" href="css/bootstrap.css?v=<?php echo time(); ?>">
         <link rel="stylesheet" href="vendors/linericon/style.css">
         <link rel="stylesheet" href="css/font-awesome.min.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+        <link rel="stylesheet" href="vendors/bootstrap-icons/bootstrap-icons.css?v=<?php echo time(); ?>">
         <link rel="stylesheet" href="vendors/owl-carousel/owl.carousel.min.css">
         <link rel="stylesheet" href="vendors/bootstrap-datepicker/bootstrap-datetimepicker.min.css">
         <!-- Flatpickr Modern Calendar -->
@@ -65,6 +65,14 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
         /* Modern Premium Font */
         body, h1, h2, h3, h4, h5, h6, p, a, div, span, li, button, input {
             font-family: 'Outfit', 'Poppins', sans-serif !important;
+        }
+
+        /* Ensure icon fonts are never overridden by global font rules */
+        .bi, i.bi, [class^="bi-"], [class*=" bi-"] {
+            font-family: 'bootstrap-icons' !important;
+        }
+        .fa, i.fa {
+            font-family: 'FontAwesome' !important;
         }
         
         /* Convert Blue Theme to Resort Green Theme */
