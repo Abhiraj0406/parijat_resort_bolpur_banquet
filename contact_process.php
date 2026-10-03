@@ -94,8 +94,24 @@ if ($type === 'quick_booking') {
     $phone   = trim($_POST['phone'] ?? '');
     $email   = trim($_POST['email'] ?? '');
     $subject = trim($_POST['subject'] ?? 'Website Contact Form');
-    $message = trim($_POST['message'] ?? '');
-    
+    // If Banquet booking enquiry, compile event details into message
+    if (!empty($_POST['event_date']) || !empty($_POST['event_type'])) {
+        $eventDate = trim($_POST['event_date'] ?? '');
+        $eventType = trim($_POST['event_type'] ?? '');
+        $guests    = trim($_POST['guests'] ?? '');
+        $catering  = trim($_POST['catering'] ?? '');
+        $venueName = trim($_POST['venue_name'] ?? '');
+
+        $extra = "Banquet Booking Details:\n";
+        if ($venueName) $extra .= "• Venue: " . $venueName . "\n";
+        if ($eventType) $extra .= "• Event Type: " . $eventType . "\n";
+        if ($eventDate) $extra .= "• Event Date: " . $eventDate . "\n";
+        if ($guests)    $extra .= "• Expected Guests: " . $guests . "\n";
+        if ($catering)  $extra .= "• Catering Required: " . $catering . "\n";
+        
+        $message = trim($extra . ($message ? ("• Additional Notes: " . $message) : ""));
+    }
+
     if (empty($name) || (empty($email) && empty($phone)) || empty($message)) {
         die('Name, contact number/email, and message are required.');
     }

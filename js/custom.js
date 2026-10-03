@@ -63,7 +63,7 @@
 	parallaxEffect();
     
     
-    $('select').niceSelect();
+    $('select:not(.no-nice-select):not(#banquetForm select):not(.booking-form-box select)').niceSelect();
     if ($.fn.datetimepicker && $('#datetimepicker11').length) {
         $('#datetimepicker11,#datetimepicker1').datetimepicker({
             daysOfWeekDisabled: [0, 6]

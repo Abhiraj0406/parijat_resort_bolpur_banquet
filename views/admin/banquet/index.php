@@ -46,6 +46,33 @@ try {
         INDEX `idx_banquet_img_hall` (`banquet_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    // Ensure banquet_event_types table exists
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `banquet_event_types` (
+        `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        `name` VARCHAR(150) NOT NULL UNIQUE,
+        `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+        `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    // Seed default event types if table is empty
+    $typeCount = (int)$pdo->query("SELECT COUNT(*) FROM banquet_event_types")->fetchColumn();
+    if ($typeCount === 0) {
+        $defaultTypes = [
+            'Destination Weddings',
+            'Birthday Gatherings',
+            'Anniversary Parties',
+            'Institutional Seminars',
+            'Corporate Offsites',
+            'Reception Parties',
+            'Family Get-togethers',
+            'Cultural Meets'
+        ];
+        $typeStmt = $pdo->prepare("INSERT IGNORE INTO banquet_event_types (name, status) VALUES (?, 'active')");
+        foreach ($defaultTypes as $dt) {
+            $typeStmt->execute([$dt]);
+        }
+    }
+
     // Auto-seed initial venue if empty matching exact text from parijatresort.com
     $venueCount = (int)$pdo->query("SELECT COUNT(*) FROM banquet_details")->fetchColumn();
     if ($venueCount === 0) {
@@ -81,8 +108,6 @@ try {
         }
     }
 } catch (Exception $e) {}
-
-require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
@@ -225,9 +250,43 @@ if (isset($_GET['action'])) {
                 @unlink(ROOT_PATH . '/' . $slide['image_path']);
             }
             $pdo->prepare("DELETE FROM banquet_images WHERE id = :id")->execute([':id' => $slideId]);
-            $successMsg = "Carousel slide deleted successfully.";
+            header('Location: banquet.php?flash_msg=slide_deleted');
+            exit;
         } catch (Exception $e) {
-            $errorMsg = "Error deleting slide: " . $e->getMessage();
+            header('Location: banquet.php?flash_error=' . urlencode($e->getMessage()));
+            exit;
+        }
+    } elseif ($action === 'delete_event_type' && isset($_GET['type_id'])) {
+        $typeId = (int)$_GET['type_id'];
+        try {
+            $pdo->prepare("DELETE FROM banquet_event_types WHERE id = :id")->execute([':id' => $typeId]);
+            header('Location: banquet.php?flash_msg=event_type_deleted&open_event_modal=1');
+            exit;
+        } catch (Exception $e) {
+            header('Location: banquet.php?flash_error=' . urlencode($e->getMessage()) . '&open_event_modal=1');
+            exit;
+        }
+    }
+}
+
+// Handle Add New Event Type Form Submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_event_type'])) {
+    if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
+        $errorMsg = 'Invalid CSRF token.';
+    } else {
+        $typeName = trim($_POST['event_type_name'] ?? '');
+        if (!empty($typeName)) {
+            try {
+                $insType = $pdo->prepare("INSERT IGNORE INTO banquet_event_types (name, status) VALUES (?, 'active')");
+                $insType->execute([$typeName]);
+                header('Location: banquet.php?flash_msg=' . urlencode("Event Type '" . $typeName . "' added successfully.") . '&open_event_modal=1');
+                exit;
+            } catch (Exception $e) {
+                header('Location: banquet.php?flash_error=' . urlencode($e->getMessage()) . '&open_event_modal=1');
+                exit;
+            }
+        } else {
+            $errorMsg = 'Please enter an event type name.';
         }
     }
 }
@@ -366,19 +425,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_slide'])) {
 $stmt = $pdo->query("SELECT * FROM banquet_details ORDER BY id ASC");
 $items = $stmt->fetchAll();
 
-// Edit mode setup
-$editMode = false;
+// Active Banquet Venue setup - auto-loads the resort banquet hall
+$editMode = true;
 $editData = [];
 if (isset($_GET['edit'])) {
-    $editMode = true;
     $editId = (int)$_GET['edit'];
     $stmt = $pdo->prepare("SELECT * FROM banquet_details WHERE id = :id");
     $stmt->execute([':id' => $editId]);
     $editData = $stmt->fetch();
 }
+if (empty($editData) && !empty($items)) {
+    $editData = $items[0];
+}
 
 // Fetch carousel images for active venue
-$activeBanquetId = $editMode ? ($editData['id'] ?? 0) : ($items[0]['id'] ?? 0);
+$activeBanquetId = !empty($editData['id']) ? (int)$editData['id'] : ($items[0]['id'] ?? 0);
 $slides = [];
 if ($activeBanquetId > 0) {
     try {
@@ -388,17 +449,41 @@ if ($activeBanquetId > 0) {
     } catch (Exception $e) {}
 }
 
+// Fetch all registered event types
+$allEventTypes = [];
+try {
+    $allEventTypes = $pdo->query("SELECT * FROM banquet_event_types ORDER BY name ASC")->fetchAll();
+} catch (Exception $e) {}
+
 $csrfToken = generate_csrf_token();
+
+// Read flash messages from GET (set after redirect)
+if (empty($successMsg) && !empty($_GET['flash_msg'])) {
+    $flashMap = [
+        'event_type_deleted' => 'Event Type deleted successfully.',
+        'slide_deleted'      => 'Carousel slide deleted successfully.',
+        'venue_deleted'      => 'Banquet venue deleted successfully.',
+        'status_updated'     => 'Status updated successfully.',
+    ];
+    $successMsg = $flashMap[$_GET['flash_msg']] ?? htmlspecialchars($_GET['flash_msg']);
+}
+if (empty($errorMsg) && !empty($_GET['flash_error'])) {
+    $errorMsg = htmlspecialchars($_GET['flash_error']);
+}
+
+require_once ROOT_PATH . '/views/admin/layouts/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="mb-1">Banquet &amp; Conference Hall Management</h2>
-        <p class="text-muted mb-0">Manage venue details, seating capacity, facilities, event types, and carousel slides dynamically</p>
+        <p class="text-muted mb-0">Manage hall details, seating capacity, facilities, event types, and carousel slides dynamically</p>
     </div>
-    <?php if ($editMode): ?>
-        <a href="banquet.php" class="btn btn-secondary shadow-sm"><i class="bi bi-x-circle me-1"></i> Cancel Edit</a>
-    <?php endif; ?>
+    <div>
+        <button type="button" class="btn btn-success shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#eventTypeModal">
+            <i class="bi bi-tag-fill me-1"></i> Add / Manage Event Types
+        </button>
+    </div>
 </div>
 
 <?php if ($errorMsg): ?>
@@ -465,11 +550,40 @@ $csrfToken = generate_csrf_token();
                         <small class="text-muted">Displayed as checklist icons on user-end banquet page.</small>
                     </div>
 
+                    <?php
+                    // Always use all DB event types as the value saved to this venue
+                    $allEventNames = array_column($allEventTypes, 'name');
+                    ?>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Ideal For / Event Types (Comma Separated)</label>
-                        <textarea class="form-control" name="event_types" rows="2" placeholder="e.g. Destination Weddings, Birthday Gatherings, Anniversary Parties, Institutional Seminars, Corporate Offsites"><?php echo $editMode ? htmlspecialchars($editData['event_types'] ?? '') : 'Destination Weddings, Birthday Gatherings, Anniversary Parties, Institutional Seminars, Corporate Offsites'; ?></textarea>
-                        <small class="text-muted">Displayed as event badge tags on the public banquet page.</small>
+                        <!-- Hidden input: auto-submits all DB event types for this venue -->
+                        <input type="hidden" name="event_types" value="<?php echo htmlspecialchars(implode(', ', $allEventNames)); ?>">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label fw-semibold mb-0">
+                                <i class="bi bi-tags text-primary me-1"></i> Event Types
+                                <span class="badge bg-secondary ms-1" style="font-size:0.72rem;"><?php echo count($allEventTypes); ?></span>
+                            </label>
+                            <button type="button" class="btn btn-sm btn-success fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#eventTypeModal">
+                                <i class="bi bi-plus-lg me-1"></i> Add Event Type
+                            </button>
+                        </div>
+
+                        <div class="p-2 bg-light rounded-3 border" style="min-height: 44px;">
+                            <?php if (!empty($allEventTypes)): ?>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <?php foreach ($allEventTypes as $et): ?>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 0.82rem;">
+                                            <i class="bi bi-check-circle-fill me-1" style="font-size:10px;"></i><?php echo htmlspecialchars($et['name']); ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php else: ?>
+                                <span class="text-muted small"><em>No event types added yet. Click "Add Event Type" to create one.</em></span>
+                            <?php endif; ?>
+                        </div>
+                        <small class="text-muted d-block mt-1">Displayed as event badge tags on the public banquet page.</small>
                     </div>
+
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Primary Cover Photo</label>
@@ -563,113 +677,14 @@ $csrfToken = generate_csrf_token();
                     <?php else: ?>
                         <div class="col-12 text-center text-muted py-3 small">No carousel slides uploaded yet.</div>
                     <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Venues Table Col -->
-    <div class="col-12">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-card-checklist me-2 text-primary"></i>Configured Banquet Venues</h5>
-                <span class="badge bg-primary"><?php echo count($items); ?> Venues</span>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width: 80px;">Cover</th>
-                                <th>Venue Name &amp; Badge</th>
-                                <th>Capacity</th>
-                                <th>Tariff / Packages</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (count($items) > 0): ?>
-                                <?php foreach ($items as $item): 
-                                    $coverImg = '';
-                                    $coverKB = 0;
-                                    if (!empty($item['image_path'])) {
-                                        $covClean = ltrim($item['image_path'], '/\\');
-                                        $covFull = ROOT_PATH . '/' . $covClean;
-                                        if (file_exists($covFull)) {
-                                            $coverImg = '../' . $covClean;
-                                            $coverKB = round(filesize($covFull) / 1024, 1);
-                                        }
-                                    }
-                                ?>
-                                <tr>
-                                    <td>
-                                        <?php if (!empty($coverImg)): ?>
-                                            <img src="<?php echo htmlspecialchars($coverImg); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="width: 60px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #e0e0e0;">
-                                            <?php if ($coverKB > 0): ?>
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle d-block mt-1" style="font-size: 8px; padding: 2px 3px;">
-                                                    <?php echo $coverKB; ?> KB
-                                                </span>
-                                            <?php endif; ?>
-                                        <?php else: ?>
-                                            <div style="width: 60px; height: 44px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; color: #94a3b8;">
-                                                <i class="bi bi-image" style="font-size: 13px;"></i>
-                                                <span>No photo</span>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <div class="fw-bold text-dark"><?php echo htmlspecialchars($item['name']); ?></div>
-                                        <?php if (!empty($item['badge_title'])): ?>
-                                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle" style="font-size: 11px;">
-                                                <i class="bi bi-star-fill text-warning me-1"></i><?php echo htmlspecialchars($item['badge_title']); ?>
-                                            </span>
-                                        <?php endif; ?>
-                                        <small class="text-muted d-block mt-1"><?php echo htmlspecialchars(substr($item['description'] ?? '', 0, 90)); ?>...</small>
-                                    </td>
-                                    <td>
-                                        <?php if ($item['capacity'] > 0): ?>
-                                            <span class="fw-bold text-dark"><i class="bi bi-people text-primary me-1"></i><?php echo $item['capacity']; ?> Guests</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-secondary border">On Request</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border px-2 py-1">
-                                            <?php echo htmlspecialchars($item['pricing_info'] ?: 'Packages on Enquiry'); ?>
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <a href="banquet.php?action=toggle_status&id=<?php echo $item['id']; ?>" class="badge text-decoration-none bg-<?php echo $item['status'] == 'active' ? 'success' : 'secondary'; ?>">
-                                            <?php echo ucfirst($item['status']); ?>
-                                        </a>
-                                    </td>
-                                    <td class="text-end text-nowrap">
-                                        <a href="banquet.php?edit=<?php echo $item['id']; ?>" class="btn btn-sm btn-outline-primary me-1" title="Edit"><i class="bi bi-pencil-square"></i></a>
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-danger btn-delete-venue"
-                                                data-id="<?php echo $item['id']; ?>"
-                                                data-name="<?php echo htmlspecialchars($item['name'], ENT_QUOTES); ?>"
-                                                data-thumb="<?php echo !empty($coverImg) ? htmlspecialchars($coverImg) : ''; ?>"
-                                                title="Delete Venue">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr><td colspan="6" class="text-center py-4">No banquet venues found.</td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+                </div> <!-- /row g-2 -->
+            </div> <!-- /card-body -->
+        </div> <!-- /card -->
+    </div> <!-- /col-lg-5 -->
+</div> <!-- /main row -->
 
 <!-- Delete Confirmation Alert Modal -->
-<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
             <div class="modal-header bg-danger text-white border-0 py-3 px-4">
@@ -685,12 +700,12 @@ $csrfToken = generate_csrf_token();
                 <div class="rounded-circle bg-danger-subtle text-danger mx-auto mb-3 d-inline-flex align-items-center justify-content-center" id="deleteModalIcon" style="width: 60px; height: 60px;">
                     <i class="bi bi-trash3-fill fs-2"></i>
                 </div>
-                <h5 class="fw-bold text-dark mb-2">Are you sure you want to delete this item?</h5>
-                <p class="text-danger fw-bold mb-2" id="deleteItemName" style="font-size: 1.1rem;"></p>
-                <p class="text-muted small mb-0">This record and any associated uploaded image files will be permanently deleted. This action cannot be undone.</p>
+                <h5 class="fw-bold text-dark mb-2" id="deleteModalTitleText">Are you sure you want to delete this item?</h5>
+                <p class="text-danger fw-bold mb-2" id="deleteItemName" style="font-size: 1.15rem;"></p>
+                <p class="text-muted small mb-0" id="deleteModalDesc">This record will be permanently deleted. This action cannot be undone.</p>
             </div>
             <div class="modal-footer bg-light border-0 justify-content-center gap-2 py-3 px-4">
-                <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-secondary px-4 fw-semibold" id="cancelDeleteBtn" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle me-1"></i> Cancel
                 </button>
                 <a href="#" id="confirmDeleteLink" class="btn btn-danger px-4 fw-semibold shadow-sm">
@@ -701,13 +716,100 @@ $csrfToken = generate_csrf_token();
     </div>
 </div>
 
+<!-- Event Types Management Modal -->
+<div class="modal fade" id="eventTypeModal" tabindex="-1" aria-labelledby="eventTypeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-success text-white border-0 py-3 px-4">
+                <h5 class="modal-title fw-bold" id="eventTypeModalLabel">
+                    <i class="bi bi-tag-fill me-2"></i> Manage Banquet Event Types
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Add Event Type Form -->
+                <div class="card bg-light border-0 p-3 mb-4 rounded-3">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-plus-circle-fill text-success me-1"></i> Add New Event Type</h6>
+                    <form method="POST" action="banquet.php" class="row g-2 align-items-center">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                        <input type="hidden" name="add_event_type" value="1">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" name="event_type_name" placeholder="e.g. Engagement Ceremony, Musical Concert..." required>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success w-100 fw-semibold">
+                                <i class="bi bi-plus-lg me-1"></i> Add Event Type
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Existing Event Types List -->
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-list-check text-primary me-1"></i> Current Event Types (<?php echo count($allEventTypes); ?>)</h6>
+                <div class="table-responsive border rounded" style="max-height: 280px; overflow-y: auto;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Event Type Name</th>
+                                <th>Status</th>
+                                <th class="text-end" style="width: 100px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (!empty($allEventTypes)): ?>
+                                <?php foreach ($allEventTypes as $idx => $ev): ?>
+                                <tr>
+                                    <td class="text-muted"><?php echo $idx + 1; ?></td>
+                                    <td>
+                                        <span class="fw-semibold text-dark"><?php echo htmlspecialchars($ev['name']); ?></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Active</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger btn-delete-event-type" 
+                                                data-id="<?php echo $ev['id']; ?>" 
+                                                data-name="<?php echo htmlspecialchars($ev['name'], ENT_QUOTES); ?>" 
+                                                title="Delete Event Type">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="4" class="text-center py-3 text-muted">No event types added yet.</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 py-2 px-4">
+                <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Delete confirm modal setup
     const deleteModalEl = document.getElementById('deleteConfirmModal');
+    const eventTypeModalEl = document.getElementById('eventTypeModal');
     let deleteModalInstance = null;
+    let eventTypeModalInstance = null;
+
     if (deleteModalEl && window.bootstrap && window.bootstrap.Modal) {
         deleteModalInstance = new bootstrap.Modal(deleteModalEl);
     }
+    if (eventTypeModalEl && window.bootstrap && window.bootstrap.Modal) {
+        eventTypeModalInstance = bootstrap.Modal.getInstance(eventTypeModalEl) || new bootstrap.Modal(eventTypeModalEl);
+    }
+
+    let returnToEventTypeModal = false;
 
     function triggerModal(name, thumb, url) {
         document.getElementById('deleteItemName').textContent = name;
@@ -735,27 +837,69 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Delete venue click
-    document.querySelectorAll('.btn-delete-venue').forEach(function(btn) {
+    // Delete Event Type click with alert modal
+    document.querySelectorAll('.btn-delete-event-type').forEach(function(btn) {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             const id = this.getAttribute('data-id');
             const name = this.getAttribute('data-name');
-            const thumb = this.getAttribute('data-thumb');
-            triggerModal(name, thumb, 'banquet.php?action=delete&id=' + encodeURIComponent(id));
+            returnToEventTypeModal = true;
+
+            const titleEl = document.getElementById('deleteModalTitleText');
+            if (titleEl) titleEl.textContent = 'Are you sure you want to delete this event type?';
+            const descEl = document.getElementById('deleteModalDesc');
+            if (descEl) descEl.textContent = 'This event type will be removed from available options for booking and banquet details.';
+
+            // Temporarily hide event type modal so delete alert is front & center
+            if (eventTypeModalEl && window.bootstrap && window.bootstrap.Modal) {
+                const currentModal = bootstrap.Modal.getInstance(eventTypeModalEl);
+                if (currentModal) currentModal.hide();
+            }
+
+            triggerModal(name, '', 'banquet.php?action=delete_event_type&type_id=' + encodeURIComponent(id));
         });
     });
+
+    // If cancel delete clicked and was deleting event type, restore event type modal
+    if (deleteModalEl) {
+        deleteModalEl.addEventListener('hidden.bs.modal', function() {
+            if (returnToEventTypeModal && eventTypeModalEl && window.bootstrap && window.bootstrap.Modal) {
+                returnToEventTypeModal = false;
+                setTimeout(function() {
+                    const evModal = bootstrap.Modal.getInstance(eventTypeModalEl) || new bootstrap.Modal(eventTypeModalEl);
+                    evModal.show();
+                }, 200);
+            }
+        });
+    }
 
     // Delete slide click
     document.querySelectorAll('.btn-delete-slide').forEach(function(btn) {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
+            returnToEventTypeModal = false;
+
+            const titleEl = document.getElementById('deleteModalTitleText');
+            if (titleEl) titleEl.textContent = 'Are you sure you want to delete this carousel slide?';
+            const descEl = document.getElementById('deleteModalDesc');
+            if (descEl) descEl.textContent = 'This image file will be permanently removed. This action cannot be undone.';
+
             const slideId = this.getAttribute('data-slide-id');
             const name = this.getAttribute('data-slide-name');
             const thumb = this.getAttribute('data-slide-thumb');
             triggerModal(name, thumb, 'banquet.php?action=delete_slide&slide_id=' + encodeURIComponent(slideId));
         });
     });
+
+    <?php if (isset($_GET['open_event_modal']) || isset($_POST['add_event_type'])): ?>
+    // Auto-reopen event types modal after adding or deleting an event type
+    setTimeout(function() {
+        if (eventTypeModalEl && window.bootstrap && window.bootstrap.Modal) {
+            const evModal = bootstrap.Modal.getInstance(eventTypeModalEl) || new bootstrap.Modal(eventTypeModalEl);
+            evModal.show();
+        }
+    }, 150);
+    <?php endif; ?>
 });
 </script>
 
