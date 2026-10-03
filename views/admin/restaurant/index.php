@@ -351,7 +351,6 @@ $csrfToken = generate_csrf_token();
                                     <td>
                                         <?php 
                                         $displayImg = '';
-                                        $isUploaded = false;
                                         $imgSizeKB = 0;
 
                                         if (!empty($item['image_path'])) {
@@ -360,29 +359,21 @@ $csrfToken = generate_csrf_token();
                                             if (file_exists($full)) {
                                                 $displayImg = '../' . $clean;
                                                 $imgSizeKB = round(filesize($full) / 1024, 1);
-                                                $isUploaded = (strpos($clean, 'uploads/restaurant/') === 0);
                                             }
-                                        }
-
-                                        if (empty($displayImg)) {
-                                            // Fallback by cuisine category
-                                            if (stripos($item['category'], 'Chinese') !== false) {
-                                                $fallbackRel = 'image/chinese_food.jpg';
-                                            } elseif (stripos($item['category'], 'Mughlai') !== false) {
-                                                $fallbackRel = 'image/mughlai_food.jpg';
-                                            } else {
-                                                $fallbackRel = 'image/food2.jpg';
-                                            }
-                                            $displayImg = '../' . $fallbackRel;
-                                            $fullFb = ROOT_PATH . '/' . $fallbackRel;
-                                            $imgSizeKB = file_exists($fullFb) ? round(filesize($fullFb) / 1024, 1) : 0;
                                         }
                                         ?>
-                                        <img src="<?php echo htmlspecialchars($displayImg); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="width: 55px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #e0e0e0;">
-                                        <?php if ($imgSizeKB > 0): ?>
-                                            <span class="badge <?php echo $isUploaded ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border'; ?> d-block mt-1" style="font-size: 9px; padding: 2px 4px;">
-                                                <?php echo $imgSizeKB; ?> KB
-                                            </span>
+                                        <?php if (!empty($displayImg)): ?>
+                                            <img src="<?php echo htmlspecialchars($displayImg); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="width: 55px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #e0e0e0;">
+                                            <?php if ($imgSizeKB > 0): ?>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle d-block mt-1" style="font-size: 9px; padding: 2px 4px;">
+                                                    <?php echo $imgSizeKB; ?> KB
+                                                </span>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <div style="width: 55px; height: 42px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #94a3b8;" title="No image uploaded">
+                                                <i class="bi bi-image" style="font-size: 14px;"></i>
+                                                <span style="font-size: 9px;">No photo</span>
+                                            </div>
                                         <?php endif; ?>
                                     </td>
                                     <td>

@@ -214,7 +214,7 @@ try {
                         $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($item['image_path'], '/\\')));
                         if ($hasImage): 
                         ?>
-                            <img src="<?php echo htmlspecialchars(ltrim($item['image_path'], '/\\')); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 220px; object-fit: cover;">
+                            <img src="<?php echo base_url(htmlspecialchars(ltrim($item['image_path'], '/\\'))); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 220px; object-fit: cover;">
                         <?php endif; ?>
                         
                         <div class="p-3 d-flex flex-column h-100">

@@ -72,13 +72,6 @@ if (isset($pdo)) {
                 </a>
             </li>
 
-            <li class="pr-menu-item">
-                <a href="guests.php" class="pr-menu-link <?php echo $currentPage == 'guests.php' ? 'active' : ''; ?>">
-                    <i class="bi bi-people"></i>
-                    <span>Guests</span>
-                </a>
-            </li>
-
 
             <li class="pr-menu-item">
                 <a href="reports.php" class="pr-menu-link <?php echo $currentPage == 'reports.php' ? 'active' : ''; ?>">

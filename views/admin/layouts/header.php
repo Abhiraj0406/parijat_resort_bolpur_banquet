@@ -54,7 +54,7 @@ header("Expires: 0");
             <!-- Search Bar Pill -->
             <div class="pr-search-container">
                 <i class="bi bi-search pr-search-icon"></i>
-                <input type="text" class="pr-search-input" placeholder="Search bookings, guests, rooms...">
+                <input type="text" class="pr-search-input" placeholder="Search bookings, rooms, menu...">
             </div>
 
             <!-- Right Navbar: Notification Bell & Admin Profile -->
