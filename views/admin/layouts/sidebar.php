@@ -50,12 +50,6 @@ if (isset($pdo)) {
                 </a>
             </li>
 
-            <li class="pr-menu-item">
-                <a href="room_rates.php" class="pr-menu-link <?php echo $currentPage == 'room_rates.php' ? 'active' : ''; ?>">
-                    <i class="bi bi-tag"></i>
-                    <span>Room Rates</span>
-                </a>
-            </li>
 
             <li class="pr-menu-item">
                 <a href="room_images.php" class="pr-menu-link <?php echo $currentPage == 'room_images.php' ? 'active' : ''; ?>">

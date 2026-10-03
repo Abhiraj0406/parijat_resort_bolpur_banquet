@@ -461,8 +461,8 @@ $displayName = $_SESSION['admin_name'] ?? $_SESSION['admin_username'] ?? 'Admini
                 <span><i class="bi bi-plus-circle me-2"></i> Add Room Category</span>
                 <i class="bi bi-chevron-right small"></i>
             </a>
-            <a href="room_rates.php" class="btn btn-outline-secondary d-flex align-items-center justify-content-between p-2 text-decoration-none">
-                <span><i class="bi bi-tag me-2"></i> Set Tariffs & Rates</span>
+            <a href="room_images.php" class="btn btn-outline-secondary d-flex align-items-center justify-content-between p-2 text-decoration-none">
+                <span><i class="bi bi-images me-2"></i> Manage Room Photos</span>
                 <i class="bi bi-chevron-right small"></i>
             </a>
             <a href="restaurant.php" class="btn btn-outline-success d-flex align-items-center justify-content-between p-2 text-decoration-none">
