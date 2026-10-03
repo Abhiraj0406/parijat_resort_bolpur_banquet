@@ -24,7 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             if ($img) {
                 $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
-                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                    $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
+                    $filePath = ROOT_PATH . '/' . $relative;
                     if (file_exists($filePath)) {
                         @unlink($filePath);
                     }
@@ -83,7 +84,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])
         if ($img) {
             $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
             if ($delStmt->execute([':id' => $id])) {
-                $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
+                $filePath = ROOT_PATH . '/' . $relative;
                 if (file_exists($filePath)) {
                     @unlink($filePath);
                 }
@@ -547,7 +549,7 @@ $csrfToken = generate_csrf_token();
                                                 <i class="bi bi-tag me-1"></i> <?php echo htmlspecialchars($img['alt_text'] ?: 'Room photo'); ?>
                                             </p>
                                         </div>
-                                        <button type="button" class="btn btn-sm btn-outline-danger w-100 delete-btn" data-id="<?php echo $img['id']; ?>" draggable="false">
+                                        <button type="button" class="btn btn-sm btn-outline-danger w-100 delete-btn" data-id="<?php echo $img['id']; ?>" data-thumb="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" draggable="false">
                                             <i class="bi bi-trash3-fill me-1"></i> Delete Image
                                         </button>
                                     </div>
@@ -569,6 +571,35 @@ $csrfToken = generate_csrf_token();
                     <i class="bi bi-image fs-1 d-block mb-2 text-secondary"></i>
                     <p class="mb-0">No images uploaded for this room category yet (0/6).</p>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Alert Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-danger text-white border-0 py-3 px-4">
+                <h5 class="modal-title fw-bold" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Delete Image
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="mb-3">
+                    <img id="deleteModalThumb" src="" alt="Thumbnail" class="rounded shadow-sm border" style="max-height: 150px; max-width: 240px; object-fit: cover;">
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Are you sure you want to delete this image?</h5>
+                <p class="text-muted small mb-0">This image will be permanently removed from this room category. This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer bg-light border-0 justify-content-center gap-2 py-3 px-4">
+                <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger px-4 fw-semibold shadow-sm">
+                    <i class="bi bi-trash3-fill me-1"></i> Yes, Delete Image
+                </button>
             </div>
         </div>
     </div>
@@ -974,101 +1005,143 @@ document.addEventListener('DOMContentLoaded', function() {
     initSortableGalleries();
 
     // -------------------------------------------------------------------------
-    // 6. Instant AJAX Delete Button Handler (Smooth and Reliable)
+    // 6. Delete Confirmation Alert Modal & Instant Delete Handler
     // -------------------------------------------------------------------------
+    let pendingDeleteId = null;
+    let pendingDeleteCard = null;
+    let deleteModalInstance = null;
+
+    const deleteModalEl = document.getElementById('deleteConfirmModal');
+    if (deleteModalEl && window.bootstrap && window.bootstrap.Modal) {
+        deleteModalInstance = new bootstrap.Modal(deleteModalEl);
+    }
+
     function initDeleteButtons() {
         document.querySelectorAll('.delete-btn').forEach(btn => {
-            // Prevent mousedown from triggering drag on parent
             btn.addEventListener('mousedown', function(e) {
                 e.stopPropagation();
             });
 
-            btn.addEventListener('click', async function(e) {
+            btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
 
                 const imgId = this.dataset.id;
+                const thumbSrc = this.dataset.thumb || '';
                 if (!imgId) return;
 
-                if (!confirm('Are you sure you want to delete this image permanently?')) {
-                    return;
+                pendingDeleteId = imgId;
+                pendingDeleteCard = this.closest('.gallery-item');
+
+                const thumbEl = document.getElementById('deleteModalThumb');
+                if (thumbEl) {
+                    if (thumbSrc) {
+                        thumbEl.src = thumbSrc;
+                        thumbEl.style.display = 'inline-block';
+                    } else {
+                        thumbEl.style.display = 'none';
+                    }
                 }
 
-                const originalHTML = this.innerHTML;
-                this.disabled = true;
-                this.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Deleting...';
-
-                const cardItem = this.closest('.gallery-item');
-                const categoryId = cardItem ? cardItem.dataset.cat : null;
-                const galleryContainer = cardItem ? cardItem.parentElement : null;
-
-                const formData = new FormData();
-                formData.append('action', 'delete_image');
-                formData.append('id', imgId);
-                formData.append('csrf_token', csrfToken);
-
-                try {
-                    const response = await fetch('room_images.php', {
-                        method: 'POST',
-                        body: formData
-                    });
-                    const result = await response.json();
-
-                    if (result.success) {
-                        showToast('Image Deleted', 'The room image was removed successfully.');
-
-                        // Smoothly animate and remove card from DOM
-                        if (cardItem) {
-                            cardItem.style.transition = 'all 0.3s ease';
-                            cardItem.style.opacity = '0';
-                            cardItem.style.transform = 'scale(0.8)';
-
-                            setTimeout(() => {
-                                cardItem.remove();
-                                if (galleryContainer) {
-                                    updateCoverBadges(galleryContainer);
-
-                                    // Update category section badge (X / 6 images)
-                                    const section = galleryContainer.closest('.room-category-section');
-                                    if (section) {
-                                        const remainingItems = galleryContainer.querySelectorAll('.gallery-item').length;
-                                        const cntBadge = section.querySelector('.room-cnt-badge');
-                                        if (cntBadge) {
-                                            cntBadge.innerText = `${remainingItems} / 6 images`;
-                                        }
-                                        if (remainingItems === 0) {
-                                            section.style.display = 'none';
-                                        }
-                                    }
-                                }
-
-                                // Update category dropdown in upload form
-                                if (categoryId) {
-                                    const opt = categorySelect.querySelector(`option[value="${categoryId}"]`);
-                                    if (opt) {
-                                        const curCount = parseInt(opt.getAttribute('data-count') || '1', 10);
-                                        const newCount = Math.max(0, curCount - 1);
-                                        const newRem = Math.min(6, 6 - newCount);
-                                        opt.setAttribute('data-count', newCount);
-                                        opt.setAttribute('data-remaining', newRem);
-                                        opt.text = opt.text.replace(/\(\d+\/6 images uploaded\)/, `(${newCount}/6 images uploaded)`);
-                                    }
-                                    updateCategoryQuota();
-                                }
-                            }, 300);
-                        }
-                    } else {
-                        alert(result.message || 'Error deleting image.');
-                        this.disabled = false;
-                        this.innerHTML = originalHTML;
+                if (deleteModalInstance) {
+                    deleteModalInstance.show();
+                } else {
+                    if (confirm('Are you sure you want to delete this room image permanently?')) {
+                        executeDelete(pendingDeleteId, pendingDeleteCard);
                     }
-                } catch (error) {
-                    console.error('AJAX delete failed, falling back to standard delete:', error);
-                    // Fallback to standard URL redirection
-                    window.location.href = 'room_images.php?action=delete&id=' + imgId;
                 }
             });
         });
+
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function() {
+                if (!pendingDeleteId) return;
+                const idToDelete = pendingDeleteId;
+                const cardToDelete = pendingDeleteCard;
+
+                if (deleteModalInstance) {
+                    deleteModalInstance.hide();
+                }
+
+                executeDelete(idToDelete, cardToDelete);
+            });
+        }
+    }
+
+    async function executeDelete(imgId, cardItem) {
+        const originalBtn = cardItem ? cardItem.querySelector('.delete-btn') : null;
+        if (originalBtn) {
+            originalBtn.disabled = true;
+            originalBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Deleting...';
+        }
+
+        const categoryId = cardItem ? cardItem.dataset.cat : null;
+        const galleryContainer = cardItem ? cardItem.parentElement : null;
+
+        const formData = new FormData();
+        formData.append('action', 'delete_image');
+        formData.append('id', imgId);
+        formData.append('csrf_token', csrfToken);
+
+        try {
+            const response = await fetch('room_images.php', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                showToast('Image Deleted', 'The room image was removed successfully.');
+
+                if (cardItem) {
+                    cardItem.style.transition = 'all 0.3s ease';
+                    cardItem.style.opacity = '0';
+                    cardItem.style.transform = 'scale(0.8)';
+
+                    setTimeout(() => {
+                        cardItem.remove();
+                        if (galleryContainer) {
+                            updateCoverBadges(galleryContainer);
+
+                            const section = galleryContainer.closest('.room-category-section');
+                            if (section) {
+                                const remainingItems = galleryContainer.querySelectorAll('.gallery-item').length;
+                                const cntBadge = section.querySelector('.room-cnt-badge');
+                                if (cntBadge) {
+                                    cntBadge.innerText = `${remainingItems} / 6 images`;
+                                }
+                                if (remainingItems === 0) {
+                                    section.style.display = 'none';
+                                }
+                            }
+                        }
+
+                        if (categoryId) {
+                            const opt = categorySelect.querySelector(`option[value="${categoryId}"]`);
+                            if (opt) {
+                                const curCount = parseInt(opt.getAttribute('data-count') || '1', 10);
+                                const newCount = Math.max(0, curCount - 1);
+                                const newRem = Math.min(6, 6 - newCount);
+                                opt.setAttribute('data-count', newCount);
+                                opt.setAttribute('data-remaining', newRem);
+                                opt.text = opt.text.replace(/\(\d+\/6 images uploaded\)/, `(${newCount}/6 images uploaded)`);
+                            }
+                            updateCategoryQuota();
+                        }
+                    }, 300);
+                }
+            } else {
+                alert(result.message || 'Error deleting image.');
+                if (originalBtn) {
+                    originalBtn.disabled = false;
+                    originalBtn.innerHTML = '<i class="bi bi-trash3-fill me-1"></i> Delete Image';
+                }
+            }
+        } catch (error) {
+            console.error('AJAX delete failed, falling back to standard delete:', error);
+            window.location.href = 'room_images.php?action=delete&id=' + imgId;
+        }
     }
 
     initDeleteButtons();

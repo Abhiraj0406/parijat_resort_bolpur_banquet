@@ -37,3 +37,9 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# User Uploaded Media (Exclude uploaded dynamic files from Git tracking)
+/uploads/*
+!/uploads/.htaccess
+!/uploads/**/.gitkeep
+
