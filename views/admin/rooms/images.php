@@ -4,42 +4,106 @@ defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 
 // -----------------------------------------------------------------------------
-// AJAX: Update Image Sort Order via Drag and Drop
+// AJAX Endpoints (Delete & Drag-and-drop Re-order)
+// Must be handled before any HTML output / header.php
 // -----------------------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_order') {
-    header('Content-Type: application/json');
-    if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
-        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
-        exit;
-    }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    if ($_POST['action'] === 'delete_image') {
+        header('Content-Type: application/json');
+        if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
+            exit;
+        }
 
-    $imageIds = $_POST['image_ids'] ?? [];
-    if (is_array($imageIds) && !empty($imageIds)) {
+        $id = (int)($_POST['id'] ?? 0);
         try {
-            $updateStmt = $pdo->prepare("UPDATE room_images SET sort_order = :sort WHERE id = :id");
-            foreach ($imageIds as $order => $id) {
-                $updateStmt->execute([
-                    ':sort' => (int)$order,
-                    ':id'   => (int)$id
-                ]);
+            $stmt = $pdo->prepare("SELECT image_path, category_id FROM room_images WHERE id = :id");
+            $stmt->execute([':id' => $id]);
+            $img = $stmt->fetch();
+
+            if ($img) {
+                $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
+                if ($delStmt->execute([':id' => $id])) {
+                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                    if (file_exists($filePath)) {
+                        @unlink($filePath);
+                    }
+                    echo json_encode([
+                        'success' => true,
+                        'message' => 'Image deleted successfully.',
+                        'category_id' => $img['category_id']
+                    ]);
+                    exit;
+                }
             }
-            echo json_encode(['success' => true, 'message' => 'Display order saved successfully.']);
+            echo json_encode(['success' => false, 'message' => 'Image not found or already deleted.']);
         } catch (PDOException $e) {
             echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
         }
-    } else {
-        echo json_encode(['success' => false, 'message' => 'No image IDs provided.']);
+        exit;
     }
+
+    if ($_POST['action'] === 'update_order') {
+        header('Content-Type: application/json');
+        if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token.']);
+            exit;
+        }
+
+        $imageIds = $_POST['image_ids'] ?? [];
+        if (is_array($imageIds) && !empty($imageIds)) {
+            try {
+                $updateStmt = $pdo->prepare("UPDATE room_images SET sort_order = :sort WHERE id = :id");
+                foreach ($imageIds as $order => $id) {
+                    $updateStmt->execute([
+                        ':sort' => (int)$order,
+                        ':id'   => (int)$id
+                    ]);
+                }
+                echo json_encode(['success' => true, 'message' => 'Display order saved successfully.']);
+            } catch (PDOException $e) {
+                echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+            }
+        } else {
+            echo json_encode(['success' => false, 'message' => 'No image IDs provided.']);
+        }
+        exit;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Traditional GET Delete with Clean URL Redirect (Fallback)
+// -----------------------------------------------------------------------------
+if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
+    $id = (int)$_GET['id'];
+    try {
+        $stmt = $pdo->prepare("SELECT image_path FROM room_images WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $img = $stmt->fetch();
+        if ($img) {
+            $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
+            if ($delStmt->execute([':id' => $id])) {
+                $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                if (file_exists($filePath)) {
+                    @unlink($filePath);
+                }
+                $_SESSION['flash_success'] = "Image deleted successfully.";
+            }
+        }
+    } catch (PDOException $e) {
+        $_SESSION['flash_error'] = "Database error: " . $e->getMessage();
+    }
+    header('Location: room_images.php');
     exit;
 }
 
 require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
-$successMsg = '';
-$errorMsg = '';
-$uploadDir = ROOT_PATH . '/uploads/rooms/';
+$successMsg = $_SESSION['flash_success'] ?? '';
+$errorMsg = $_SESSION['flash_error'] ?? '';
+unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
-// Ensure upload directory exists
+$uploadDir = ROOT_PATH . '/uploads/rooms/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
@@ -55,12 +119,10 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
         return false;
     }
 
-    // If GD extension is not loaded, copy directly
     if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
         return file_put_contents($destinationPath, $rawContent) !== false;
     }
 
-    // If file is already <= 100 KB, save directly
     if (strlen($rawContent) <= $maxBytes) {
         return file_put_contents($destinationPath, $rawContent) !== false;
     }
@@ -70,7 +132,6 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
         return file_put_contents($destinationPath, $rawContent) !== false;
     }
 
-    // Auto-rotate if EXIF orientation tag exists
     if (function_exists('exif_read_data')) {
         $exif = @exif_read_data($sourcePath);
         if (!empty($exif['Orientation'])) {
@@ -84,8 +145,6 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
 
     $origW = imagesx($srcImg);
     $origH = imagesy($srcImg);
-
-    // High quality dimension bounds (max 1600x1200 for crisp luxury photos)
     $maxDimW = 1600;
     $maxDimH = 1200;
     $newW = $origW;
@@ -109,7 +168,6 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
     $quality = 88;
     $saved = false;
 
-    // Iterative quality step-down to reach <= 100 KB with highest quality
     while ($quality >= 25) {
         ob_start();
         if ($useWebP) {
@@ -127,7 +185,6 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
         $quality -= 8;
     }
 
-    // If still > 100 KB due to dense texture, downscale dimensions slightly
     if (!$saved || filesize($destinationPath) > $maxBytes) {
         $scaledW = (int)round($newW * 0.75);
         $scaledH = (int)round($newH * 0.75);
@@ -153,36 +210,9 @@ function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
 }
 
 // -----------------------------------------------------------------------------
-// Handle Delete Image
-// -----------------------------------------------------------------------------
-if (isset($_GET['action']) && isset($_GET['id'])) {
-    if ($_GET['action'] === 'delete') {
-        $id = (int)$_GET['id'];
-        try {
-            $stmt = $pdo->prepare("SELECT image_path FROM room_images WHERE id = :id");
-            $stmt->execute([':id' => $id]);
-            $img = $stmt->fetch();
-            
-            if ($img) {
-                $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
-                if ($delStmt->execute([':id' => $id])) {
-                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
-                    if (file_exists($filePath)) {
-                        @unlink($filePath);
-                    }
-                    $successMsg = "Image deleted successfully.";
-                }
-            }
-        } catch (PDOException $e) {
-            $errorMsg = "Database error: " . $e->getMessage();
-        }
-    }
-}
-
-// -----------------------------------------------------------------------------
 // Handle Image Upload (Multiple + Max 6 Per Room + Auto ≤ 100 KB)
 // -----------------------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST['action'] !== 'update_order')) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || !in_array($_POST['action'], ['update_order', 'delete_image']))) {
     if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
         $errorMsg = 'Invalid CSRF token.';
     } else {
@@ -192,7 +222,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
         if ($category_id === 0) {
             $errorMsg = 'Please select a Room Category.';
         } else {
-            // Check existing images count for this room category (Limit: 6 images max)
             $countStmt = $pdo->prepare("SELECT COUNT(*) FROM room_images WHERE category_id = :cat");
             $countStmt->execute([':cat' => $category_id]);
             $currentCount = (int)$countStmt->fetchColumn();
@@ -201,12 +230,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
             if ($availableSlots <= 0) {
                 $errorMsg = 'This room category already has the maximum limit of 6 images. Please delete an image below to upload a new one.';
             } else {
-                // Determine next sort order automatically
                 $maxOrderStmt = $pdo->prepare("SELECT COALESCE(MAX(sort_order), -1) FROM room_images WHERE category_id = :cat");
                 $maxOrderStmt->execute([':cat' => $category_id]);
                 $nextSortOrder = (int)$maxOrderStmt->fetchColumn() + 1;
 
-                // Normalize multiple file upload array
                 $uploadedFiles = [];
                 if (isset($_FILES['room_images']) && is_array($_FILES['room_images']['name'])) {
                     $fileCount = count($_FILES['room_images']['name']);
@@ -228,17 +255,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
                 if (empty($uploadedFiles)) {
                     $errorMsg = 'Please select at least one valid image to upload.';
                 } else {
-                    // Limit upload to remaining available slots (Max 6 total per room)
                     $filesToProcess = array_slice($uploadedFiles, 0, $availableSlots);
                     $skippedCount = count($uploadedFiles) - count($filesToProcess);
-
                     $successCount = 0;
                     $uploadErrors = [];
 
                     foreach ($filesToProcess as $index => $file) {
                         $fileTmp = $file['tmp_name'];
                         
-                        // Validate MIME type
                         $finfo = finfo_open(FILEINFO_MIME_TYPE);
                         $mimeType = finfo_file($finfo, $fileTmp);
                         finfo_close($finfo);
@@ -249,13 +273,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
                             continue;
                         }
 
-                        // Generate unique file name
                         $ext = function_exists('imagewebp') ? 'webp' : 'jpg';
                         $newFileName = bin2hex(random_bytes(10)) . '_' . time() . '_' . $index . '.' . $ext;
                         $destination = $uploadDir . $newFileName;
                         $dbPath = 'uploads/rooms/' . $newFileName;
 
-                        // Auto-compress to max 100 KB with high quality
                         if (compressImageToMax100KB($fileTmp, $destination, $mimeType)) {
                             try {
                                 $sql = "INSERT INTO room_images (category_id, image_path, alt_text, sort_order) VALUES (:cat, :path, :alt, :sort)";
@@ -292,9 +314,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
     }
 }
 
-// -----------------------------------------------------------------------------
-// Fetch categories and their existing image counts
-// -----------------------------------------------------------------------------
+// Fetch categories and existing image counts
 $stmt = $pdo->query("SELECT id, name FROM room_categories ORDER BY name");
 $categories = $stmt->fetchAll();
 
@@ -324,31 +344,31 @@ $csrfToken = generate_csrf_token();
 
 <style>
 .gallery-item {
-    cursor: grab;
-    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.25s ease;
     user-select: none;
 }
-.gallery-item:active {
-    cursor: grabbing;
+.drag-handle {
+    cursor: grab !important;
+}
+.drag-handle:active {
+    cursor: grabbing !important;
 }
 .gallery-item.is-dragging {
     opacity: 0.35;
     transform: scale(0.95);
 }
 .preview-item {
-    cursor: grab;
     user-select: none;
     transition: transform 0.2s ease, opacity 0.2s ease;
-}
-.preview-item:active {
-    cursor: grabbing;
 }
 .preview-item.is-dragging {
     opacity: 0.35;
     transform: scale(0.95);
 }
-.drag-handle {
-    cursor: grab;
+.delete-btn {
+    position: relative;
+    z-index: 5;
+    cursor: pointer !important;
 }
 </style>
 
@@ -359,13 +379,13 @@ $csrfToken = generate_csrf_token();
     </div>
 </div>
 
-<?php if ($errorMsg): ?>
+<?php if (!empty($errorMsg)): ?>
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i> <?php echo $errorMsg; ?>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
-<?php if ($successMsg): ?>
+<?php if (!empty($successMsg)): ?>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i> <?php echo $successMsg; ?>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -453,7 +473,7 @@ $csrfToken = generate_csrf_token();
         </div>
     </div>
     
-    <!-- Uploaded Gallery Col (With Drag to Arrange) -->
+    <!-- Uploaded Gallery Col (With Drag to Arrange & Instant Delete) -->
     <div class="col-12">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -489,7 +509,7 @@ $csrfToken = generate_csrf_token();
                             <span class="fw-bold text-dark">
                                 <i class="bi bi-door-open-fill text-primary me-2"></i><?php echo htmlspecialchars($cat['name']); ?>
                             </span>
-                            <span class="badge bg-secondary-subtle text-secondary border">
+                            <span class="badge bg-secondary-subtle text-secondary border room-cnt-badge">
                                 <?php echo count($catImgs); ?> / 6 images
                             </span>
                         </div>
@@ -499,7 +519,7 @@ $csrfToken = generate_csrf_token();
                                 $realPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
                                 $kbSize = file_exists($realPath) ? round(filesize($realPath) / 1024, 1) : 0;
                             ?>
-                            <div class="col-xl-3 col-lg-4 col-md-6 gallery-item" draggable="true" data-id="<?php echo $img['id']; ?>">
+                            <div class="col-xl-3 col-lg-4 col-md-6 gallery-item" draggable="true" data-id="<?php echo $img['id']; ?>" data-cat="<?php echo $img['category_id']; ?>">
                                 <div class="card h-100 border shadow-sm position-relative overflow-hidden">
                                     <div class="position-relative image-box" style="height: 180px; background: #f8f9fa;">
                                         <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" class="w-100 h-100" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="object-fit: cover; pointer-events: none;">
@@ -527,9 +547,9 @@ $csrfToken = generate_csrf_token();
                                                 <i class="bi bi-tag me-1"></i> <?php echo htmlspecialchars($img['alt_text'] ?: 'Room photo'); ?>
                                             </p>
                                         </div>
-                                        <a href="room_images.php?action=delete&id=<?php echo $img['id']; ?>" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Delete this image permanently?');">
+                                        <button type="button" class="btn btn-sm btn-outline-danger w-100 delete-btn" data-id="<?php echo $img['id']; ?>" draggable="false">
                                             <i class="bi bi-trash3-fill me-1"></i> Delete Image
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -554,15 +574,15 @@ $csrfToken = generate_csrf_token();
     </div>
 </div>
 
-<!-- Toast for Save Confirmation -->
+<!-- Toast for Feedback Notification -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
     <div id="orderToast" class="toast align-items-center text-white bg-dark border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body d-flex align-items-center gap-2">
                 <i id="toastIcon" class="bi bi-check-circle-fill text-success fs-5"></i>
                 <div>
-                    <strong id="toastTitle" class="d-block">Order Saved</strong>
-                    <span id="toastMsg" class="small text-white-50">Images re-arranged successfully.</span>
+                    <strong id="toastTitle" class="d-block">Notification</strong>
+                    <span id="toastMsg" class="small text-white-50">Operation completed successfully.</span>
                 </div>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
@@ -571,7 +591,7 @@ $csrfToken = generate_csrf_token();
 </div>
 
 <!-- ===========================================================================
-     Client-Side Scripts: Auto-Compressor & Drag to Arrange
+     Client-Side Scripts: Auto-Compressor, Drag-to-Arrange & Instant Delete
      =========================================================================== -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -589,7 +609,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const roomSections = document.querySelectorAll('.room-category-section');
     const noFilterResults = document.getElementById('noFilterResults');
 
-    let processedFiles = []; // Array of optimized File objects <= 100 KB
+    let processedFiles = [];
 
     // -------------------------------------------------------------------------
     // 1. Quota Check on Category Change
@@ -635,7 +655,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // -------------------------------------------------------------------------
     async function compressImage(file, maxKB = 100) {
         const maxBytes = maxKB * 1024;
-        
         if (file.size <= maxBytes) {
             return file;
         }
@@ -649,9 +668,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 img.onload = async function() {
                     let w = img.width;
                     let h = img.height;
-
                     const maxDimW = 1600;
                     const maxDimH = 1200;
+
                     if (w > maxDimW || h > maxDimH) {
                         const ratio = Math.min(maxDimW / w, maxDimH / h);
                         w = Math.round(w * ratio);
@@ -763,7 +782,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const dt = new DataTransfer();
         processedFiles.forEach((item, index) => {
             dt.items.add(item.file);
-
             const optKB = (item.optimizedSize / 1024).toFixed(1);
 
             const col = document.createElement('div');
@@ -772,7 +790,7 @@ document.addEventListener('DOMContentLoaded', function() {
             col.dataset.index = index;
             col.innerHTML = `
                 <div class="card h-100 border shadow-sm p-2 text-center position-relative">
-                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2" style="font-size: 10px; cursor: grab;">
+                    <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 drag-handle" style="font-size: 10px; cursor: grab;">
                         <i class="bi bi-grip-vertical"></i> Drag
                     </span>
                     ${index === 0 ? '<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 fw-bold" style="font-size: 10px;"><i class="bi bi-star-fill me-1"></i> Cover</span>' : ''}
@@ -792,7 +810,6 @@ document.addEventListener('DOMContentLoaded', function() {
         fileInput.files = dt.files;
         submitBtnText.innerText = `Upload ${processedFiles.length} Image(s)`;
 
-        // Attach remove event
         previewCards.querySelectorAll('.remove-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -803,9 +820,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Drag-to-arrange for pre-upload preview cards
     let draggedPreview = null;
     previewCards.addEventListener('dragstart', function(e) {
+        if (e.target.closest('.remove-btn')) {
+            e.preventDefault();
+            return false;
+        }
         const item = e.target.closest('.preview-item');
         if (!item) return;
         draggedPreview = item;
@@ -819,7 +839,6 @@ document.addEventListener('DOMContentLoaded', function() {
             draggedPreview = null;
         }
 
-        // Reorder processedFiles based on DOM
         const newOrder = [];
         const cardElements = previewCards.querySelectorAll('.preview-item');
         cardElements.forEach(card => {
@@ -850,7 +869,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // -------------------------------------------------------------------------
-    // 5. Drag-to-Arrange for Uploaded Gallery Images (Updates UI & Saves via AJAX)
+    // 5. Drag-to-Arrange for Uploaded Gallery Images
     // -------------------------------------------------------------------------
     function initSortableGalleries() {
         const galleries = document.querySelectorAll('.sortable-gallery');
@@ -859,6 +878,11 @@ document.addEventListener('DOMContentLoaded', function() {
             let draggedItem = null;
 
             gallery.addEventListener('dragstart', function(e) {
+                // Prevent drag if clicking on delete button
+                if (e.target.closest('.delete-btn') || e.target.closest('button')) {
+                    e.preventDefault();
+                    return false;
+                }
                 const item = e.target.closest('.gallery-item');
                 if (!item) return;
                 draggedItem = item;
@@ -897,6 +921,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateCoverBadges(gallery) {
+        if (!gallery) return;
         const items = gallery.querySelectorAll('.gallery-item');
         items.forEach((item, idx) => {
             const coverBadge = item.querySelector('.cover-badge');
@@ -949,7 +974,107 @@ document.addEventListener('DOMContentLoaded', function() {
     initSortableGalleries();
 
     // -------------------------------------------------------------------------
-    // 6. Toast Notification Helper
+    // 6. Instant AJAX Delete Button Handler (Smooth and Reliable)
+    // -------------------------------------------------------------------------
+    function initDeleteButtons() {
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            // Prevent mousedown from triggering drag on parent
+            btn.addEventListener('mousedown', function(e) {
+                e.stopPropagation();
+            });
+
+            btn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const imgId = this.dataset.id;
+                if (!imgId) return;
+
+                if (!confirm('Are you sure you want to delete this image permanently?')) {
+                    return;
+                }
+
+                const originalHTML = this.innerHTML;
+                this.disabled = true;
+                this.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Deleting...';
+
+                const cardItem = this.closest('.gallery-item');
+                const categoryId = cardItem ? cardItem.dataset.cat : null;
+                const galleryContainer = cardItem ? cardItem.parentElement : null;
+
+                const formData = new FormData();
+                formData.append('action', 'delete_image');
+                formData.append('id', imgId);
+                formData.append('csrf_token', csrfToken);
+
+                try {
+                    const response = await fetch('room_images.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast('Image Deleted', 'The room image was removed successfully.');
+
+                        // Smoothly animate and remove card from DOM
+                        if (cardItem) {
+                            cardItem.style.transition = 'all 0.3s ease';
+                            cardItem.style.opacity = '0';
+                            cardItem.style.transform = 'scale(0.8)';
+
+                            setTimeout(() => {
+                                cardItem.remove();
+                                if (galleryContainer) {
+                                    updateCoverBadges(galleryContainer);
+
+                                    // Update category section badge (X / 6 images)
+                                    const section = galleryContainer.closest('.room-category-section');
+                                    if (section) {
+                                        const remainingItems = galleryContainer.querySelectorAll('.gallery-item').length;
+                                        const cntBadge = section.querySelector('.room-cnt-badge');
+                                        if (cntBadge) {
+                                            cntBadge.innerText = `${remainingItems} / 6 images`;
+                                        }
+                                        if (remainingItems === 0) {
+                                            section.style.display = 'none';
+                                        }
+                                    }
+                                }
+
+                                // Update category dropdown in upload form
+                                if (categoryId) {
+                                    const opt = categorySelect.querySelector(`option[value="${categoryId}"]`);
+                                    if (opt) {
+                                        const curCount = parseInt(opt.getAttribute('data-count') || '1', 10);
+                                        const newCount = Math.max(0, curCount - 1);
+                                        const newRem = Math.min(6, 6 - newCount);
+                                        opt.setAttribute('data-count', newCount);
+                                        opt.setAttribute('data-remaining', newRem);
+                                        opt.text = opt.text.replace(/\(\d+\/6 images uploaded\)/, `(${newCount}/6 images uploaded)`);
+                                    }
+                                    updateCategoryQuota();
+                                }
+                            }, 300);
+                        }
+                    } else {
+                        alert(result.message || 'Error deleting image.');
+                        this.disabled = false;
+                        this.innerHTML = originalHTML;
+                    }
+                } catch (error) {
+                    console.error('AJAX delete failed, falling back to standard delete:', error);
+                    // Fallback to standard URL redirection
+                    window.location.href = 'room_images.php?action=delete&id=' + imgId;
+                }
+            });
+        });
+    }
+
+    initDeleteButtons();
+
+    // -------------------------------------------------------------------------
+    // 7. Toast Notification Helper
     // -------------------------------------------------------------------------
     function showToast(title, msg, isError = false) {
         const toastEl = document.getElementById('orderToast');
@@ -971,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // -------------------------------------------------------------------------
-    // 7. Gallery Filter by Room Category
+    // 8. Gallery Filter by Room Category
     // -------------------------------------------------------------------------
     if (galleryFilter) {
         galleryFilter.addEventListener('change', function() {
