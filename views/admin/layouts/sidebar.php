@@ -60,8 +60,8 @@ if (isset($pdo)) {
 
             <li class="pr-menu-item">
                 <a href="amenities.php" class="pr-menu-link <?php echo $currentPage == 'amenities.php' ? 'active' : ''; ?>">
-                    <i class="bi bi-star"></i>
-                    <span>Amenities</span>
+                    <i class="bi bi-patch-check"></i>
+                    <span>Resort Facilities</span>
                 </a>
             </li>
 

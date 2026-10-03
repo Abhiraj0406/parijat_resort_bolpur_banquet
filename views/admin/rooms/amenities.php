@@ -87,17 +87,20 @@ $csrfToken = generate_csrf_token();
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Amenities</h2>
+    <div>
+        <h2 class="mb-1">Resort Facilities</h2>
+        <p class="text-muted mb-0">Manage the 6 signature resort facilities displayed on the website homepage.</p>
+    </div>
     <?php if ($editMode): ?>
-        <a href="amenities.php" class="btn btn-secondary">Cancel Edit</a>
+        <a href="amenities.php" class="btn btn-secondary"><i class="bi bi-x-circle me-1"></i> Cancel Edit</a>
     <?php endif; ?>
 </div>
 
 <?php if ($errorMsg): ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars($errorMsg); ?></div>
+    <div class="alert alert-danger alert-dismissible fade show"><?php echo htmlspecialchars($errorMsg); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endif; ?>
 <?php if ($successMsg): ?>
-    <div class="alert alert-success"><?php echo htmlspecialchars($successMsg); ?></div>
+    <div class="alert alert-success alert-dismissible fade show"><?php echo htmlspecialchars($successMsg); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endif; ?>
 
 <div class="row">
@@ -105,7 +108,7 @@ $csrfToken = generate_csrf_token();
     <div class="col-12 mb-4">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-star me-2 text-primary"></i><?php echo $editMode ? 'Edit Amenity' : 'Add New Amenity'; ?></h5>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-patch-check me-2 text-primary"></i><?php echo $editMode ? 'Edit Resort Facility' : 'Add New Resort Facility'; ?></h5>
             </div>
             <div class="card-body">
                 <form method="POST" action="amenities.php">
@@ -114,23 +117,27 @@ $csrfToken = generate_csrf_token();
                         <input type="hidden" name="id" value="<?php echo $editData['id']; ?>">
                     <?php endif; ?>
                     
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Amenity Name</label>
-                        <input type="text" class="form-control" name="name" value="<?php echo $editMode ? htmlspecialchars($editData['name']) : ''; ?>" required placeholder="e.g. Free Wi-Fi">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Icon Class (Bootstrap Icons)</label>
-                        <input type="text" class="form-control" name="icon_class" value="<?php echo $editMode ? htmlspecialchars($editData['icon_class']) : ''; ?>" placeholder="e.g. bi-wifi">
-                        <small class="text-muted"><a href="https://icons.getbootstrap.com/" target="_blank">Find icons here</a></small>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Facility Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" value="<?php echo $editMode ? htmlspecialchars($editData['name']) : ''; ?>" required placeholder="e.g. 24/7 Front Office Desk">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Icon Class (Bootstrap Icons)</label>
+                            <input type="text" class="form-control" name="icon_class" value="<?php echo $editMode ? htmlspecialchars($editData['icon_class']) : ''; ?>" placeholder="e.g. bi-headset, bi-wifi, bi-water">
+                            <small class="text-muted"><a href="https://icons.getbootstrap.com/" target="_blank">Browse Bootstrap Icons</a></small>
+                        </div>
                     </div>
                     
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Description</label>
-                        <textarea class="form-control" name="description" rows="3"><?php echo $editMode ? htmlspecialchars($editData['description']) : ''; ?></textarea>
+                        <textarea class="form-control" name="description" rows="2" placeholder="e.g. Round-the-clock reception and travel assistance for Bolpur-Shantiniketan"><?php echo $editMode ? htmlspecialchars($editData['description']) : ''; ?></textarea>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"><i class="bi bi-save me-1"></i> <?php echo $editMode ? 'Update Amenity' : 'Add Amenity'; ?></button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-save me-1"></i> <?php echo $editMode ? 'Update Facility' : 'Save Resort Facility'; ?>
+                    </button>
                 </form>
             </div>
         </div>
@@ -140,7 +147,7 @@ $csrfToken = generate_csrf_token();
     <div class="col-12">
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-list-check me-2 text-primary"></i>Configured Amenities</h5>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-list-check me-2 text-primary"></i>Configured Resort Facilities</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
