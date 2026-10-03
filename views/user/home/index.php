@@ -22,8 +22,8 @@ $food_items = $stmt->fetchAll();
 // Fetch Banquet Details
 $stmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
 $banquet = ($stmt && ($bRow = $stmt->fetch())) ? $bRow : null;
-$banquet_name = !empty($banquet['name']) ? $banquet['name'] : 'Grand Banquet Hall';
-$banquet_desc = !empty($banquet['description']) ? $banquet['description'] : 'Host your dream wedding, corporate event, or family gathering in our spacious fully AC banquet hall and open lawns.';
+$banquet_name = !empty($banquet['name']) ? $banquet['name'] : 'Parijat AC Banquet & Conference Hall';
+$banquet_desc = !empty($banquet['description']) ? $banquet['description'] : 'Ideal for destination weddings, birthday gatherings, anniversary parties, institutional seminars, and corporate offsites in Shantiniketan.';
 
 // Fetch Gallery Preview (Admin-managed)
 $stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 4");

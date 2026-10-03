@@ -100,7 +100,7 @@ if (isset($pdo)) {
             <li class="pr-menu-item">
                 <a href="banquet.php" class="pr-menu-link <?php echo $currentPage == 'banquet.php' ? 'active' : ''; ?>">
                     <i class="bi bi-buildings"></i>
-                    <span>Banquet & Hall</span>
+                    <span>Banquet &amp; Conference</span>
                 </a>
             </li>
 

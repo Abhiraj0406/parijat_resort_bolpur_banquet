@@ -1,23 +1,28 @@
 <?php
-$page_title = "Banquet & Conference Hall - Parijat Resort Bolpur";
+$page_title = "AC Banquet & Conference Hall | Parijat Resort Bolpur";
 $current_page = "banquet";
-$meta_description = "Host your weddings, corporate seminars, and family get-togethers at the Grand Parijat Banquet & Conference Hall.";
+$meta_description = "Spacious AC banquet hall and lawn for weddings and corporate gatherings in Shantiniketan Bolpur.";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
-// Fetch Banquet Details
-$banquetStmt = $pdo->query("SELECT * FROM banquet_details LIMIT 1");
+// Fetch Banquet Details dynamically from database
+$banquetStmt = $pdo->query("SELECT * FROM banquet_details WHERE status = 'active' ORDER BY id ASC LIMIT 1");
 $banquet = $banquetStmt ? $banquetStmt->fetch() : null;
 
-$banquet_id = $banquet ? ($banquet['id'] ?? $banquet['banquet_id'] ?? 0) : 0;
+$banquet_id = $banquet ? (int)($banquet['id'] ?? 0) : 0;
 $banquet_images = [];
 if ($banquet_id > 0) {
     try {
-        $imgStmt = $pdo->prepare("SELECT * FROM banquet_images WHERE banquet_id = ? ORDER BY is_featured DESC");
+        $imgStmt = $pdo->prepare("SELECT * FROM banquet_images WHERE banquet_id = ? ORDER BY is_featured DESC, id ASC");
         $imgStmt->execute([$banquet_id]);
         $banquet_images = $imgStmt->fetchAll();
     } catch (PDOException $e) {}
+}
+
+$waNumber = preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? '919830909875');
+if (empty($waNumber)) {
+    $waNumber = '919830909875';
 }
 ?>
 
@@ -26,10 +31,10 @@ if ($banquet_id > 0) {
     <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background=""></div>
     <div class="container">
         <div class="page-cover text-center">
-            <h2 class="page-cover-tittle">Banquet &amp; Conference Hall</h2>
+            <h2 class="page-cover-tittle"><?php echo htmlspecialchars($banquet['name'] ?? 'Parijat AC Banquet & Conference Hall'); ?></h2>
             <ol class="breadcrumb">
                 <li><a href="<?php echo base_url(); ?>">Home</a></li>
-                <li class="active">Banquet</li>
+                <li class="active">Banquet &amp; Conference</li>
             </ol>
         </div>
     </div>
@@ -43,13 +48,15 @@ if ($banquet_id > 0) {
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
                 <div class="about_content pr-lg-3">
+                    <?php if (!empty($banquet['badge_title'])): ?>
                     <div class="d-flex align-items-center mb-2">
                         <span class="badge badge-pill badge-warning text-dark font-weight-bold px-3 py-1 text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">
-                            <i class="fa fa-star mr-1"></i> Corporate &amp; Celebrations
+                            <i class="fa fa-star mr-1"></i> <?php echo htmlspecialchars($banquet['badge_title']); ?>
                         </span>
                     </div>
+                    <?php endif; ?>
                     <h2 class="title title_color mb-3" style="font-size: 2.1rem; line-height: 1.3;">
-                        <?php echo htmlspecialchars($banquet['name'] ?: 'Banquet & Conference Hall'); ?>
+                        <?php echo htmlspecialchars($banquet['name'] ?: 'Parijat AC Banquet & Conference Hall'); ?>
                     </h2>
                     <p class="text-muted leading-relaxed mb-4">
                         <?php echo nl2br(htmlspecialchars($banquet['description'])); ?>
@@ -139,7 +146,7 @@ if ($banquet_id > 0) {
                     <?php endif; ?>
 
                     <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
-                        <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? ''); ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20booking%20the%20Banquet/Conference%20Hall%20at%20Parijat%20Resort." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold shadow-sm rounded-pill mr-3 mb-2">
+                        <a href="https://wa.me/<?php echo $waNumber; ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20booking%20the%20Banquet/Conference%20Hall%20at%20Parijat%20Resort." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold shadow-sm rounded-pill mr-3 mb-2">
                             <i class="fa fa-whatsapp mr-2"></i> WhatsApp Enquiry
                         </a>
                         <a href="#banquet-booking" class="button_hover theme_btn_two mb-2" style="border-radius: 30px; padding: 10px 25px;"><i class="fa fa-calendar-check-o mr-1"></i> Book Banquet</a>
@@ -153,7 +160,7 @@ if ($banquet_id > 0) {
                         <div class="carousel-inner rounded">
                             <?php foreach ($banquet_images as $index => $img): ?>
                             <div class="carousel-item <?php echo $index === 0 ? 'active' : ''; ?>">
-                                <img class="d-block w-100" src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['alt_text'] ?? 'Banquet Image'); ?>" style="height: 500px; object-fit: cover;">
+                                <img class="d-block w-100" src="<?php echo base_url(htmlspecialchars(ltrim($img['image_path'], '/\\'))); ?>" alt="<?php echo htmlspecialchars($img['alt_text'] ?? 'Banquet Image'); ?>" style="height: 500px; object-fit: cover;">
                             </div>
                             <?php endforeach; ?>
                         </div>
@@ -168,8 +175,8 @@ if ($banquet_id > 0) {
                         </a>
                         <?php endif; ?>
                     </div>
-                    <?php else: ?>
-                    <img class="img-fluid rounded shadow-lg w-100" src="image/gallery/02.jpg" alt="Banquet Hall" style="height: 500px; object-fit: cover;">
+                    <?php elseif (!empty($banquet['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($banquet['image_path'], '/\\'))): ?>
+                    <img class="img-fluid rounded shadow-lg w-100" src="<?php echo base_url(htmlspecialchars(ltrim($banquet['image_path'], '/\\'))); ?>" alt="<?php echo htmlspecialchars($banquet['name']); ?>" style="height: 500px; object-fit: cover;">
                     <?php endif; ?>
                     <div class="position-absolute p-3 rounded shadow-sm bg-white" style="bottom: 20px; left: 20px; max-width: 280px; opacity: 0.95;">
                         <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-glass text-warning mr-1"></i> Tailored Event Catering</h6>
@@ -230,7 +237,8 @@ if ($banquet_id > 0) {
                                 <div class="form-group col-md-6">
                                     <label class="font-weight-bold">Catering Required? <span class="text-danger">*</span></label>
                                     <select class="form-control w-100" style="display: block; width: 100% !important; padding: 8px 15px; height: auto;" name="catering" required>
-                                        <option value="Yes">Yes, require food & catering</option>
+                                        <option value="">Select (Yes / No)</option>
+                                        <option value="Yes">Yes, require food &amp; catering</option>
                                         <option value="No">No, only hall required</option>
                                     </select>
                                 </div>
@@ -252,11 +260,10 @@ if ($banquet_id > 0) {
 <?php else: ?>
 <section class="section_gap text-center py-5">
     <div class="container py-5">
-        <h3>Banquet information is currently being updated. Please check back later.</h3>
+        <h3 class="font-weight-bold text-dark mb-2">Banquet &amp; Conference Hall</h3>
+        <p class="text-muted mb-0">Venue information is currently being updated. Please contact the front desk directly for booking enquiries.</p>
     </div>
 </section>
 <?php endif; ?>
 
 <?php require_once ROOT_PATH . '/views/layouts/footer.php'; ?>
-
-

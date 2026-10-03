@@ -27,7 +27,7 @@ $ig_link       = $site_settings['instagram_link'] ?? INSTAGRAM_URL;
                                         <li style="margin-bottom: 12px;"><a href="<?php echo base_url(); ?>/" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Home</a></li>
                                         <li style="margin-bottom: 12px;"><a href="<?php echo base_url('accommodation'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Rooms</a></li>
                                         <li style="margin-bottom: 12px;"><a href="<?php echo base_url('dining'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Dining</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('banquet'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Banquet</a></li>
+                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('banquet'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Banquet &amp; Conference</a></li>
                                     </ul>
                                 </div>
                                 <div class="col-6">

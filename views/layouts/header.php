@@ -685,7 +685,7 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
                             <li class="nav-item <?php echo ($current_page == 'home') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url(); ?>/">Home</a></li>
                             <li class="nav-item <?php echo ($current_page == 'accomodation') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('accommodation'); ?>">Rooms</a></li>
                             <li class="nav-item <?php echo ($current_page == 'dining') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('dining'); ?>">Dining</a></li>
-                            <li class="nav-item <?php echo ($current_page == 'banquet') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('banquet'); ?>">Banquet</a></li>
+                            <li class="nav-item <?php echo ($current_page == 'banquet') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('banquet'); ?>">Banquet &amp; Conference</a></li>
                             <li class="nav-item <?php echo ($current_page == 'rules') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('rules'); ?>">Rules &amp; Policies</a></li>
                             <li class="nav-item <?php echo ($current_page == 'gallery') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('gallery'); ?>">Gallery</a></li>
                             <li class="nav-item <?php echo ($current_page == 'contact') ? 'active' : ''; ?>"><a class="nav-link" href="<?php echo base_url('contact'); ?>">Contact</a></li>
