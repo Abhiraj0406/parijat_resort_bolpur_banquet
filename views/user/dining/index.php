@@ -207,19 +207,14 @@ try {
 
         <div class="row">
             <?php if (!empty($food_items)): ?>
-                <?php 
-                $food_fallbacks = ['image/food1.jpg', 'image/food2.jpg', 'image/food3.jpg'];
-                $f_index = 0;
-                foreach ($food_items as $item): 
-                    $fallback = $food_fallbacks[$f_index % count($food_fallbacks)];
-                    $f_index++;
-                ?>
+                <?php foreach ($food_items as $item): ?>
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card h-100 shadow-sm border-0 rounded-lg overflow-hidden bg-white" style="transition: transform 0.2s ease;">
-                        <?php if(!empty($item['image_path'])): ?>
-                        <img src="<?php echo htmlspecialchars($item['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
-                        <?php else: ?>
-                        <img src="<?php echo $fallback; ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 200px; object-fit: cover;">
+                        <?php 
+                        $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($item['image_path'], '/\\')));
+                        if ($hasImage): 
+                        ?>
+                            <img src="<?php echo htmlspecialchars(ltrim($item['image_path'], '/\\')); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 220px; object-fit: cover;">
                         <?php endif; ?>
                         
                         <div class="p-3 d-flex flex-column h-100">
@@ -241,11 +236,7 @@ try {
                                 <?php echo htmlspecialchars($item['description']); ?>
                             </p>
                             
-                            <?php if (!empty($item['price']) && $item['price'] > 0): ?>
-                            <div class="mb-2">
-                                <span class="text-warning font-weight-bold" style="font-size: 1.1rem;">&#8377;<?php echo number_format($item['price'], 0); ?></span>
-                            </div>
-                            <?php endif; ?>
+
                             
                             <div class="pt-3 border-top mt-auto text-center">
                                 <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? ''); ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20<?php echo urlencode($item['name']); ?>%20at%20Labanya's%20Heshel%20Ghar." target="_blank" class="btn btn-outline-warning btn-sm btn-block font-weight-bold" style="border-radius: 20px; font-size: 13px; padding: 6px 16px;">

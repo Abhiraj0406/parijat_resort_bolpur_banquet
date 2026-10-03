@@ -157,6 +157,7 @@ CREATE TABLE `restaurant_items` (
     `price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     `category` VARCHAR(100) NOT NULL DEFAULT 'Bengali' COMMENT 'Bengali, Chinese, Mughlai, Tandoor, Beverages',
     `is_veg` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = Vegetarian, 0 = Non-Vegetarian',
+    `image_path` VARCHAR(255) NULL,
     `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

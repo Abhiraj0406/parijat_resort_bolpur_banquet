@@ -248,7 +248,13 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <a href="room_categories.php?edit=<?php echo $cat['id']; ?>" class="btn btn-sm btn-outline-primary me-1" title="Edit"><i class="bi bi-pencil-square"></i></a>
-                                        <a href="room_categories.php?action=delete&id=<?php echo $cat['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this category?');" title="Delete"><i class="bi bi-trash"></i></a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger btn-delete-cat" 
+                                                data-id="<?php echo $cat['id']; ?>"
+                                                data-name="<?php echo htmlspecialchars($cat['name'], ENT_QUOTES); ?>"
+                                                title="Delete Category">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>
@@ -263,6 +269,66 @@ $totalRoomsSum = array_sum(array_column($categories, 'total_rooms'));
     </div>
 </div>
 
+<!-- Delete Confirmation Alert Modal -->
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-danger text-white border-0 py-3 px-4">
+                <h5 class="modal-title fw-bold" id="deleteCategoryLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Delete Category
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="rounded-circle bg-danger-subtle text-danger mx-auto mb-3 d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                    <i class="bi bi-trash3-fill fs-2"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Are you sure you want to delete this room category?</h5>
+                <p class="text-danger fw-bold mb-2" id="deleteCatName" style="font-size: 1.1rem;"></p>
+                <p class="text-muted small mb-0">This room category and its associated configurations will be removed. This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer bg-light border-0 justify-content-center gap-2 py-3 px-4">
+                <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i> Cancel
+                </button>
+                <a href="#" id="confirmDeleteCatLink" class="btn btn-danger px-4 fw-semibold shadow-sm">
+                    <i class="bi bi-trash3-fill me-1"></i> Yes, Delete Category
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modalEl = document.getElementById('deleteCategoryModal');
+    let modalInstance = null;
+    if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+        modalInstance = new bootstrap.Modal(modalEl);
+    }
+
+    document.querySelectorAll('.btn-delete-cat').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const id = this.getAttribute('data-id');
+            const name = this.getAttribute('data-name');
+
+            document.getElementById('deleteCatName').textContent = name;
+            document.getElementById('confirmDeleteCatLink').href = 'room_categories.php?action=delete&id=' + encodeURIComponent(id);
+
+            if (modalInstance) {
+                modalInstance.show();
+            } else {
+                if (confirm('Are you sure you want to permanently delete "' + name + '"?')) {
+                    window.location.href = 'room_categories.php?action=delete&id=' + encodeURIComponent(id);
+                }
+            }
+        });
+    });
+});
+</script>
+
 <?php require_once ROOT_PATH . '/views/admin/layouts/footer.php'; ?>
+
 
 
