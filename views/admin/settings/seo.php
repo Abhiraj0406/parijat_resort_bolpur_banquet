@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // admin/seo_settings.php
 // config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
@@ -80,10 +80,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Handle Delete
 if (isset($_GET['action']) && isset($_GET['id'])) {
     if ($_GET['action'] === 'delete') {
+        $delId = (int)$_GET['id'];
         try {
+            $fStmt = $pdo->prepare("SELECT og_image FROM seo_settings WHERE id = :id");
+            $fStmt->execute([':id' => $delId]);
+            $delSeo = $fStmt->fetch();
+            if ($delSeo && !empty($delSeo['og_image'])) {
+                deleteUploadedImageFile($delSeo['og_image']);
+            }
+
             $stmt = $pdo->prepare("DELETE FROM seo_settings WHERE id = :id");
-            if ($stmt->execute([':id' => (int)$_GET['id']])) {
-                $successMsg = "SEO settings deleted successfully.";
+            if ($stmt->execute([':id' => $delId])) {
+                $successMsg = "SEO settings and image deleted successfully.";
             }
         } catch (PDOException $e) {
             $errorMsg = "Database error: " . $e->getMessage();

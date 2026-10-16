@@ -42,4 +42,9 @@ desktop.ini
 /uploads/*
 !/uploads/.htaccess
 !/uploads/**/.gitkeep
+/public_html/uploads/*
+!/public_html/uploads/.htaccess
+!/public_html/uploads/**/.gitkeep
+/public_html/uploads/gallery/*
+!/public_html/uploads/gallery/.gitkeep
 

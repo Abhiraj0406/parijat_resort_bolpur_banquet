@@ -15,9 +15,19 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     
     if ($action === 'delete') {
         try {
+            // Delete associated room images from filesystem
+            $imgStmt = $pdo->prepare("SELECT image_path FROM room_images WHERE category_id = :id");
+            $imgStmt->execute([':id' => $id]);
+            while ($rImg = $imgStmt->fetch()) {
+                if (!empty($rImg['image_path'])) {
+                    deleteUploadedImageFile($rImg['image_path']);
+                }
+            }
+            $pdo->prepare("DELETE FROM room_images WHERE category_id = :id")->execute([':id' => $id]);
+
             $stmt = $pdo->prepare("DELETE FROM room_categories WHERE id = :id");
             if ($stmt->execute([':id' => $id])) {
-                $successMsg = "Category deleted successfully.";
+                $successMsg = "Category and its images deleted successfully.";
             }
         } catch (PDOException $e) {
             $errorMsg = "Cannot delete category as it may have linked bookings or rates.";

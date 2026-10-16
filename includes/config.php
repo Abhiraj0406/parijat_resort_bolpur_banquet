@@ -9,8 +9,9 @@
  * !! NEVER commit .env to Git  !! commit only .env.example !!
  */
 
-// ----- 1. Load .env --------------------------------------------------------
+// ----- 1. Load .env & Utilities -------------------------------------------
 require_once __DIR__ . '/env.php';
+require_once __DIR__ . '/image_optimizer.php';
 
 // ----- 1b. Auto-detect Environment & Override for Production ----------------
 // If NOT on localhost, override credentials with live production values.

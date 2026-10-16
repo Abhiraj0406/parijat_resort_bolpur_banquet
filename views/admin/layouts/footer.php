@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // admin/includes/footer.php
 ?>
         </div>
@@ -12,6 +12,9 @@
     
     <!-- Custom layout interaction scripts -->
     <script src="assets/js/main.js"></script>
+    
+    <!-- Auto Image Size Reducer (High Quality <= 100KB) for all image inputs -->
+    <script src="assets/js/image-reducer.js"></script>
     
 </body>
 </html>

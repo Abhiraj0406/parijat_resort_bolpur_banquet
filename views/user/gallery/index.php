@@ -13,27 +13,77 @@ try {
     $galleryItems = [];
 }
 
-// Extract unique categories dynamically
+// Fetch categories dynamically from gallery_categories table (ordered) or fallback to items
 $categories = [];
-foreach ($galleryItems as $item) {
-    $cat = trim($item['category'] ?? '');
-    if (!empty($cat) && !in_array($cat, $categories)) {
-        $categories[] = $cat;
+try {
+    $catStmt = $pdo->query("SELECT name FROM gallery_categories ORDER BY sort_order ASC, name ASC");
+    if ($catStmt) {
+        $categories = $catStmt->fetchAll(PDO::FETCH_COLUMN);
     }
+} catch (Exception $e) {}
+
+// If gallery_categories is empty, extract from active gallery items dynamically
+if (empty($categories)) {
+    foreach ($galleryItems as $item) {
+        $cat = trim($item['category'] ?? '');
+        if (!empty($cat) && !in_array($cat, $categories)) {
+            $categories[] = $cat;
+        }
+    }
+}
+
+// Category Icon Mapping helper for nice luxury icons
+function getCategoryIcon($catName) {
+    $c = strtolower(trim($catName));
+    if (strpos($c, 'resort') !== false || strpos($c, 'exterior') !== false || strpos($c, 'ambience') !== false) return 'fa-tree';
+    if (strpos($c, 'room') !== false || strpos($c, 'cottage') !== false || strpos($c, 'suite') !== false) return 'fa-bed';
+    if (strpos($c, 'pool') !== false || strpos($c, 'swim') !== false) return 'fa-tint';
+    if (strpos($c, 'banquet') !== false || strpos($c, 'event') !== false || strpos($c, 'hall') !== false) return 'fa-star';
+    if (strpos($c, 'dining') !== false || strpos($c, 'food') !== false || strpos($c, 'restaurant') !== false) return 'fa-cutlery';
+    if (strpos($c, 'reception') !== false || strpos($c, 'lobby') !== false) return 'fa-info-circle';
+    if (strpos($c, 'building') !== false) return 'fa-building';
+    return 'fa-picture-o';
 }
 ?>
 
+<!--================Breadcrumb Area =================-->
+<section class="breadcrumb_area">
+    <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background=""></div>
+    <div class="container">
+        <div class="page-cover text-center">
+            <h2 class="page-cover-tittle font-weight-bold">Photo Gallery</h2>
+            <ol class="breadcrumb">
+                <li><a href="<?php echo base_url(); ?>/">Home</a></li>
+                <li class="active">Gallery</li>
+            </ol>
+        </div>
+    </div>
+</section>
+<!--================Breadcrumb Area =================-->
+
+<!-- Gallery Page Scoped Styles Matching Reference UI Exactly -->
 <style>
-    .gallery-filter-tabs .btn {
+    .gallery-filter-btn {
+        border: 1px solid #ffc107;
+        background: #ffffff;
+        color: #333333;
+        padding: 8px 18px;
+        margin: 4px;
+        border-radius: 30px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
         transition: all 0.3s ease;
-        font-size: 13px;
-        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
-    .gallery-filter-tabs .btn.active {
-        background-color: #f8b600 !important;
-        border-color: #f8b600 !important;
-        color: #000 !important;
-        box-shadow: 0 4px 15px rgba(248, 182, 0, 0.4);
+    .gallery-filter-btn:hover,
+    .gallery-filter-btn.active {
+        background: #ffc107 !important;
+        color: #212529 !important;
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.35);
+        transform: translateY(-1px);
     }
     .gallery_item .gallery_img {
         background: #000 !important;
@@ -43,7 +93,12 @@ foreach ($galleryItems as $item) {
         position: relative !important;
         padding: 0 !important;
         border: none !important;
-        box-shadow: 0 6px 24px rgba(0,0,0,0.4) !important;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important;
+        transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+    }
+    .gallery_item .gallery_img:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.22) !important;
     }
     .gallery_item .gallery_img img {
         width: 100% !important;
@@ -54,7 +109,7 @@ foreach ($galleryItems as $item) {
         transition: transform 0.4s ease !important;
     }
     .gallery_item .gallery_img:hover img {
-        transform: scale(1.07) !important;
+        transform: scale(1.08) !important;
     }
     .gallery_item .gallery_img .hover {
         position: absolute !important;
@@ -62,11 +117,11 @@ foreach ($galleryItems as $item) {
         top: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 50%, transparent 100%) !important;
+        background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%) !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-end !important;
-        padding: 16px !important;
+        padding: 18px !important;
         opacity: 0;
         transition: opacity 0.3s ease !important;
         backdrop-filter: none !important;
@@ -81,80 +136,73 @@ foreach ($galleryItems as $item) {
     .gallery_item .gallery_img .hover a,
     .gallery_item .gallery_img .hover i {
         color: #ffffff !important;
-        text-shadow: 1px 1px 3px rgba(0,0,0,0.8) !important;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.9) !important;
     }
-    .gallery_item .gallery_img .hover .cat-badge {
-        font-size: 11px;
-        background: rgba(46, 125, 50, 0.85);
-        color: #fff;
-        padding: 2px 8px;
-        border-radius: 12px;
-        display: inline-block;
-        width: fit-content;
-        margin-bottom: 6px;
+    .gallery-category-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: rgba(0,0,0,0.65);
+        color: #ffc107;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        z-index: 2;
+        backdrop-filter: blur(4px);
+    }
+    .gallery_item {
+        transition: all 0.35s ease;
     }
 </style>
 
-<!--================Breadcrumb Area =================-->
-<section class="breadcrumb_area">
-    <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background=""></div>
-    <div class="container">
-        <div class="page-cover text-center">
-            <h2 class="page-cover-tittle font-weight-bold">Visual Gallery</h2>
-            <ol class="breadcrumb">
-                <li><a href="<?php echo base_url(); ?>">Home</a></li>
-                <li class="active">Moments &amp; Resort Tour</li>
-            </ol>
-        </div>
-    </div>
-</section>
-<!--================Breadcrumb Area =================-->
-
 <!--================Gallery Area =================-->
-<section class="gallery_area section_gap">
+<section class="gallery_area section_gap bg-light">
     <div class="container">
-        <div class="section_title text-center mb-4 pt-4 mt-2">
-            <span class="badge badge-pill badge-warning text-dark font-weight-bold px-3 py-2 text-uppercase text-wrap" style="font-size: 0.85rem; letter-spacing: 1px; white-space: normal; max-width: 100%; display: inline-block;">
-                <i class="fa fa-camera mr-1"></i> Visual Tour
-            </span>
+        <div class="section_title text-center mb-4">
             <h2 class="title_color font-weight-bold mt-2">Moments at Parijat Resort</h2>
-            <p class="text-white mx-auto" style="max-width: 680px;">Explore glimpses of our cottage rooms, swimming pool, dining hall, and green grounds.</p>
+            <p class="text-muted">Explore authentic photographs of our cottages, swimming pool, dining hall, lawns, and banquet facilities.</p>
         </div>
 
-        <?php if (!empty($categories)): ?>
-        <!-- Interactive Category Filters -->
-        <div class="gallery-filter-tabs text-center mb-5">
-            <button type="button" class="btn btn-warning rounded-pill px-3 py-2 mr-2 mb-2 font-weight-bold active" data-filter="all">
-                All (<?php echo count($galleryItems); ?>)
+        <!-- Filter Buttons (Dynamically generated from Admin DB) -->
+        <div class="text-center mb-5 d-flex flex-wrap justify-content-center" id="galleryFilterControls">
+            <button type="button" class="gallery-filter-btn active" data-filter="all">
+                <i class="fa fa-th mr-1"></i> All Photos (<?php echo count($galleryItems); ?>)
             </button>
             <?php foreach ($categories as $cat): 
                 $count = count(array_filter($galleryItems, function($i) use ($cat) { return trim($i['category'] ?? '') === $cat; }));
+                $icon = getCategoryIcon($cat);
             ?>
-            <button type="button" class="btn btn-outline-warning rounded-pill px-3 py-2 mr-2 mb-2 font-weight-bold" data-filter="<?php echo htmlspecialchars($cat); ?>">
-                <?php echo htmlspecialchars($cat); ?> (<?php echo $count; ?>)
+            <button type="button" class="gallery-filter-btn" data-filter="<?php echo htmlspecialchars($cat); ?>">
+                <i class="fa <?php echo $icon; ?> mr-1"></i> <?php echo htmlspecialchars($cat); ?> (<?php echo $count; ?>)
             </button>
             <?php endforeach; ?>
         </div>
-        <?php endif; ?>
 
-        <div class="row imageGallery1" id="galleryGrid">
+        <!-- Gallery Grid -->
+        <div class="row imageGallery1" id="gallery">
             <?php if (!empty($galleryItems)): ?>
                 <?php foreach ($galleryItems as $img): 
-                    $catVal = trim($img['category'] ?? '');
+                    $catVal = trim($img['category'] ?? 'Resort');
+                    $captionText = !empty($img['caption']) ? $img['caption'] : 'Parijat Resort Moment';
+                    $imgUrl = base_url(htmlspecialchars($img['image_path']));
                 ?>
                 <div class="col-lg-4 col-md-6 mb-4 gallery_item" data-category="<?php echo htmlspecialchars($catVal); ?>">
                     <div class="gallery_img" style="height: 270px;">
-                        <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="<?php echo htmlspecialchars($img['caption'] ?? 'Parijat Resort Gallery'); ?>" loading="lazy" decoding="async">
+                        <?php if (!empty($catVal)): ?>
+                            <span class="gallery-category-badge"><i class="fa fa-tag mr-1"></i><?php echo htmlspecialchars($catVal); ?></span>
+                        <?php endif; ?>
+                        <img src="<?php echo $imgUrl; ?>" alt="<?php echo htmlspecialchars($captionText); ?>" loading="lazy" decoding="async">
                         <div class="hover">
-                            <?php if (!empty($img['category'])): ?>
-                                <span class="cat-badge font-weight-bold"><?php echo htmlspecialchars($img['category']); ?></span>
-                            <?php endif; ?>
-                            <?php if (!empty($img['caption'])): ?>
-                                <span class="font-weight-bold small mb-2 text-white"><?php echo htmlspecialchars($img['caption']); ?></span>
-                            <?php endif; ?>
-                            <a href="<?php echo htmlspecialchars($img['image_path']); ?>" class="text-white" title="<?php echo htmlspecialchars($img['caption'] ?? 'View Photo'); ?>" target="_blank">
-                                <i class="fa fa-expand fa-lg"></i>
-                            </a>
+                            <span class="font-weight-bold small mb-2"><?php echo htmlspecialchars($captionText); ?></span>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-warning font-weight-bold"><i class="fa fa-map-pin mr-1"></i>Parijat Resort</small>
+                                <a href="<?php echo $imgUrl; ?>" class="light" title="<?php echo htmlspecialchars($captionText); ?>" target="_blank" style="background: rgba(255,193,7,0.85); width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #212529 !important;">
+                                    <i class="fa fa-expand" style="color: #212529 !important;"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -172,38 +220,44 @@ foreach ($galleryItems as $item) {
 
         <!-- WhatsApp Enquiry CTA -->
         <div class="text-center mt-4">
-            <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? ''); ?>?text=Hello,%20I%20saw%20the%20resort%20photos%20and%20would%20like%20to%20enquire%20about%20booking." target="_blank" class="btn btn-success px-4 py-3 font-weight-bold rounded-pill shadow-lg" style="font-size: 1.05rem;">
-                <i class="fa fa-whatsapp mr-2 fa-lg"></i> Book Your Stay on WhatsApp
+            <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? '919830909875'); ?>?text=Hello,%20I%20saw%20the%20resort%20photos%20and%20would%20like%20to%20enquire%20about%20booking." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold rounded-pill shadow-sm">
+                <i class="fa fa-whatsapp mr-2"></i> Book Your Stay on WhatsApp
             </a>
         </div>
     </div>
 </section>
 
+<!-- Filter Script with Smooth Opacity/Scale Transitions -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    var buttons = document.querySelectorAll('.gallery-filter-tabs button');
-    var items = document.querySelectorAll('.gallery_item');
-    if (buttons.length && items.length) {
-        buttons.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                buttons.forEach(function(b) {
-                    b.classList.remove('active', 'btn-warning');
-                    b.classList.add('btn-outline-warning');
-                });
-                this.classList.add('active', 'btn-warning');
-                this.classList.remove('btn-outline-warning');
-                var filter = this.getAttribute('data-filter');
-                items.forEach(function(item) {
-                    var itemCat = item.getAttribute('data-category');
-                    if (filter === 'all' || itemCat === filter) {
-                        item.style.display = '';
-                    } else {
-                        item.style.display = 'none';
-                    }
-                });
+document.addEventListener("DOMContentLoaded", function() {
+    var filterBtns = document.querySelectorAll("#galleryFilterControls .gallery-filter-btn");
+    var galleryItems = document.querySelectorAll("#gallery .gallery_item");
+
+    filterBtns.forEach(function(btn) {
+        btn.addEventListener("click", function() {
+            filterBtns.forEach(function(b) { b.classList.remove("active"); });
+            this.classList.add("active");
+
+            var filter = this.getAttribute("data-filter");
+
+            galleryItems.forEach(function(item) {
+                var itemCat = item.getAttribute("data-category");
+                if (filter === "all" || itemCat.toLowerCase() === filter.toLowerCase()) {
+                    item.style.display = "";
+                    setTimeout(function() {
+                        item.style.opacity = "1";
+                        item.style.transform = "scale(1)";
+                    }, 50);
+                } else {
+                    item.style.opacity = "0";
+                    item.style.transform = "scale(0.95)";
+                    setTimeout(function() {
+                        item.style.display = "none";
+                    }, 250);
+                }
             });
         });
-    }
+    });
 });
 </script>
 
