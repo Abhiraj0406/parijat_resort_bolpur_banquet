@@ -1,7 +1,8 @@
 <?php
 // contact_process.php – Process Quick Booking and General Contact Form
-require_once __DIR__.'/includes/config.php';
-require_once __DIR__.'/includes/email.php';
+defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__));
+require_once ROOT_PATH . '/includes/config.php';
+require_once ROOT_PATH . '/includes/email.php';
 
 // Check form type
 $type = $_POST['type'] ?? 'contact';

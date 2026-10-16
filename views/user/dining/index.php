@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $page_title = "Labanya's Heshel Ghar - Multi-Cuisine Dining at Parijat Resort";
 $current_page = "restaurant";
 $meta_description = "Experience authentic Bengali, aromatic Mughlai, and wok-fresh Chinese delicacies at Labanya's Heshel Ghar, Parijat Resort Bolpur.";
@@ -211,7 +211,7 @@ try {
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card h-100 shadow-sm border-0 rounded-lg overflow-hidden bg-white" style="transition: transform 0.2s ease;">
                         <?php 
-                        $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($item['image_path'], '/\\')));
+                        $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/public_html/' . ltrim($item['image_path'], '/\\')));
                         if ($hasImage): 
                         ?>
                             <img src="<?php echo base_url(htmlspecialchars(ltrim($item['image_path'], '/\\'))); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 220px; object-fit: cover;">

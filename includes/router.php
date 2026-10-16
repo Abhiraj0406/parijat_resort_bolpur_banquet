@@ -54,7 +54,7 @@ class Router {
             if (substr($adminSub, -4) !== '.php') {
                 $adminSub .= '.php';
             }
-            $targetAdminPath = ROOT_PATH . '/admin/' . $adminSub;
+            $targetAdminPath = ROOT_PATH . '/public_html/admin/' . $adminSub;
             if (file_exists($targetAdminPath)) {
                 require $targetAdminPath;
                 exit;
@@ -148,12 +148,12 @@ class Router {
 
             case 'book_process':
             case 'book-process':
-                require ROOT_PATH . '/book_process.php';
+                require ROOT_PATH . '/public_html/book_process.php';
                 break;
 
             case 'contact_process':
             case 'contact-process':
-                require ROOT_PATH . '/contact_process.php';
+                require ROOT_PATH . '/public_html/contact_process.php';
                 break;
 
             case 'confirmation':

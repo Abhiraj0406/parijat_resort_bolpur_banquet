@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // admin/banquet.php – Banquet & Conference Hall Management
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -102,7 +102,7 @@ try {
         ];
         $insSlide = $pdo->prepare("INSERT INTO banquet_images (banquet_id, image_path, alt_text, is_featured) VALUES (?, ?, ?, ?)");
         foreach ($slides as $idx => $s) {
-            if (file_exists(ROOT_PATH . '/' . $s[0])) {
+            if (file_exists(ROOT_PATH . '/public_html/' . $s[0])) {
                 $insSlide->execute([$initialId, $s[0], $s[1], $idx === 0 ? 1 : 0]);
             }
         }
@@ -111,7 +111,7 @@ try {
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = ROOT_PATH . '/uploads/banquet/';
+$uploadDir = ROOT_PATH . '/public_html/uploads/banquet/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
@@ -220,8 +220,8 @@ if (isset($_GET['action'])) {
             $fStmt = $pdo->prepare("SELECT image_path FROM banquet_details WHERE id = :id");
             $fStmt->execute([':id' => $id]);
             $del = $fStmt->fetch();
-            if ($del && !empty($del['image_path']) && strpos($del['image_path'], 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/' . $del['image_path'])) {
-                @unlink(ROOT_PATH . '/' . $del['image_path']);
+            if ($del && !empty($del['image_path']) && strpos($del['image_path'], 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/public_html/' . $del['image_path'])) {
+                @unlink(ROOT_PATH . '/public_html/' . $del['image_path']);
             }
 
             $stmt = $pdo->prepare("DELETE FROM banquet_details WHERE id = :id");
@@ -246,8 +246,8 @@ if (isset($_GET['action'])) {
             $sStmt = $pdo->prepare("SELECT image_path FROM banquet_images WHERE id = :id");
             $sStmt->execute([':id' => $slideId]);
             $slide = $sStmt->fetch();
-            if ($slide && !empty($slide['image_path']) && strpos($slide['image_path'], 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/' . $slide['image_path'])) {
-                @unlink(ROOT_PATH . '/' . $slide['image_path']);
+            if ($slide && !empty($slide['image_path']) && strpos($slide['image_path'], 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/public_html/' . $slide['image_path'])) {
+                @unlink(ROOT_PATH . '/public_html/' . $slide['image_path']);
             }
             $pdo->prepare("DELETE FROM banquet_images WHERE id = :id")->execute([':id' => $slideId]);
             header('Location: banquet.php?flash_msg=slide_deleted');
@@ -323,8 +323,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_banquet'])) {
                 $destPath = $uploadDir . $newFileName;
 
                 if (compressBanquetImageToMax100KB($fileTmp, $destPath, $mimeType)) {
-                    if (!empty($image_path) && strpos($image_path, 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/' . $image_path)) {
-                        @unlink(ROOT_PATH . '/' . $image_path);
+                    if (!empty($image_path) && strpos($image_path, 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/public_html/' . $image_path)) {
+                        @unlink(ROOT_PATH . '/public_html/' . $image_path);
                     }
                     $image_path = 'uploads/banquet/' . $newFileName;
                 } else {
@@ -593,7 +593,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                         $curImg = $editMode ? ($editData['image_path'] ?? '') : '';
                         if (!empty($curImg)): 
                             $cleanCur = ltrim($curImg, '/\\');
-                            $fullCur = ROOT_PATH . '/' . $cleanCur;
+                            $fullCur = ROOT_PATH . '/public_html/' . $cleanCur;
                             $hasCur = file_exists($fullCur);
                             $curKB = $hasCur ? round(filesize($fullCur) / 1024, 1) : 0;
                         ?>
@@ -644,7 +644,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                     <?php if (count($slides) > 0): ?>
                         <?php foreach ($slides as $sl): 
                             $slClean = ltrim($sl['image_path'], '/\\');
-                            $slFull = ROOT_PATH . '/' . $slClean;
+                            $slFull = ROOT_PATH . '/public_html/' . $slClean;
                             $slExists = file_exists($slFull);
                             $slKB = $slExists ? round(filesize($slFull) / 1024, 1) : 0;
                         ?>

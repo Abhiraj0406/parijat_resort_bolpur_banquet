@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // admin/room_images.php
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
                     $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
-                    $filePath = ROOT_PATH . '/' . $relative;
+                    $filePath = ROOT_PATH . '/public_html/' . $relative;
                     if (file_exists($filePath)) {
                         @unlink($filePath);
                     }
@@ -85,7 +85,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])
             $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
             if ($delStmt->execute([':id' => $id])) {
                 $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
-                $filePath = ROOT_PATH . '/' . $relative;
+                $filePath = ROOT_PATH . '/public_html/' . $relative;
                 if (file_exists($filePath)) {
                     @unlink($filePath);
                 }
@@ -105,7 +105,7 @@ $successMsg = $_SESSION['flash_success'] ?? '';
 $errorMsg = $_SESSION['flash_error'] ?? '';
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
-$uploadDir = ROOT_PATH . '/uploads/rooms/';
+$uploadDir = ROOT_PATH . '/public_html/uploads/rooms/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
@@ -518,7 +518,7 @@ $csrfToken = generate_csrf_token();
 
                         <div class="row g-3 sortable-gallery" data-category-id="<?php echo $cat['id']; ?>">
                             <?php foreach ($catImgs as $idx => $img): 
-                                $realPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                                $realPath = ROOT_PATH . '/public_html/' . ltrim($img['image_path'], '/');
                                 $kbSize = file_exists($realPath) ? round(filesize($realPath) / 1024, 1) : 0;
                             ?>
                             <div class="col-xl-3 col-lg-4 col-md-6 gallery-item" draggable="true" data-id="<?php echo $img['id']; ?>" data-cat="<?php echo $img['category_id']; ?>">

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $page_title = "AC Banquet & Conference Hall | Parijat Resort Bolpur";
 $current_page = "banquet";
 $meta_description = "Spacious AC banquet hall and lawn for weddings and corporate gatherings in Shantiniketan Bolpur.";
@@ -360,7 +360,7 @@ if (empty($waNumber)) {
                         </a>
                         <?php endif; ?>
                     </div>
-                    <?php elseif (!empty($banquet['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($banquet['image_path'], '/\\'))): ?>
+                    <?php elseif (!empty($banquet['image_path']) && file_exists(ROOT_PATH . '/public_html/' . ltrim($banquet['image_path'], '/\\'))): ?>
                     <img class="img-fluid w-100" src="<?php echo base_url(htmlspecialchars(ltrim($banquet['image_path'], '/\\'))); ?>" alt="<?php echo htmlspecialchars($banquet['name']); ?>" style="height: 520px; object-fit: cover;">
                     <?php else: ?>
                     <img class="img-fluid w-100" src="<?php echo base_url('image/hall1.jpg'); ?>" alt="Parijat Banquet Hall" style="height: 520px; object-fit: cover;">

@@ -1,6 +1,7 @@
 <?php
 // admin/login.php – DB based admin authentication
-require_once __DIR__.'/../includes/config.php';
+defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 2));
+require_once ROOT_PATH . '/includes/config.php';
 
 // Generate CSRF token for the form
 $csrf_token = generate_csrf_token();

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // admin/gallery.php
 // config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
@@ -7,7 +7,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = ROOT_PATH . '/uploads/gallery/';
+$uploadDir = ROOT_PATH . '/public_html/uploads/gallery/';
 
 // Ensure upload directory exists
 if (!is_dir($uploadDir)) {
@@ -29,7 +29,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 $delStmt = $pdo->prepare("DELETE FROM gallery WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
                     // Delete actual file
-                    $filePath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
+                    $filePath = ROOT_PATH . '/public_html/' . ltrim($img['image_path'], '/');
                     if (file_exists($filePath)) {
                         unlink($filePath);
                     }

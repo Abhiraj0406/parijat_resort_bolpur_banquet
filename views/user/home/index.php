@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // views/user/home/index.php
 $current_page = "home";
 require_once ROOT_PATH . '/views/layouts/header.php';
@@ -35,7 +35,7 @@ $aboutSlides = [];
 if ($aboutSlideStmt) {
     while ($row = $aboutSlideStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/' . $cleanPath)) {
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
             $aboutSlides[] = $row;
         }
     }
@@ -49,7 +49,7 @@ if (!empty($banquet['id'])) {
         $bImgStmt->execute([$banquet['id']]);
         while ($bRow = $bImgStmt->fetch()) {
             $bPath = ltrim($bRow['image_path'], '/\\');
-            if (!empty($bPath) && file_exists(ROOT_PATH . '/' . $bPath)) {
+            if (!empty($bPath) && file_exists(ROOT_PATH . '/public_html/' . $bPath)) {
                 $banquet_cover = $bRow['image_path'];
                 break;
             }
@@ -63,7 +63,7 @@ try {
     if ($pImgStmt) {
         while ($pRow = $pImgStmt->fetch()) {
             $pPath = ltrim($pRow['image_path'], '/\\');
-            if (!empty($pPath) && file_exists(ROOT_PATH . '/' . $pPath)) {
+            if (!empty($pPath) && file_exists(ROOT_PATH . '/public_html/' . $pPath)) {
                 $pool_cover = $pRow['image_path'];
                 break;
             }
@@ -77,7 +77,7 @@ try {
     if ($dImgStmt) {
         while ($dRow = $dImgStmt->fetch()) {
             $dPath = ltrim($dRow['image_path'], '/\\');
-            if (!empty($dPath) && file_exists(ROOT_PATH . '/' . $dPath)) {
+            if (!empty($dPath) && file_exists(ROOT_PATH . '/public_html/' . $dPath)) {
                 $dining_cover = $dRow['image_path'];
                 break;
             }

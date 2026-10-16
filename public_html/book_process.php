@@ -1,7 +1,8 @@
 <?php
 // book_process.php – Process room booking enquiry, validate server-side, store in MySQL, and redirect to WhatsApp
-require_once __DIR__.'/includes/config.php';
-require_once __DIR__.'/includes/email.php';
+defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__));
+require_once ROOT_PATH . '/includes/config.php';
+require_once ROOT_PATH . '/includes/email.php';
 
 // Validate CSRF token
 if (!isset($_POST['csrf_token']) || !validate_csrf_token($_POST['csrf_token'])) {
