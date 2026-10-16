@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // admin/room_images.php
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
@@ -24,11 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             if ($img) {
                 $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
-                    $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
-                    $filePath = ROOT_PATH . '/public_html/' . $relative;
-                    if (file_exists($filePath)) {
-                        @unlink($filePath);
-                    }
+                    deleteUploadedImageFile($img['image_path']);
                     echo json_encode([
                         'success' => true,
                         'message' => 'Image deleted successfully.',
@@ -84,11 +80,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])
         if ($img) {
             $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
             if ($delStmt->execute([':id' => $id])) {
-                $relative = ltrim(str_replace('\\', '/', $img['image_path']), '/');
-                $filePath = ROOT_PATH . '/public_html/' . $relative;
-                if (file_exists($filePath)) {
-                    @unlink($filePath);
-                }
+                deleteUploadedImageFile($img['image_path']);
                 $_SESSION['flash_success'] = "Image deleted successfully.";
             }
         }
@@ -110,106 +102,7 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
 
-// -----------------------------------------------------------------------------
-// Helper: Auto-compress Image to Max 100 KB with High Quality (PHP GD)
-// -----------------------------------------------------------------------------
-function compressImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
-    $maxBytes = 100 * 1024; // 100 KB (102,400 bytes)
-
-    $rawContent = file_get_contents($sourcePath);
-    if ($rawContent === false) {
-        return false;
-    }
-
-    if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    if (strlen($rawContent) <= $maxBytes) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    $srcImg = @imagecreatefromstring($rawContent);
-    if (!$srcImg) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    if (function_exists('exif_read_data')) {
-        $exif = @exif_read_data($sourcePath);
-        if (!empty($exif['Orientation'])) {
-            switch ($exif['Orientation']) {
-                case 3: $srcImg = imagerotate($srcImg, 180, 0); break;
-                case 6: $srcImg = imagerotate($srcImg, -90, 0); break;
-                case 8: $srcImg = imagerotate($srcImg, 90, 0); break;
-            }
-        }
-    }
-
-    $origW = imagesx($srcImg);
-    $origH = imagesy($srcImg);
-    $maxDimW = 1600;
-    $maxDimH = 1200;
-    $newW = $origW;
-    $newH = $origH;
-
-    if ($newW > $maxDimW || $newH > $maxDimH) {
-        $ratio = min($maxDimW / $newW, $maxDimH / $newH);
-        $newW = (int)round($newW * $ratio);
-        $newH = (int)round($newH * $ratio);
-    }
-
-    $dstImg = imagecreatetruecolor($newW, $newH);
-    imagealphablending($dstImg, false);
-    imagesavealpha($dstImg, true);
-    $transparent = imagecolorallocatealpha($dstImg, 255, 255, 255, 127);
-    imagefilledrectangle($dstImg, 0, 0, $newW, $newH, $transparent);
-    imagealphablending($dstImg, true);
-    imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-    $useWebP = function_exists('imagewebp');
-    $quality = 88;
-    $saved = false;
-
-    while ($quality >= 25) {
-        ob_start();
-        if ($useWebP) {
-            imagewebp($dstImg, null, $quality);
-        } else {
-            imagejpeg($dstImg, null, $quality);
-        }
-        $buffer = ob_get_clean();
-
-        if (strlen($buffer) <= $maxBytes || $quality <= 30) {
-            file_put_contents($destinationPath, $buffer);
-            $saved = true;
-            break;
-        }
-        $quality -= 8;
-    }
-
-    if (!$saved || filesize($destinationPath) > $maxBytes) {
-        $scaledW = (int)round($newW * 0.75);
-        $scaledH = (int)round($newH * 0.75);
-        $scaledImg = imagecreatetruecolor($scaledW, $scaledH);
-        imagealphablending($scaledImg, false);
-        imagesavealpha($scaledImg, true);
-        imagecopyresampled($scaledImg, $dstImg, 0, 0, 0, 0, $scaledW, $scaledH, $newW, $newH);
-
-        ob_start();
-        if ($useWebP) {
-            imagewebp($scaledImg, null, 75);
-        } else {
-            imagejpeg($scaledImg, null, 75);
-        }
-        $buffer = ob_get_clean();
-        file_put_contents($destinationPath, $buffer);
-        imagedestroy($scaledImg);
-    }
-
-    imagedestroy($srcImg);
-    imagedestroy($dstImg);
-    return true;
-}
+// Global helper compressImageToMax100KB is loaded via includes/config.php -> includes/image_optimizer.php
 
 // -----------------------------------------------------------------------------
 // Handle Image Upload (Multiple + Max 6 Per Room + Auto ≤ 100 KB)
