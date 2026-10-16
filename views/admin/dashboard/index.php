@@ -28,7 +28,7 @@ try {
 }
 
 try {
-    $newContactsStmt = $pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status = 'unread'");
+    $newContactsStmt = $pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status IN ('new', 'unread')");
     $newContacts = (int)$newContactsStmt->fetchColumn();
 } catch (Exception $e) {
     $newContacts = 0;

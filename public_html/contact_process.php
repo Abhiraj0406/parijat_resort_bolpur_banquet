@@ -95,6 +95,8 @@ if ($type === 'quick_booking') {
     $phone   = trim($_POST['phone'] ?? '');
     $email   = trim($_POST['email'] ?? '');
     $subject = trim($_POST['subject'] ?? 'Website Contact Form');
+    $message = trim($_POST['message'] ?? '');
+
     // If Banquet booking enquiry, compile event details into message
     if (!empty($_POST['event_date']) || !empty($_POST['event_type'])) {
         $eventDate = trim($_POST['event_date'] ?? '');
@@ -110,7 +112,7 @@ if ($type === 'quick_booking') {
         if ($guests)    $extra .= "• Expected Guests: " . $guests . "\n";
         if ($catering)  $extra .= "• Catering Required: " . $catering . "\n";
         
-        $message = trim($extra . ($message ? ("• Additional Notes: " . $message) : ""));
+        $message = trim($extra . ($message ? ("\n• Additional Notes: " . $message) : ""));
     }
 
     if (empty($name) || (empty($email) && empty($phone)) || empty($message)) {

@@ -5,7 +5,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $unreadMsgCount = 0;
 if (isset($pdo)) {
     try {
-        $stmtUnread = $pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status = 'unread'");
+        $stmtUnread = $pdo->query("SELECT COUNT(*) FROM contact_inquiries WHERE status IN ('new', 'unread')");
         $unreadMsgCount = (int)$stmtUnread->fetchColumn();
     } catch (Exception $e) {
         $unreadMsgCount = 0;
