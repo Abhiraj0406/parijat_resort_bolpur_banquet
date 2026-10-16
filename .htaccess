@@ -1,16 +1,38 @@
 # ==============================================================================
-# PROJECT ROOT .htaccess – SECURITY BARRIER
-# Blocks direct HTTP access to all private files & folders.
-# Only public_html/ should be served as the web root on production.
+# PARIJAT RESORT BOLPUR & BANQUET
+# Root .htaccess – Production / Subdomain Dispatcher
 # ==============================================================================
 
-Options -Indexes
-
-# Block access to everything in the project root by default
-<IfModule mod_authz_core.c>
-    Require all denied
+# 1. Prevent Directory Indexing
+<IfModule mod_autoindex.c>
+    Options -Indexes
 </IfModule>
-<IfModule !mod_authz_core.c>
-    Order Allow,Deny
-    Deny from all
+
+# 2. Directory Index
+DirectoryIndex index.php index.html
+
+# 3. Block direct HTTP access to sensitive files
+<FilesMatch "(^\.env|^\.git|\.(sql|log|ini|bak|sh|inc|swp|dist|md|json)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 4. URL Rewriting & Forwarding to public_html/
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent direct HTTP access to private application directories
+    RewriteRule ^(includes|views|database|scratch|\.git|\.vscode)(/.*)?$ - [F,L,NC]
+
+    # If the request is already targeted at public_html/, do not rewrite again
+    RewriteCond %{REQUEST_URI} ^/public_html/ [NC]
+    RewriteRule ^ - [L]
+
+    # Route all requests transparently to public_html/
+    RewriteRule ^(.*)$ public_html/$1 [L,QSA]
 </IfModule>

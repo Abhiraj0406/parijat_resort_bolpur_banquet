@@ -27,8 +27,19 @@ class Router {
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         $baseDir    = str_replace('\\', '/', dirname($scriptName));
         
-        if ($baseDir !== '/' && strpos($uri, $baseDir) === 0) {
-            $uri = substr($uri, strlen($baseDir));
+        if ($baseDir !== '/' && $baseDir !== '.' && $baseDir !== '') {
+            if (strpos($uri, $baseDir) === 0) {
+                $uri = substr($uri, strlen($baseDir));
+            } else {
+                $parentBase = preg_replace('#/public_html$#', '', $baseDir);
+                if ($parentBase !== '' && $parentBase !== '/' && strpos($uri, $parentBase) === 0) {
+                    $uri = substr($uri, strlen($parentBase));
+                }
+            }
+        }
+
+        if (strpos($uri, '/public_html') === 0) {
+            $uri = substr($uri, 12);
         }
 
         return trim($uri, '/');
@@ -69,6 +80,7 @@ class Router {
             }
             $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
             $baseDir    = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+            $baseDir    = preg_replace('#/public_html$#', '', $baseDir);
             if (function_exists('base_url') && getenv('APP_URL')) {
                 $targetUrl = base_url($cleanRoute);
             } else {
