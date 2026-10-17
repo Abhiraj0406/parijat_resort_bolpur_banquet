@@ -129,7 +129,7 @@ $categoryCount = count($rooms) ?: 4;
         <div class="container">
             <div class="banner_content text-center" data-aos="zoom-in" data-aos-duration="1000">
                 <h6 data-aos="fade-down" data-aos-delay="300">Experience Luxury & Nature</h6>
-                <h2 data-aos="fade-up" data-aos-delay="500"><?php echo htmlspecialchars($site_settings['hero_title'] ?? ('Welcome to ' . ($resort_name ?? 'Parijat Resort Bolpur & Banquet'))); ?></h2>
+                <h2 data-aos="fade-up" data-aos-delay="500"><?php echo htmlspecialchars($site_settings['hero_title'] ?? 'Welcome to Parijat Resort Bolpur & Banquet'); ?></h2>
                 <p data-aos="fade-up" data-aos-delay="700"><?php echo nl2br(htmlspecialchars($site_settings['hero_desc'] ?? "A serene getaway in the heart of Bolpur.\nPerfectly blending modern luxury with natural tranquility.")); ?></p>
                 <a href="#rooms" class="btn theme_btn button_hover" data-aos="fade-up" data-aos-delay="900">Explore Rooms</a>
             </div>
@@ -195,8 +195,8 @@ $categoryCount = count($rooms) ?: 4;
         <div class="row align-items-stretch">
             <div class="col-lg-6 col-md-12 mb-4 mb-lg-0 d-flex" data-aos="fade-right">
                 <div class="about_content p-5 glass-card d-flex flex-column justify-content-center h-100 w-100">
-                    <h2 class="title text-white font-weight-bold mb-4" style="line-height: 1.3;">About Us <br>A Haven of Peace</h2>
-                    <p class="text-white mb-4" style="font-size: 1.05rem; line-height: 1.7;"><?php echo htmlspecialchars($site_settings['about_description'] ?? 'Escape the hustle and bustle of city life. Parijat Resort offers an eco-friendly environment filled with lush greenery, providing you the ultimate comfort and relaxation. Whether it\'s a family vacation or a corporate retreat, we have everything you need.'); ?></p>
+                    <h2 class="title text-white font-weight-bold mb-4" style="line-height: 1.3;">About Us <br>A Heaven of Peace</h2>
+                    <p class="text-white mb-4" style="font-size: 1.05rem; line-height: 1.7;">Escape the hustle and bustle of city life. Parijat Resort offers an eco-friendly environment filled with lush greenery, providing you the ultimate comfort and relaxation. Whether it's a family vacation or a corporate retreat, we have everything you need.</p>
                     <div>
                         <a href="<?php echo base_url('contact'); ?>" class="btn theme_btn button_hover font-weight-bold px-4 py-2 rounded-pill shadow">Contact Us</a>
                     </div>
@@ -538,7 +538,7 @@ $categoryCount = count($rooms) ?: 4;
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Labanya's Heshel Ghar</h4>
-                            <p class="text-muted small">Experience authentic Bengali thalis, sizzling Chinese woks, and rich Mughlai dishes crafted by expert chefs.</p>
+                            <p class="text-muted small">Experience authentic Bengali thalis, sizzling Chinese woks, and mouth-watering Roll, Kebab selections crafted by expert chefs.</p>
                         </div>
                         <a href="<?php echo base_url('dining'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Explore Menu</a>
                     </div>
@@ -551,8 +551,8 @@ $categoryCount = count($rooms) ?: 4;
                     <img src="<?php echo base_url(htmlspecialchars($banquet_cover)); ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
-                            <h4 class="font-weight-bold mb-3"><?php echo htmlspecialchars($banquet_name); ?></h4>
-                            <p class="text-muted small"><?php echo htmlspecialchars(mb_substr(strip_tags($banquet_desc), 0, 130) . '...'); ?></p>
+                            <h4 class="font-weight-bold mb-3">Parijat AC Banquet &amp; Conference Hall</h4>
+                            <p class="text-muted small">Host your dream wedding, corporate event, or family gathering in our spacious fully AC banquet hall and open lawns.</p>
                         </div>
                         <a href="<?php echo base_url('banquet'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">Plan Event</a>
                     </div>
@@ -565,7 +565,7 @@ $categoryCount = count($rooms) ?: 4;
                     <img src="<?php echo base_url(htmlspecialchars($pool_cover)); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
-                            <h4 class="font-weight-bold mb-3">Swimming Pool & Gardens</h4>
+                            <h4 class="font-weight-bold mb-3">Swimming Pool &amp; Gardens</h4>
                             <p class="text-muted small">Take a refreshing dip in our crystal clear pool or stroll through our manicured gardens to reconnect with nature.</p>
                         </div>
                         <a href="<?php echo base_url('gallery'); ?>" class="btn btn-outline-warning rounded-pill mt-3 font-weight-bold">View Gallery</a>
@@ -660,7 +660,7 @@ $categoryCount = count($rooms) ?: 4;
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-glass fa-3x text-warning mb-3"></i>
                     <h5 class="text-white font-weight-bold mb-2">Event Spaces</h5>
-                    <p class="text-white small mb-0"><?php echo htmlspecialchars($banquet_name); ?> &amp; open lawns for celebrations.</p>
+                    <p class="text-white small mb-0">Grand Banquet Hall &amp; open lawns for your celebrations.</p>
                 </div>
             </div>
             
@@ -669,7 +669,7 @@ $categoryCount = count($rooms) ?: 4;
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-cutlery fa-3x text-danger mb-3"></i>
                     <h4 class="text-white font-weight-bold mb-3">Fine Dining</h4>
-                    <p class="text-white small mb-0">Authentic Bengali, Chinese & Mughlai Cuisine.</p>
+                    <p class="text-white small mb-0">Authentic Bengali, Chinese &amp; Roll, Kebab.</p>
                 </div>
             </div>
         </div>
