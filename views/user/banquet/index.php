@@ -51,13 +51,18 @@ $banquet_images = [];
 // Dynamic Banquet & Events Images from Gallery Category
 try {
     $galStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                             WHERE (category = 'Banquet & Events' OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events')) 
+                             WHERE (category = 'Banquet & Events' 
+                                OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events') 
+                                OR LOWER(TRIM(category)) LIKE '%banquet%' 
+                                OR LOWER(TRIM(category)) LIKE '%event%') 
                              AND status = 'active' 
                              ORDER BY sort_order ASC, id DESC");
     $galStmt->execute();
     while ($row = $galStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $banquet_images[] = [
                 'id' => $row['id'],
                 'image_path' => $row['image_path'],

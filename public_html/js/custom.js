@@ -72,7 +72,7 @@
     
      /*---------gallery isotope js-----------*/
     function galleryMasonry(){
-        if ( $('#gallery').length ){
+        if ( $('#gallery').length && typeof $.fn.imagesLoaded === 'function' && typeof $.fn.isotope === 'function' ){
             $('#gallery').imagesLoaded( function() {
               // images have loaded
                 // Activate isotope in container

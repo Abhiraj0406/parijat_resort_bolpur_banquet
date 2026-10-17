@@ -48,13 +48,18 @@ try {
 $premiumBuildingSlides = [];
 try {
     $bldgStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                               WHERE (category = 'Premium Building' OR LOWER(TRIM(category)) IN ('premium building', 'building', 'premium')) 
+                               WHERE (category = 'Premium Building' 
+                                  OR LOWER(TRIM(category)) IN ('premium building', 'building', 'premium', 'cottage', 'cottages') 
+                                  OR LOWER(TRIM(category)) LIKE '%building%' 
+                                  OR LOWER(TRIM(category)) LIKE '%premium%') 
                                AND status = 'active' 
                                ORDER BY sort_order ASC, id ASC");
     $bldgStmt->execute();
     while ($row = $bldgStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $premiumBuildingSlides[] = $row;
         }
     }

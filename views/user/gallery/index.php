@@ -166,49 +166,6 @@ function getCategoryIcon($catName) {
             <p class="text-muted">Explore authentic photographs of our cottages, swimming pool, dining hall, lawns, and banquet facilities.</p>
         </div>
 
-        <!-- Featured Gallery Highlights Carousel (Auto-changes every 3 seconds) -->
-        <?php if (!empty($galleryItems) && count($galleryItems) > 1): 
-            $featuredSlides = array_slice($galleryItems, 0, 10);
-        ?>
-        <div class="row mb-5 justify-content-center">
-            <div class="col-lg-12">
-                <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 16px; border: 1px solid rgba(0,0,0,0.06); padding: 0 !important;">
-                    <div id="galleryFeaturedCarousel" class="carousel slide" data-ride="carousel" data-interval="3000" data-pause="false">
-                        <ol class="carousel-indicators" style="margin-bottom: 20px; z-index: 3;">
-                            <?php foreach ($featuredSlides as $fIdx => $fSlide): ?>
-                                <li data-target="#galleryFeaturedCarousel" data-slide-to="<?php echo $fIdx; ?>" class="<?php echo $fIdx === 0 ? 'active' : ''; ?>"></li>
-                            <?php endforeach; ?>
-                        </ol>
-                        <div class="carousel-inner" style="height: 480px; max-height: 60vh;">
-                            <?php foreach ($featuredSlides as $fIdx => $fSlide): 
-                                $fCat = trim($fSlide['category'] ?? 'Resort');
-                                $fCap = !empty($fSlide['caption']) ? $fSlide['caption'] : 'Parijat Resort Bolpur Moment';
-                                $fUrl = base_url(htmlspecialchars(ltrim($fSlide['image_path'], '/\\')));
-                            ?>
-                                <div class="carousel-item <?php echo $fIdx === 0 ? 'active' : ''; ?> h-100">
-                                    <img src="<?php echo $fUrl; ?>" class="d-block w-100 h-100" alt="<?php echo htmlspecialchars($fCap); ?>" style="object-fit: cover;">
-                                    <div class="carousel-caption d-none d-md-block text-left" style="background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%); left: 0; right: 0; bottom: 0; padding: 25px 35px;">
-                                        <span class="badge bg-warning text-dark font-weight-bold mb-2 px-3 py-1 text-uppercase" style="letter-spacing: 0.8px;"><i class="fa fa-camera mr-1"></i><?php echo htmlspecialchars($fCat); ?></span>
-                                        <h4 class="text-white font-weight-bold mb-1" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.85);"><?php echo htmlspecialchars($fCap); ?></h4>
-                                        <p class="text-white-50 small mb-0"><i class="fa fa-refresh mr-1 text-warning"></i> Auto-changing every 3 seconds &bull; Parijat Resort, Bolpur</p>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <a class="carousel-control-prev" href="#galleryFeaturedCarousel" role="button" data-slide="prev" style="width: 8%; z-index: 4;">
-                            <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.6); border-radius: 50%; padding: 18px;"></span>
-                            <span class="sr-only">Previous</span>
-                        </a>
-                        <a class="carousel-control-next" href="#galleryFeaturedCarousel" role="button" data-slide="next" style="width: 8%; z-index: 4;">
-                            <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.6); border-radius: 50%; padding: 18px;"></span>
-                            <span class="sr-only">Next</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
         <!-- Filter Buttons (Dynamically generated from Admin DB) -->
         <div class="text-center mb-5 d-flex flex-wrap justify-content-center" id="galleryFilterControls">
             <button type="button" class="gallery-filter-btn active" data-filter="all">
