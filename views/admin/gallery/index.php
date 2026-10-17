@@ -13,38 +13,23 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
 
-// System Protected Categories (Permanent - cannot be deleted)
-$protectedCategories = ['Dining & Food', 'Banquet & Events', 'Swimming Pool'];
-
-// Ensure category management table exists and seed permanent system categories
+// System Protected Categories: loaded dynamically from database where is_system = 1
+$protectedCategories = [];
 try {
-    $pdo->exec("CREATE TABLE IF NOT EXISTS gallery_categories (
-        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(100) NOT NULL UNIQUE,
-        sort_order INT DEFAULT 0,
-        is_system TINYINT(1) DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-    // Add is_system column if it doesn't exist
-    try {
-        $pdo->exec("ALTER TABLE gallery_categories ADD COLUMN is_system TINYINT(1) DEFAULT 0");
-    } catch (Exception $e) {}
-
-    // Seed the 3 required permanent categories with exact names and lowest sort orders
-    $catInit = [
-        ['name' => 'Dining & Food', 'sort' => 1],
-        ['name' => 'Banquet & Events', 'sort' => 2],
-        ['name' => 'Swimming Pool', 'sort' => 3]
-    ];
-    foreach ($catInit as $ci) {
-        $stmtC = $pdo->prepare("INSERT INTO gallery_categories (name, sort_order, is_system) 
-                                VALUES (:name, :sort, 1) 
-                                ON DUPLICATE KEY UPDATE is_system = 1, sort_order = :sort");
-        $stmtC->execute([':name' => $ci['name'], ':sort' => $ci['sort']]);
+    $pCats = $pdo->query("SELECT name FROM gallery_categories WHERE is_system = 1 ORDER BY sort_order ASC, name ASC");
+    if ($pCats) {
+        $protectedCategories = $pCats->fetchAll(PDO::FETCH_COLUMN);
     }
-} catch (Exception $e) {
-    // Suppress silently if restricted
+} catch (Exception $e) {}
+
+// Fallback if table not queried yet
+if (empty($protectedCategories)) {
+    try {
+        $pCats = $pdo->query("SELECT name FROM gallery_categories ORDER BY sort_order ASC, name ASC LIMIT 4");
+        if ($pCats) {
+            $protectedCategories = $pCats->fetchAll(PDO::FETCH_COLUMN);
+        }
+    } catch (Exception $e) {}
 }
 
 // Handle Add / Create Category (POST)

@@ -240,11 +240,12 @@ CREATE TABLE `gallery_categories` (
     INDEX `idx_gallery_cat_sort` (`sort_order`, `name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Initial Seed for Permanent Signature Experience Core Categories
+-- Initial Seed for Permanent Core Categories
 INSERT INTO `gallery_categories` (`id`, `name`, `sort_order`, `is_system`) VALUES
 (1, 'Dining & Food', 1, 1),
 (2, 'Banquet & Events', 2, 1),
-(3, 'Swimming Pool', 3, 1)
+(3, 'Swimming Pool', 3, 1),
+(4, 'Premium Building', 4, 1)
 ON DUPLICATE KEY UPDATE 
     `sort_order` = VALUES(`sort_order`),
     `is_system` = 1;

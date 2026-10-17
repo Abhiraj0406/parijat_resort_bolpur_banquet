@@ -36,11 +36,36 @@ foreach ($rooms as $r) {
     $totalRoomCount += (int)($r['total_rooms'] ?? 0);
 }
 if ($totalRoomCount === 0) { $totalRoomCount = 19; }
+
+// Ensure Premium Building system category exists in database
+try {
+    $pdo->exec("INSERT INTO gallery_categories (name, sort_order, is_system) 
+                VALUES ('Premium Building', 4, 1) 
+                ON DUPLICATE KEY UPDATE is_system = 1, sort_order = 4");
+} catch (Exception $e) {}
+
+// Dynamic Premium Building Architecture Slides (Managed from Admin UI Gallery Category)
+$premiumBuildingSlides = [];
+try {
+    $bldgStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
+                               WHERE (category = 'Premium Building' OR LOWER(TRIM(category)) IN ('premium building', 'building', 'premium')) 
+                               AND status = 'active' 
+                               ORDER BY sort_order ASC, id ASC");
+    $bldgStmt->execute();
+    while ($row = $bldgStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+            $premiumBuildingSlides[] = $row;
+        }
+    }
+} catch (Exception $e) {}
+
+$bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBuildingSlides[0]['image_path'] : 'image/banner_bg.jpg';
 ?>
 
 <!--================Breadcrumb Area =================-->
 <section class="breadcrumb_area" style="position: relative; overflow: hidden;">
-    <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background="" style="background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('<?php echo base_url('image/banner_bg.jpg'); ?>') no-repeat scroll center center / cover; opacity: 1;"></div>
+    <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background="" style="background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('<?php echo base_url(htmlspecialchars($bldgBreadcrumbBg)); ?>') no-repeat scroll center center / cover; opacity: 1;"></div>
     <div class="container">
         <div class="page-cover text-center">
             <h2 class="page-cover-tittle font-weight-bold text-white">Resort Accommodation</h2>
@@ -56,6 +81,47 @@ if ($totalRoomCount === 0) { $totalRoomCount = 19; }
 <!--================ Detailed Accomodation Area =================-->
 <section class="accomodation_area section_gap">
     <div class="container">
+        <!-- Premium Building Architecture (Morning & Night Views) -->
+        <?php if (!empty($premiumBuildingSlides)): ?>
+        <div class="row mb-5 justify-content-center">
+            <div class="col-lg-11">
+                <div class="card border-0 shadow-lg rounded-xl overflow-hidden" style="border-radius: 16px; padding: 0 !important;">
+                    <div id="premiumBuildingCarousel" class="carousel slide" data-ride="carousel" data-interval="3000" data-pause="false">
+                        <?php if (count($premiumBuildingSlides) > 1): ?>
+                        <ol class="carousel-indicators" style="margin-bottom: 20px; z-index: 3;">
+                            <?php foreach ($premiumBuildingSlides as $bIdx => $bSlide): ?>
+                                <li data-target="#premiumBuildingCarousel" data-slide-to="<?php echo $bIdx; ?>" class="<?php echo $bIdx === 0 ? 'active' : ''; ?>"></li>
+                            <?php endforeach; ?>
+                        </ol>
+                        <?php endif; ?>
+                        <div class="carousel-inner" style="height: 420px; max-height: 55vh;">
+                            <?php foreach ($premiumBuildingSlides as $bIdx => $bSlide): ?>
+                                <div class="carousel-item <?php echo $bIdx === 0 ? 'active' : ''; ?> h-100">
+                                    <img src="<?php echo base_url(htmlspecialchars($bSlide['image_path'])); ?>" class="d-block w-100 h-100" alt="<?php echo htmlspecialchars($bSlide['caption'] ?: 'Premium Accommodation Building'); ?>" style="object-fit: cover;">
+                                    <?php if (!empty($bSlide['caption'])): ?>
+                                    <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.65); border-radius: 8px; padding: 8px 18px; bottom: 25px;">
+                                        <h5 class="text-white font-weight-bold mb-0"><i class="fa fa-building text-warning mr-2"></i><?php echo htmlspecialchars($bSlide['caption']); ?></h5>
+                                    </div>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php if (count($premiumBuildingSlides) > 1): ?>
+                        <a class="carousel-control-prev" href="#premiumBuildingCarousel" role="button" data-slide="prev" style="width: 12%; z-index: 4;">
+                            <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.6); border-radius: 50%; padding: 16px;"></span>
+                            <span class="sr-only">Previous</span>
+                        </a>
+                        <a class="carousel-control-next" href="#premiumBuildingCarousel" role="button" data-slide="next" style="width: 12%; z-index: 4;">
+                            <span class="carousel-control-next-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.6); border-radius: 50%; padding: 16px;"></span>
+                            <span class="sr-only">Next</span>
+                        </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <div class="section_title text-center pt-2 mt-2">
             <span class="text-uppercase text-warning font-weight-bold text-wrap" style="letter-spacing: 1px; white-space: normal; display: inline-block; max-width: 100%;"><?php echo $totalRoomCount; ?> Serene Units</span>
             <h2 class="title_color mt-1">Our Room Categories</h2>
