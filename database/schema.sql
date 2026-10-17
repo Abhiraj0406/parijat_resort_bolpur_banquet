@@ -414,6 +414,35 @@ ON DUPLICATE KEY UPDATE
     `role`          = VALUES(`role`), 
     `status`        = VALUES(`status`);
 
+-- ==============================================================================
+-- INITIAL SEED: RESORT POLICIES & GUIDELINES (18 Live Guidelines)
+-- ==============================================================================
+INSERT INTO `policies` (`id`, `title`, `type`, `content`, `status`) VALUES
+(1, 'Standard Check-In Schedule', 'checkin', 'Rooms are ready for occupancy from 12:30 PM onwards upon presentation of valid government photo ID. Kindly confirm with front office prior to arrival if late night check-in is required.', 'active'),
+(2, 'Standard Check-Out Schedule', 'checkin', 'Check-out is strictly at 11:00 AM to allow our housekeeping team adequate sanitization time for arriving guests. Late checkout requests are subject to availability and nominal charges.', 'active'),
+(3, 'Early Check-In & Late Check-Out Policy', 'checkin', 'Early check-in or late check-out is strictly subject to room availability on the date of request and may attract nominal charges. Prior intimation to the front desk is requested.', 'active'),
+(4, 'Mandatory Guest Identification', 'checkin', 'As per local government regulations, all adult guests must present original government-issued photo ID (Aadhaar, Passport, Voter ID, or Driving License) at check-in. PAN cards are not accepted.', 'active'),
+(5, 'Outside Food is NOT Allowed', 'dining', 'To ensure hygiene, kitchen quality standards, and pest prevention, outside cooked food or food deliveries from third-party vendors are strictly prohibited on the resort premises.', 'active'),
+(6, 'Room Delivery Service Policy', 'dining', 'Room delivery is gladly provided for breakfast, evening snacks, and dinner. Special Note: Room delivery is NOT available during lunch hours because authentic Thali service is exclusively served in the dining hall.', 'active'),
+(7, 'Restaurant Dining Timings', 'dining', 'Labanya\'s Heshel Ghar serves freshly prepared meals during designated hours: Breakfast: 9:00 AM – 10:00 AM | Lunch (Thali): 1:00 PM – 3:00 PM | Snacks: 6:00 PM – 8:30 PM (Last order: 8:00 PM) | Dinner: 9:00 PM – 10:30 PM (Last order: 9:00 PM | Closes: 10:30 PM).', 'active'),
+(8, '50% Advance Booking Deposit', 'cancellation', 'All room bookings require a mandatory 50% advance payment to confirm the reservation. The remaining 50% must be cleared during check-in.', 'active'),
+(9, 'Strict No-Refund Cancellation Policy', 'cancellation', 'In case of reservation cancellation, no monetary refund will be issued under any circumstances.', 'active'),
+(10, '3-Month Date Carry Forward (Regular Season)', 'cancellation', 'During regular periods, cancelled bookings may be carried forward to an alternate date within 3 months from the original cancellation date (subject to room availability).', 'active'),
+(11, 'Peak Season Special Rules', 'cancellation', 'During peak tourist seasons, festivals (e.g., Poush Mela, Basanta Utsav) and long weekends: • No refund • No date alteration. Date alteration is considered only if a replacement booking is received for the exact same dates.', 'active'),
+(12, 'Extra Person Policy (Ages 10+)', 'stay', 'An extra person aged 10 years and above is chargeable with additional mattress and linen provided upon request. Children under 10 years stay complimentary when sharing existing bedding.', 'active'),
+(13, 'Visitors Policy (9:30 PM Cutoff)', 'stay', 'Relatives and external visitors are warmly welcome to visit guests in common areas. However, for guest safety and privacy, visitors are strictly not allowed after 9:30 PM in room premises.', 'active'),
+(14, 'Tranquility & Quiet Hours Policy', 'stay', 'To ensure a peaceful and serene environment for all staying guests, loud music, shouting, or parties in open lawns and corridors are restricted after 10:00 PM.', 'active'),
+(15, 'Pool Operational Hours', 'pool', 'The swimming pool is open daily from 10:00 AM to 9:30 PM. Night swimming after 9:30 PM is strictly prohibited for filtration, chlorination and safety purposes.', 'active'),
+(16, 'Mandatory Swimwear', 'pool', 'Guests must wear proper synthetic/nylon swimming costumes. Cotton clothes, denims, or casual t-shirts are not permitted inside pool water.', 'active'),
+(17, 'Holi & Colors Policy', 'pool', 'To protect filtration pumps and water hygiene, entering the pool with colors/gulal is strictly prohibited. Guests must shower thoroughly before entering the pool.', 'active'),
+(18, 'Housekeeping Timings: 10:00 AM – 11:00 AM', 'other', 'Daily room cleaning and bed making is performed between 10:00 AM and 11:00 AM only. Please note: After 11:00 AM, daily room cleaning service will not be available.', 'active'),
+(19, 'Multiple-Night Room Kit Refill', 'other', 'For guests staying multiple consecutive nights, complimentary bathroom kits (soaps, shampoo sachets, dental kits) and tea/coffee supplies are refilled upon daily morning housekeeping requests.', 'active')
+ON DUPLICATE KEY UPDATE 
+    `title`   = VALUES(`title`),
+    `type`    = VALUES(`type`),
+    `content` = VALUES(`content`),
+    `status`  = VALUES(`status`);
+
 SET FOREIGN_KEY_CHECKS = @OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS = @OLD_UNIQUE_CHECKS;
 SET SQL_MODE = @OLD_SQL_MODE;
