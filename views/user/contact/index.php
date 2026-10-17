@@ -4,23 +4,40 @@ defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
-// Site & Management Details
-$resort_name = $site_settings['resort_name'] ?? 'Parijat Resort Bolpur';
-$address = $site_settings['address'] ?? 'Near Shantiniketan, Bolpur, Birbhum, West Bengal - 731204, India';
-$phone_primary = $site_settings['phone_primary'] ?? '+91 98302 76364';
-$phone_secondary = $site_settings['phone_secondary'] ?? '+91 98309 09875';
-$whatsapp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
-$email = $site_settings['email_address'] ?? 'info@parijatresortbolpur.com';
+// Dynamic Site & Contact Settings (No hardcoding - all managed via Admin Panel)
+$resort_name        = !empty($site_settings['resort_name']) ? $site_settings['resort_name'] : (defined('RESORT_NAME') ? RESORT_NAME : 'Parijat Resort Bolpur');
+$address            = !empty($site_settings['address']) ? $site_settings['address'] : (defined('RESORT_ADDRESS') ? RESORT_ADDRESS : 'Near Shantiniketan, Bolpur, Birbhum, West Bengal - 731204, India');
+$phone_primary      = !empty($site_settings['phone_primary']) ? $site_settings['phone_primary'] : (defined('PRIMARY_PHONE') ? PRIMARY_PHONE : '+91 98302 76364');
+$phone_secondary    = !empty($site_settings['phone_secondary']) ? $site_settings['phone_secondary'] : (defined('SECONDARY_PHONE') ? SECONDARY_PHONE : '+91 98309 09875');
+$whatsapp           = !empty($site_settings['whatsapp_number']) ? $site_settings['whatsapp_number'] : (defined('WHATSAPP_NUMBER') ? WHATSAPP_NUMBER : '+91 98309 09875');
+$email              = !empty($site_settings['email_address']) ? $site_settings['email_address'] : (defined('RECEPTION_EMAIL') ? RECEPTION_EMAIL : 'info@parijatresortbolpur.com');
+$front_office_note  = !empty($site_settings['front_office_note']) ? $site_settings['front_office_note'] : 'Open 24/7 for assisted check-in & guest support.';
 
-// Management Team
-$proprietor = $site_settings['proprietor_name'] ?? 'Mr. Ananda Kumar Saha';
-$finance_head = $site_settings['finance_head_name'] ?? 'Mr. Arindam Saha';
-$manager = $site_settings['manager_name'] ?? 'Mr. Tonmay Guha';
-$manager_phone = $site_settings['manager_phone'] ?? '+91 87775 13554';
+// Dynamic Management Team Details (No hardcoding - all managed via Admin Panel)
+$proprietor         = !empty($site_settings['proprietor_name']) ? $site_settings['proprietor_name'] : 'Mr. Ananda Kumar Saha';
+$proprietor_title   = !empty($site_settings['proprietor_title']) ? $site_settings['proprietor_title'] : 'Proprietor';
+$proprietor_bio     = !empty($site_settings['proprietor_bio']) ? $site_settings['proprietor_bio'] : 'Guiding vision and stewardship of Parijat Resort, fostering genuine cultural warmth and serene leisure near Shantiniketan.';
 
-$clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
-$clean_p1 = preg_replace('/[^0-9]/', '', $phone_primary);
-$clean_p2 = preg_replace('/[^0-9]/', '', $phone_secondary);
+$finance_head       = !empty($site_settings['finance_head_name']) ? $site_settings['finance_head_name'] : 'Mr. Arindam Saha';
+$finance_head_title = !empty($site_settings['finance_head_title']) ? $site_settings['finance_head_title'] : 'Finance & Administrative Head';
+$finance_head_bio   = !empty($site_settings['finance_head_bio']) ? $site_settings['finance_head_bio'] : 'Overseeing institutional administration, guest services excellence, and corporate accounts.';
+
+$manager            = !empty($site_settings['manager_name']) ? $site_settings['manager_name'] : 'Mr. Tonmay Guha';
+$manager_title      = !empty($site_settings['manager_title']) ? $site_settings['manager_title'] : 'Resort Manager';
+$manager_phone      = !empty($site_settings['manager_phone']) ? $site_settings['manager_phone'] : (defined('MANAGER_PHONE') ? MANAGER_PHONE : '+91 87775 13554');
+$manager_bio        = !empty($site_settings['manager_bio']) ? $site_settings['manager_bio'] : 'Direct operations manager overseeing on-site guest check-ins, banquet coordination, and room services.';
+
+// Dynamic Operational Timings & Reservation Policies (No hardcoding - all managed via Admin Panel)
+$check_in_time        = !empty($site_settings['check_in_time']) ? $site_settings['check_in_time'] : '12:30 PM';
+$check_out_time       = !empty($site_settings['check_out_time']) ? $site_settings['check_out_time'] : '11:00 AM';
+$pool_timings         = !empty($site_settings['swimming_pool_timings']) ? $site_settings['swimming_pool_timings'] : '10:00 AM – 9:30 PM';
+$advance_deposit_note = !empty($site_settings['advance_deposit_note']) ? $site_settings['advance_deposit_note'] : '50% deposit required for confirmed reservations';
+$outside_food_note    = !empty($site_settings['outside_food_note']) ? $site_settings['outside_food_note'] : 'Strictly not allowed';
+
+// Sanitized click-to-call / click-to-whatsapp strings
+$clean_wa  = preg_replace('/[^0-9]/', '', $whatsapp);
+$clean_p1  = preg_replace('/[^0-9]/', '', $phone_primary);
+$clean_p2  = preg_replace('/[^0-9]/', '', $phone_secondary);
 $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
 ?>
 
@@ -75,7 +92,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
 <section class="contact_area section_gap bg-light">
     <div class="container">
 
-        <!-- Management Team Section (Phase 11) -->
+        <!-- Management Team Section (All Dynamic - Admin Controlled) -->
         <div class="mb-5">
             <div class="text-center mb-4 pt-5 mt-4">
                 <span class="badge badge-pill badge-warning text-dark font-weight-bold px-3 py-2 text-uppercase text-wrap" style="font-size: 0.82rem; letter-spacing: 1px; white-space: normal; max-width: 100%; display: inline-block;">
@@ -83,7 +100,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 </span>
                 <h2 class="title_color font-weight-bold mt-2">Executive Management</h2>
                 <p class="text-muted mx-auto" style="max-width: 600px;">
-                    Dedicated leadership committed to warm hospitality and exceptional guest experiences at Parijat Resort Bolpur.
+                    Dedicated leadership committed to warm hospitality and exceptional guest experiences at <?php echo htmlspecialchars($resort_name); ?>.
                 </p>
             </div>
 
@@ -95,9 +112,9 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                             <i class="bi bi-person-circle" style="font-size: 2.4rem; color: #f59e0b;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($proprietor); ?></h5>
-                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #f59e0b; letter-spacing: 1px;">Proprietor</div>
+                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #f59e0b; letter-spacing: 1px;"><?php echo htmlspecialchars($proprietor_title); ?></div>
                         <p class="small text-muted mb-0">
-                            Guiding vision and stewardship of Parijat Resort, fostering genuine cultural warmth and serene leisure near Shantiniketan.
+                            <?php echo htmlspecialchars($proprietor_bio); ?>
                         </p>
                     </div>
                 </div>
@@ -109,9 +126,9 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                             <i class="bi bi-briefcase-fill" style="font-size: 2.2rem; color: #3b82f6;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($finance_head); ?></h5>
-                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #3b82f6; letter-spacing: 1px;">Finance &amp; Administrative Head</div>
+                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #3b82f6; letter-spacing: 1px;"><?php echo htmlspecialchars($finance_head_title); ?></div>
                         <p class="small text-muted mb-0">
-                            Overseeing institutional administration, guest services excellence, and corporate accounts.
+                            <?php echo htmlspecialchars($finance_head_bio); ?>
                         </p>
                     </div>
                 </div>
@@ -123,9 +140,9 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                             <i class="bi bi-person-badge-fill" style="font-size: 2.3rem; color: #10b981;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($manager); ?></h5>
-                        <div class="font-weight-bold text-uppercase small mb-2" style="color: #10b981; letter-spacing: 1px;">Resort Manager</div>
+                        <div class="font-weight-bold text-uppercase small mb-2" style="color: #10b981; letter-spacing: 1px;"><?php echo htmlspecialchars($manager_title); ?></div>
                         <p class="small text-muted mb-3">
-                            Direct operations manager overseeing on-site guest check-ins, banquet coordination, and room services.
+                            <?php echo htmlspecialchars($manager_bio); ?>
                         </p>
                         <!-- Click to Call Manager -->
                         <a href="tel:<?php echo $clean_mgr; ?>" class="btn btn-outline-success btn-sm rounded-pill font-weight-bold px-3">
@@ -158,7 +175,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                         </a>
 
                         <!-- Click-to-WhatsApp -->
-                        <a href="https://wa.me/<?php echo $clean_wa; ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20booking%20at%20Parijat%20Resort%20Bolpur." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold shadow-sm rounded-pill mb-2">
+                        <a href="https://wa.me/<?php echo $clean_wa; ?>?text=Hello,%20I%20would%20like%20to%20enquire%20about%20booking%20at%20<?php echo urlencode($resort_name); ?>." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold shadow-sm rounded-pill mb-2">
                             <i class="fa fa-whatsapp mr-2"></i> WhatsApp: <?php echo htmlspecialchars($whatsapp); ?>
                         </a>
                     </div>
@@ -171,7 +188,7 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                             <strong>Address:</strong> <?php echo htmlspecialchars($address); ?>
                         </p>
                         <p class="text-muted small mb-2">
-                            <strong>Front Office:</strong> Open 24/7 for assisted check-in &amp; guest support.
+                            <strong>Front Office:</strong> <?php echo htmlspecialchars($front_office_note); ?>
                         </p>
                         <p class="text-muted small mb-0">
                             <strong>Email:</strong> <a href="mailto:<?php echo htmlspecialchars($email); ?>"><?php echo htmlspecialchars($email); ?></a>
@@ -181,17 +198,17 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
             </div>
         </div>
 
-        <!-- Contact Form & Direct Messages -->
+        <!-- Contact Form & Direct Messages (All Dynamic) -->
         <div class="row">
             <div class="col-lg-5 mb-4 mb-lg-0">
                 <div class="card border-0 shadow-sm rounded-lg p-4 bg-white h-100">
                     <h5 class="font-weight-bold text-dark mb-3"><i class="fa fa-info-circle text-primary mr-2"></i> Reservation Notes</h5>
                     <ul class="list-unstyled text-muted small leading-loose mb-0">
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-In:</strong> <?php echo htmlspecialchars($site_settings['check_in_time'] ?? '12:30 PM'); ?> (Confirm if late arrival)</li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-Out:</strong> <?php echo htmlspecialchars($site_settings['check_out_time'] ?? '11:00 AM'); ?></li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Advance:</strong> 50% deposit required for confirmed reservations</li>
-                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> <?php echo htmlspecialchars($site_settings['swimming_pool_timings'] ?? '10:00 AM – 9:30 PM'); ?></li>
-                        <li><i class="fa fa-check text-success mr-2"></i> <strong>Outside Food:</strong> Strictly not allowed</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-In:</strong> <?php echo htmlspecialchars($check_in_time); ?> (Confirm if late arrival)</li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Check-Out:</strong> <?php echo htmlspecialchars($check_out_time); ?></li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Advance:</strong> <?php echo htmlspecialchars($advance_deposit_note); ?></li>
+                        <li class="mb-2"><i class="fa fa-check text-success mr-2"></i> <strong>Pool Hours:</strong> <?php echo htmlspecialchars($pool_timings); ?></li>
+                        <li><i class="fa fa-check text-success mr-2"></i> <strong>Outside Food:</strong> <?php echo htmlspecialchars($outside_food_note); ?></li>
                     </ul>
                 </div>
             </div>
