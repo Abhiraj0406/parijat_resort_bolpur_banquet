@@ -229,13 +229,34 @@ CREATE TABLE `facilities` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 12. TABLE: gallery
+-- 12. TABLE: gallery_categories
+-- ------------------------------------------------------------------------------
+CREATE TABLE `gallery_categories` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `name` VARCHAR(100) NOT NULL UNIQUE,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_system` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = Permanent core system category (cannot be deleted), 0 = Dynamic category',
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_gallery_cat_sort` (`sort_order`, `name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Initial Seed for Permanent Signature Experience Core Categories
+INSERT INTO `gallery_categories` (`id`, `name`, `sort_order`, `is_system`) VALUES
+(1, 'Dining & Food', 1, 1),
+(2, 'Banquet & Events', 2, 1),
+(3, 'Swimming Pool', 3, 1)
+ON DUPLICATE KEY UPDATE 
+    `sort_order` = VALUES(`sort_order`),
+    `is_system` = 1;
+
+-- ------------------------------------------------------------------------------
+-- 13. TABLE: gallery
 -- ------------------------------------------------------------------------------
 CREATE TABLE `gallery` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `image_path` VARCHAR(255) NOT NULL,
     `caption` VARCHAR(200) NULL,
-    `category` VARCHAR(80) NOT NULL DEFAULT 'Resort' COMMENT 'Resort, Rooms, Pool, Banquet, Dining, Reception',
+    `category` VARCHAR(100) NOT NULL DEFAULT 'Resort' COMMENT 'Dining & Food, Banquet & Events, Swimming Pool, Resort, etc.',
     `sort_order` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -248,7 +269,7 @@ CREATE TABLE `gallery` (
 -- ==============================================================================
 
 -- ------------------------------------------------------------------------------
--- 13. TABLE: booking_inquiries
+-- 14. TABLE: booking_inquiries
 -- ------------------------------------------------------------------------------
 CREATE TABLE `booking_inquiries` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -275,7 +296,7 @@ CREATE TABLE `booking_inquiries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 14. TABLE: reservations
+-- 15. TABLE: reservations
 -- ------------------------------------------------------------------------------
 CREATE TABLE `reservations` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -292,7 +313,7 @@ CREATE TABLE `reservations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 15. TABLE: contact_inquiries
+-- 16. TABLE: contact_inquiries
 -- ------------------------------------------------------------------------------
 CREATE TABLE `contact_inquiries` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -313,7 +334,7 @@ CREATE TABLE `contact_inquiries` (
 -- ==============================================================================
 
 -- ------------------------------------------------------------------------------
--- 16. TABLE: site_settings
+-- 17. TABLE: site_settings
 -- ------------------------------------------------------------------------------
 CREATE TABLE `site_settings` (
     `setting_key` VARCHAR(100) PRIMARY KEY,
@@ -323,7 +344,7 @@ CREATE TABLE `site_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 17. TABLE: seo_settings
+-- 18. TABLE: seo_settings
 -- ------------------------------------------------------------------------------
 CREATE TABLE `seo_settings` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -340,7 +361,7 @@ CREATE TABLE `seo_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 18. TABLE: policies
+-- 19. TABLE: policies
 -- ------------------------------------------------------------------------------
 CREATE TABLE `policies` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -354,7 +375,7 @@ CREATE TABLE `policies` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 19. TABLE: social_links
+-- 20. TABLE: social_links
 -- ------------------------------------------------------------------------------
 CREATE TABLE `social_links` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

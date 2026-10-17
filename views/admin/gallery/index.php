@@ -13,24 +13,38 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
 
-// Ensure category management table exists and seed from existing gallery records
+// System Protected Categories (Permanent - cannot be deleted)
+$protectedCategories = ['Dining & Food', 'Banquet & Events', 'Swimming Pool'];
+
+// Ensure category management table exists and seed permanent system categories
 try {
     $pdo->exec("CREATE TABLE IF NOT EXISTS gallery_categories (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(100) NOT NULL UNIQUE,
         sort_order INT DEFAULT 0,
+        is_system TINYINT(1) DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-    // Check if table is empty, seed with current distinct categories if any
-    $checkCat = $pdo->query("SELECT COUNT(*) FROM gallery_categories")->fetchColumn();
-    if ($checkCat == 0) {
-        $pdo->exec("INSERT IGNORE INTO gallery_categories (name) 
-                    SELECT DISTINCT category FROM gallery 
-                    WHERE category IS NOT NULL AND TRIM(category) != ''");
+    // Add is_system column if it doesn't exist
+    try {
+        $pdo->exec("ALTER TABLE gallery_categories ADD COLUMN is_system TINYINT(1) DEFAULT 0");
+    } catch (Exception $e) {}
+
+    // Seed the 3 required permanent categories with exact names and lowest sort orders
+    $catInit = [
+        ['name' => 'Dining & Food', 'sort' => 1],
+        ['name' => 'Banquet & Events', 'sort' => 2],
+        ['name' => 'Swimming Pool', 'sort' => 3]
+    ];
+    foreach ($catInit as $ci) {
+        $stmtC = $pdo->prepare("INSERT INTO gallery_categories (name, sort_order, is_system) 
+                                VALUES (:name, :sort, 1) 
+                                ON DUPLICATE KEY UPDATE is_system = 1, sort_order = :sort");
+        $stmtC->execute([':name' => $ci['name'], ':sort' => $ci['sort']]);
     }
 } catch (Exception $e) {
-    // Suppress silently if exists or restricted
+    // Suppress silently if restricted
 }
 
 // Handle Add / Create Category (POST)
@@ -64,24 +78,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if (isset($_GET['action']) && $_GET['action'] === 'delete_category' && isset($_GET['cat_id'])) {
     $catId = (int)$_GET['cat_id'];
     try {
-        $catFetch = $pdo->prepare("SELECT name FROM gallery_categories WHERE id = :id");
+        $catFetch = $pdo->prepare("SELECT id, name, is_system FROM gallery_categories WHERE id = :id");
         $catFetch->execute([':id' => $catId]);
         $targetCat = $catFetch->fetch();
 
         if ($targetCat) {
             $targetName = $targetCat['name'];
-            // Check photos count under this category
-            $countStmt = $pdo->prepare("SELECT COUNT(*) FROM gallery WHERE category = :cat");
-            $countStmt->execute([':cat' => $targetName]);
-            $photoCount = (int)$countStmt->fetchColumn();
-
-            if ($photoCount > 0) {
-                // User requirement: Cannot delete category if images exist inside it.
-                $errorMsg = 'Cannot delete category "' . htmlspecialchars($targetName) . '" because it still contains ' . $photoCount . ' image(s). Please delete the images first before deleting this category.';
+            if (!empty($targetCat['is_system']) || in_array($targetName, $protectedCategories)) {
+                $errorMsg = 'Cannot delete "' . htmlspecialchars($targetName) . '" as it is a permanent core system category for Signature Experiences.';
             } else {
-                $delCatStmt = $pdo->prepare("DELETE FROM gallery_categories WHERE id = :id");
-                $delCatStmt->execute([':id' => $catId]);
-                $successMsg = 'Category "' . htmlspecialchars($targetName) . '" deleted successfully.';
+                // Check photos count under this category
+                $countStmt = $pdo->prepare("SELECT COUNT(*) FROM gallery WHERE category = :cat");
+                $countStmt->execute([':cat' => $targetName]);
+                $photoCount = (int)$countStmt->fetchColumn();
+
+                if ($photoCount > 0) {
+                    // User requirement: Cannot delete category if images exist inside it.
+                    $errorMsg = 'Cannot delete category "' . htmlspecialchars($targetName) . '" because it still contains ' . $photoCount . ' image(s). Please delete the images first before deleting this category.';
+                } else {
+                    $delCatStmt = $pdo->prepare("DELETE FROM gallery_categories WHERE id = :id");
+                    $delCatStmt->execute([':id' => $catId]);
+                    $successMsg = 'Category "' . htmlspecialchars($targetName) . '" deleted successfully.';
+                }
             }
         } else {
             $errorMsg = 'Category not found.';
@@ -280,7 +298,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
 // Fetch categories STRICTLY from database (NO HARDCODING)
 $catRecords = [];
 try {
-    $catQuery = $pdo->query("SELECT id, name, sort_order FROM gallery_categories ORDER BY sort_order ASC, name ASC");
+    $catQuery = $pdo->query("SELECT id, name, sort_order, is_system FROM gallery_categories ORDER BY sort_order ASC, name ASC");
     $catRecords = $catQuery ? $catQuery->fetchAll() : [];
 } catch (Exception $e) {}
 
@@ -355,23 +373,31 @@ $csrfToken = generate_csrf_token();
                 <?php foreach ($catRecords as $cat): 
                     $photoCnt = $categoryCounts[$cat['name']] ?? 0;
                     $isActive = ($filterCategory === $cat['name']);
+                    $isProtected = (!empty($cat['is_system']) || in_array($cat['name'], $protectedCategories));
                 ?>
                     <div class="btn-group btn-group-sm" role="group">
                         <a href="gallery.php?cat=<?php echo urlencode($cat['name']); ?>" 
                            class="btn <?php echo $isActive ? 'btn-primary' : 'btn-light border'; ?> px-3">
+                            <?php if ($isProtected): ?><i class="bi bi-shield-lock-fill text-warning me-1" title="Permanent Core Category"></i><?php endif; ?>
                             <?php echo htmlspecialchars($cat['name']); ?> 
                             <span class="badge <?php echo $isActive ? 'bg-white text-primary' : 'bg-secondary text-white'; ?> ms-1">
                                 <?php echo $photoCnt; ?>
                             </span>
                         </a>
-                        <button type="button" 
-                                class="btn <?php echo $isActive ? 'btn-primary' : 'btn-light border'; ?> text-danger btn-delete-category" 
-                                data-cat-id="<?php echo $cat['id']; ?>" 
-                                data-cat-name="<?php echo htmlspecialchars($cat['name']); ?>" 
-                                data-photo-count="<?php echo $photoCnt; ?>" 
-                                title="Delete Category '<?php echo htmlspecialchars($cat['name']); ?>'">
-                            <i class="bi bi-x-circle-fill"></i>
-                        </button>
+                        <?php if ($isProtected): ?>
+                            <span class="btn <?php echo $isActive ? 'btn-primary' : 'btn-light border'; ?> text-muted" style="cursor: not-allowed; opacity: 0.6;" title="Permanent Core Category (Cannot be deleted)">
+                                <i class="bi bi-lock-fill"></i>
+                            </span>
+                        <?php else: ?>
+                            <button type="button" 
+                                    class="btn <?php echo $isActive ? 'btn-primary' : 'btn-light border'; ?> text-danger btn-delete-category" 
+                                    data-cat-id="<?php echo $cat['id']; ?>" 
+                                    data-cat-name="<?php echo htmlspecialchars($cat['name']); ?>" 
+                                    data-photo-count="<?php echo $photoCnt; ?>" 
+                                    title="Delete Category '<?php echo htmlspecialchars($cat['name']); ?>'">
+                                <i class="bi bi-x-circle-fill"></i>
+                            </button>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
@@ -399,13 +425,29 @@ $csrfToken = generate_csrf_token();
                                 <i class="bi bi-plus-circle me-1"></i>New Category
                             </a>
                         </div>
-                        <input type="text" class="form-control" name="category" placeholder="Type or choose category..." list="categoryList" value="<?php echo htmlspecialchars($filterCategory); ?>" required>
+                        <input type="text" class="form-control" id="categoryInput" name="category" placeholder="Type or choose category..." list="categoryList" value="<?php echo htmlspecialchars($filterCategory); ?>" required>
                         <datalist id="categoryList">
                             <?php foreach ($catRecords as $c): ?>
                                 <option value="<?php echo htmlspecialchars($c['name']); ?>">
                             <?php endforeach; ?>
                         </datalist>
-                        <small class="text-muted">Pick from existing categories or type a new one.</small>
+                        
+                        <!-- Quick Pick for Signature Experience Core Categories -->
+                        <div class="mt-2 p-2 bg-light rounded border border-dashed">
+                            <div class="small fw-bold text-secondary mb-1">
+                                <i class="bi bi-stars text-warning me-1"></i>Signature Experience Categories:
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <?php foreach ($protectedCategories as $pCat): ?>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 font-monospace" style="font-size: 0.75rem;" onclick="document.getElementById('categoryInput').value = '<?php echo addslashes($pCat); ?>';">
+                                        + <?php echo htmlspecialchars($pCat); ?>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="text-muted" style="font-size: 0.72rem; margin-top: 4px;">
+                                Photos uploaded here automatically appear in Homepage Signature Experiences sliders.
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="mb-3">

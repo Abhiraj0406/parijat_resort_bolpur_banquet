@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $page_title = "AC Banquet & Conference Hall | Parijat Resort Bolpur";
 $current_page = "banquet";
 $meta_description = "Spacious AC banquet hall and lawn for weddings and corporate gatherings in Shantiniketan Bolpur.";
@@ -47,7 +47,28 @@ if (empty($eventOptions)) {
 
 $banquet_id = $banquet ? (int)($banquet['id'] ?? 0) : 0;
 $banquet_images = [];
-if ($banquet_id > 0) {
+
+// Dynamic Banquet & Events Images from Gallery Category
+try {
+    $galStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
+                             WHERE (category = 'Banquet & Events' OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events')) 
+                             AND status = 'active' 
+                             ORDER BY sort_order ASC, id DESC");
+    $galStmt->execute();
+    while ($row = $galStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+            $banquet_images[] = [
+                'id' => $row['id'],
+                'image_path' => $row['image_path'],
+                'alt_text' => !empty($row['caption']) ? $row['caption'] : 'Parijat AC Banquet & Conference Hall'
+            ];
+        }
+    }
+} catch (Exception $e) {}
+
+// Fallback to banquet_images table if gallery category has none yet
+if (empty($banquet_images) && $banquet_id > 0) {
     try {
         $imgStmt = $pdo->prepare("SELECT * FROM banquet_images WHERE banquet_id = ? ORDER BY is_featured DESC, id ASC");
         $imgStmt->execute([$banquet_id]);
@@ -334,7 +355,7 @@ if (empty($waNumber)) {
             <div class="col-lg-6">
                 <div class="banquet-carousel-box mt-4 mt-lg-0">
                     <?php if (!empty($banquet_images)): ?>
-                    <div id="banquetCarousel" class="carousel slide" data-ride="carousel" data-interval="5000">
+                    <div id="banquetCarousel" class="carousel slide" data-ride="carousel" data-interval="3000" data-pause="false">
                         <?php if (count($banquet_images) > 1): ?>
                         <ol class="carousel-indicators banquet-carousel-indicators">
                             <?php foreach ($banquet_images as $index => $img): ?>

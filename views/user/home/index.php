@@ -115,6 +115,52 @@ try {
     }
 } catch (Exception $e) {}
 
+// Query Gallery images for the 3 Signature Experiences (Dining & Food, Banquet & Events, Swimming Pool)
+$diningGallerySlides = [];
+$banquetGallerySlides = [];
+$poolGallerySlides = [];
+
+try {
+    // 1. Dining & Food
+    $dStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
+                            WHERE (category = 'Dining & Food' OR LOWER(TRIM(category)) IN ('dining & food', 'dining and food', 'dining')) 
+                            AND status = 'active' 
+                            ORDER BY sort_order ASC, id DESC LIMIT 15");
+    $dStmt->execute();
+    while ($row = $dStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+            $diningGallerySlides[] = $row;
+        }
+    }
+
+    // 2. Banquet & Events
+    $bStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
+                            WHERE (category = 'Banquet & Events' OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events')) 
+                            AND status = 'active' 
+                            ORDER BY sort_order ASC, id DESC LIMIT 15");
+    $bStmt->execute();
+    while ($row = $bStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+            $banquetGallerySlides[] = $row;
+        }
+    }
+
+    // 3. Swimming Pool
+    $pStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
+                            WHERE (category = 'Swimming Pool' OR LOWER(TRIM(category)) IN ('swimming pool', 'pool', 'swimming')) 
+                            AND status = 'active' 
+                            ORDER BY sort_order ASC, id DESC LIMIT 15");
+    $pStmt->execute();
+    while ($row = $pStmt->fetch()) {
+        $cleanPath = ltrim($row['image_path'], '/\\');
+        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+            $poolGallerySlides[] = $row;
+        }
+    }
+} catch (Exception $e) {}
+
 $totalRoomCount = 0;
 foreach ($rooms as $r) {
     $totalRoomCount += (int)($r['total_rooms'] ?? 1);
@@ -522,6 +568,81 @@ $categoryCount = count($rooms) ?: 4;
 </section>
 
 <section id="experiences" class="section_gap bg-light">
+    <style>
+        .experience-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .experience-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12) !important;
+        }
+        .experience-img-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+            overflow: hidden;
+            background-color: #1e1e1e;
+        }
+        .experience-img-container .carousel,
+        .experience-img-container .carousel-inner,
+        .experience-img-container .carousel-item {
+            height: 100%;
+            width: 100%;
+        }
+        .experience-img-container .carousel-item img,
+        .experience-img-container > img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+        .experience-img-container .carousel-indicators {
+            bottom: 8px;
+            margin-bottom: 0;
+            z-index: 10;
+        }
+        .experience-img-container .carousel-indicators li {
+            width: 18px;
+            height: 3px;
+            border-radius: 2px;
+            background-color: rgba(255, 255, 255, 0.55);
+            margin: 0 2px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .experience-img-container .carousel-indicators li.active {
+            background-color: #ffffff;
+            width: 26px;
+        }
+        .experience-img-container .carousel-control-prev,
+        .experience-img-container .carousel-control-next {
+            width: 38px;
+            height: 38px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 50%;
+            opacity: 0.75;
+            z-index: 12;
+            transition: all 0.25s ease;
+        }
+        .experience-img-container .carousel-control-prev {
+            left: 10px;
+        }
+        .experience-img-container .carousel-control-next {
+            right: 10px;
+        }
+        .experience-img-container:hover .carousel-control-prev,
+        .experience-img-container:hover .carousel-control-next {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.75);
+        }
+        .experience-img-container .carousel-control-prev-icon,
+        .experience-img-container .carousel-control-next-icon {
+            width: 16px;
+            height: 16px;
+        }
+    </style>
     <div class="container">
         <div class="section_title text-center mb-5" data-aos="fade-up">
             <span class="badge badge-pill badge-warning text-dark font-weight-bold px-3 py-1 text-uppercase mb-2" style="font-size: 0.8rem; letter-spacing: 1px;">
@@ -531,10 +652,39 @@ $categoryCount = count($rooms) ?: 4;
         </div>
         
         <div class="row align-items-stretch">
-            <!-- Dining -->
+            <!-- Dining: Labanya's Heshel Ghar (Dining & Food Gallery Category) -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
-                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url(htmlspecialchars($dining_cover)); ?>" class="card-img-top" alt="Labanya's Heshel Ghar" style="height: 220px; object-fit: cover;">
+                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden experience-card">
+                    <div class="experience-img-container">
+                        <?php if (count($diningGallerySlides) > 1): ?>
+                            <div id="diningExpCarousel" class="carousel slide h-100" data-ride="carousel" data-interval="3000" data-pause="false">
+                                <ol class="carousel-indicators">
+                                    <?php foreach ($diningGallerySlides as $idx => $slide): ?>
+                                        <li data-target="#diningExpCarousel" data-slide-to="<?php echo $idx; ?>" class="<?php echo $idx === 0 ? 'active' : ''; ?>"></li>
+                                    <?php endforeach; ?>
+                                </ol>
+                                <div class="carousel-inner">
+                                    <?php foreach ($diningGallerySlides as $idx => $slide): ?>
+                                        <div class="carousel-item <?php echo $idx === 0 ? 'active' : ''; ?>">
+                                            <img src="<?php echo base_url(htmlspecialchars($slide['image_path'])); ?>" alt="<?php echo htmlspecialchars($slide['caption'] ?: 'Labanya\'s Heshel Ghar'); ?>" loading="lazy">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <a class="carousel-control-prev" href="#diningExpCarousel" role="button" data-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Previous</span>
+                                </a>
+                                <a class="carousel-control-next" href="#diningExpCarousel" role="button" data-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Next</span>
+                                </a>
+                            </div>
+                        <?php elseif (count($diningGallerySlides) === 1): ?>
+                            <img src="<?php echo base_url(htmlspecialchars($diningGallerySlides[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($diningGallerySlides[0]['caption'] ?: 'Labanya\'s Heshel Ghar'); ?>" loading="lazy">
+                        <?php else: ?>
+                            <img src="<?php echo base_url(htmlspecialchars($dining_cover)); ?>" alt="Labanya's Heshel Ghar" loading="lazy">
+                        <?php endif; ?>
+                    </div>
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Labanya's Heshel Ghar</h4>
@@ -545,10 +695,39 @@ $categoryCount = count($rooms) ?: 4;
                 </div>
             </div>
 
-            <!-- Banquet -->
+            <!-- Banquet: Parijat AC Banquet & Conference Hall (Banquet & Events Gallery Category) -->
             <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="250">
-                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url(htmlspecialchars($banquet_cover)); ?>" class="card-img-top" alt="Banquet Hall" style="height: 220px; object-fit: cover;">
+                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden experience-card">
+                    <div class="experience-img-container">
+                        <?php if (count($banquetGallerySlides) > 1): ?>
+                            <div id="banquetExpCarousel" class="carousel slide h-100" data-ride="carousel" data-interval="3000" data-pause="false">
+                                <ol class="carousel-indicators">
+                                    <?php foreach ($banquetGallerySlides as $idx => $slide): ?>
+                                        <li data-target="#banquetExpCarousel" data-slide-to="<?php echo $idx; ?>" class="<?php echo $idx === 0 ? 'active' : ''; ?>"></li>
+                                    <?php endforeach; ?>
+                                </ol>
+                                <div class="carousel-inner">
+                                    <?php foreach ($banquetGallerySlides as $idx => $slide): ?>
+                                        <div class="carousel-item <?php echo $idx === 0 ? 'active' : ''; ?>">
+                                            <img src="<?php echo base_url(htmlspecialchars($slide['image_path'])); ?>" alt="<?php echo htmlspecialchars($slide['caption'] ?: 'Parijat AC Banquet'); ?>" loading="lazy">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <a class="carousel-control-prev" href="#banquetExpCarousel" role="button" data-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Previous</span>
+                                </a>
+                                <a class="carousel-control-next" href="#banquetExpCarousel" role="button" data-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Next</span>
+                                </a>
+                            </div>
+                        <?php elseif (count($banquetGallerySlides) === 1): ?>
+                            <img src="<?php echo base_url(htmlspecialchars($banquetGallerySlides[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($banquetGallerySlides[0]['caption'] ?: 'Banquet Hall'); ?>" loading="lazy">
+                        <?php else: ?>
+                            <img src="<?php echo base_url(htmlspecialchars($banquet_cover)); ?>" alt="Banquet Hall" loading="lazy">
+                        <?php endif; ?>
+                    </div>
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Parijat AC Banquet &amp; Conference Hall</h4>
@@ -559,10 +738,39 @@ $categoryCount = count($rooms) ?: 4;
                 </div>
             </div>
 
-            <!-- Pool & Nature -->
+            <!-- Swimming Pool & Gardens (Swimming Pool Gallery Category) -->
             <div class="col-lg-4 col-md-6 mb-4 mx-auto" data-aos="fade-up" data-aos-delay="400">
-                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden">
-                    <img src="<?php echo base_url(htmlspecialchars($pool_cover)); ?>" class="card-img-top" alt="Swimming Pool" style="height: 220px; object-fit: cover;">
+                <div class="card h-100 border-0 shadow-sm rounded-lg overflow-hidden experience-card">
+                    <div class="experience-img-container">
+                        <?php if (count($poolGallerySlides) > 1): ?>
+                            <div id="poolExpCarousel" class="carousel slide h-100" data-ride="carousel" data-interval="3000" data-pause="false">
+                                <ol class="carousel-indicators">
+                                    <?php foreach ($poolGallerySlides as $idx => $slide): ?>
+                                        <li data-target="#poolExpCarousel" data-slide-to="<?php echo $idx; ?>" class="<?php echo $idx === 0 ? 'active' : ''; ?>"></li>
+                                    <?php endforeach; ?>
+                                </ol>
+                                <div class="carousel-inner">
+                                    <?php foreach ($poolGallerySlides as $idx => $slide): ?>
+                                        <div class="carousel-item <?php echo $idx === 0 ? 'active' : ''; ?>">
+                                            <img src="<?php echo base_url(htmlspecialchars($slide['image_path'])); ?>" alt="<?php echo htmlspecialchars($slide['caption'] ?: 'Swimming Pool & Gardens'); ?>" loading="lazy">
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <a class="carousel-control-prev" href="#poolExpCarousel" role="button" data-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Previous</span>
+                                </a>
+                                <a class="carousel-control-next" href="#poolExpCarousel" role="button" data-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="sr-only">Next</span>
+                                </a>
+                            </div>
+                        <?php elseif (count($poolGallerySlides) === 1): ?>
+                            <img src="<?php echo base_url(htmlspecialchars($poolGallerySlides[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($poolGallerySlides[0]['caption'] ?: 'Swimming Pool'); ?>" loading="lazy">
+                        <?php else: ?>
+                            <img src="<?php echo base_url(htmlspecialchars($pool_cover)); ?>" alt="Swimming Pool" loading="lazy">
+                        <?php endif; ?>
+                    </div>
                     <div class="card-body text-center p-4 d-flex flex-column justify-content-between">
                         <div>
                             <h4 class="font-weight-bold mb-3">Swimming Pool &amp; Gardens</h4>
