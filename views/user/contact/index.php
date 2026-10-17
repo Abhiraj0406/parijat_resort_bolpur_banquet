@@ -24,6 +24,38 @@ $clean_p2 = preg_replace('/[^0-9]/', '', $phone_secondary);
 $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
 ?>
 
+<style>
+/* Refined UI fixes for Contact Page without adding extra elements */
+.contact_area .card {
+    border-radius: 14px !important;
+}
+.contact_area .form-control {
+    color: #ffffff !important;
+}
+.contact_area .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.65) !important;
+}
+.contact_area .form-control:focus {
+    border-color: #2e7d32 !important;
+    box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.25) !important;
+}
+.contact_area label {
+    color: #ffffff !important;
+}
+.contact-icon-circle {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+</style>
+
 <!--================Breadcrumb Area =================-->
 <section class="breadcrumb_area">
     <div class="overlay bg-parallax" data-stellar-ratio="0.8" data-stellar-vertical-offset="0" data-background=""></div>
@@ -59,11 +91,11 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 <!-- Proprietor -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-warning" style="border-top-width: 4px !important;">
-                        <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-user-circle text-warning fa-3x"></i>
+                        <div class="contact-icon-circle">
+                            <i class="bi bi-person-circle" style="font-size: 2.4rem; color: #f59e0b;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($proprietor); ?></h5>
-                        <div class="text-warning font-weight-bold text-uppercase small mb-3">Proprietor</div>
+                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #f59e0b; letter-spacing: 1px;">Proprietor</div>
                         <p class="small text-muted mb-0">
                             Guiding vision and stewardship of Parijat Resort, fostering genuine cultural warmth and serene leisure near Shantiniketan.
                         </p>
@@ -73,11 +105,11 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 <!-- Finance & Admin Head -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-primary" style="border-top-width: 4px !important;">
-                        <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-briefcase text-primary fa-2x"></i>
+                        <div class="contact-icon-circle">
+                            <i class="bi bi-briefcase-fill" style="font-size: 2.2rem; color: #3b82f6;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($finance_head); ?></h5>
-                        <div class="text-primary font-weight-bold text-uppercase small mb-3">Finance &amp; Administrative Head</div>
+                        <div class="font-weight-bold text-uppercase small mb-3" style="color: #3b82f6; letter-spacing: 1px;">Finance &amp; Administrative Head</div>
                         <p class="small text-muted mb-0">
                             Overseeing institutional administration, guest services excellence, and corporate accounts.
                         </p>
@@ -87,11 +119,11 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 <!-- Resort Manager -->
                 <div class="col-lg-4 col-md-12 mb-4">
                     <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-success" style="border-top-width: 4px !important;">
-                        <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-id-badge text-success fa-2x"></i>
+                        <div class="contact-icon-circle">
+                            <i class="bi bi-person-badge-fill" style="font-size: 2.3rem; color: #10b981;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($manager); ?></h5>
-                        <div class="text-success font-weight-bold text-uppercase small mb-2">Resort Manager</div>
+                        <div class="font-weight-bold text-uppercase small mb-2" style="color: #10b981; letter-spacing: 1px;">Resort Manager</div>
                         <p class="small text-muted mb-3">
                             Direct operations manager overseeing on-site guest check-ins, banquet coordination, and room services.
                         </p>
@@ -219,5 +251,3 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
 <?php
 require_once ROOT_PATH . '/views/layouts/footer.php';
 ?>
-
-
