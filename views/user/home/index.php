@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // views/user/home/index.php
 $current_page = "home";
 require_once ROOT_PATH . '/views/layouts/header.php';
@@ -29,17 +29,47 @@ $banquet_desc = !empty($banquet['description']) ? $banquet['description'] : 'Ide
 $stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 4");
 $homeGallery = $stmt ? $stmt->fetchAll() : [];
 
-// Fetch Gallery Slides for About Carousel (dynamic from gallery table managed by admin)
-$aboutSlideStmt = $pdo->query("SELECT image_path, caption FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id ASC LIMIT 8");
-$aboutSlides = [];
-if ($aboutSlideStmt) {
-    while ($row = $aboutSlideStmt->fetch()) {
-        $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
-            $aboutSlides[] = $row;
-        }
-    }
-}
+// Permanent About Us Carousel Slides (Hardcoded as permanent assets in the website)
+$aboutSlides = [
+    [
+        'image_path' => 'image/about/about_slide_1.webp',
+        'caption' => 'Resort Ambience & Scenic Evening View'
+    ],
+    [
+        'image_path' => 'image/about/cottage_exterior_lawn_1.webp',
+        'caption' => 'Luxury Cottages with Lush Green Lawn'
+    ],
+    [
+        'image_path' => 'image/about/cottage_veranda_1.webp',
+        'caption' => 'Serene Private Cottage Veranda'
+    ],
+    [
+        'image_path' => 'image/about/cottage_veranda_2.webp',
+        'caption' => 'Peaceful Cottage Sit-out Area'
+    ],
+    [
+        'image_path' => 'image/about/reception_lobby_1.webp',
+        'caption' => 'Grand Guest Reception Lobby'
+    ],
+    [
+        'image_path' => 'image/about/reception_desk_1.webp',
+        'caption' => 'Welcome Reception Desk & Helpdesk'
+    ],
+    [
+        'image_path' => 'image/about/premium_building_1.webp',
+        'caption' => 'Grand Premium Resort Building'
+    ],
+    [
+        'image_path' => 'image/about/premium_building_5.webp',
+        'caption' => 'Architecture & Natural Greenery'
+    ],
+    [
+        'image_path' => 'image/about/pool_slide_1.webp',
+        'caption' => 'Crystal Swimming Pool & Sun Deck'
+    ]
+];
+
+
 
 // Dynamic Experience Cover Images (Purely database-driven from admin records)
 $banquet_cover = 'image/hall1.jpg';
