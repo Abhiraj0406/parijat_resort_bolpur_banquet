@@ -67,6 +67,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+// Fetch dynamic developer credit and resort settings from database (zero hardcoding)
+$developer_name = 'AI Digital Innovation';
+$developer_url  = 'https://aidigitalinnovation.com/';
+$resort_name    = 'Parijat Resort Admin';
+if (isset($pdo)) {
+    try {
+        $stmt = $pdo->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('developer_name', 'developer_url', 'resort_name')");
+        while ($row = $stmt->fetch()) {
+            if ($row['setting_key'] === 'developer_name' && !empty($row['setting_value'])) {
+                $developer_name = $row['setting_value'];
+            }
+            if ($row['setting_key'] === 'developer_url' && !empty($row['setting_value'])) {
+                $developer_url = $row['setting_value'];
+            }
+            if ($row['setting_key'] === 'resort_name' && !empty($row['setting_value'])) {
+                $resort_name = $row['setting_value'] . ' Admin';
+            }
+        }
+    } catch (\Throwable $e) {}
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -141,6 +162,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </button>
                 
             </form>
+            
+            <!-- Dynamic Developer Credit Footer -->
+            <div class="mt-4 pt-3 text-center" style="border-top: 1px solid var(--border-light, #E9EFEF); font-size: 13px; color: var(--text-muted-green, #6C7E75);">
+                Design &amp; Developed by <a href="<?php echo htmlspecialchars($developer_url); ?>" target="_blank" rel="noopener noreferrer" style="color: #16a34a; font-weight: 600; text-decoration: underline;"><?php echo htmlspecialchars($developer_name); ?></a>
+            </div>
             
         </div>
     </div>

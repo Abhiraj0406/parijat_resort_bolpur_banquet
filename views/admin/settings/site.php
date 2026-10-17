@@ -45,7 +45,11 @@ $default_settings = [
     'facebook_link'             => defined('FACEBOOK_URL') && FACEBOOK_URL ? FACEBOOK_URL : 'https://facebook.com/parijatresortbolpur',
     'instagram_link'            => defined('INSTAGRAM_URL') && INSTAGRAM_URL ? INSTAGRAM_URL : 'https://instagram.com/parijatresortbolpur',
     'twitter_link'              => defined('TWITTER_URL') && TWITTER_URL ? TWITTER_URL : 'https://twitter.com/parijatresort',
-    'google_maps_embed'         => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.762956799013!2d87.69747537593257!3d23.666992691992015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f993d0f41ab1e9%3A0x8cf1a4b49eb3bb6!2sParijat%20Resort!5e0!3m2!1sen!2sin!4v1700000000000'
+    'google_maps_embed'         => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.762956799013!2d87.69747537593257!3d23.666992691992015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f993d0f41ab1e9%3A0x8cf1a4b49eb3bb6!2sParijat%20Resort!5e0!3m2!1sen!2sin!4v1700000000000',
+    
+    // Website Credits & Agency (Dynamic - No Hardcoding)
+    'developer_name'            => 'AI Digital Innovation',
+    'developer_url'             => 'https://aidigitalinnovation.com/'
 ];
 
 // Handle Form Submission
@@ -327,6 +331,23 @@ $csrfToken = generate_csrf_token();
                                 <textarea class="form-control form-control-sm" name="settings[manager_bio]" rows="2"><?php echo htmlspecialchars($s['manager_bio']); ?></textarea>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Developer & Agency Credits (All Dynamic) -->
+            <div class="p-3 mb-4 rounded border bg-light">
+                <h5 class="mb-3 fw-bold text-dark"><i class="bi bi-code-slash me-2 text-primary"></i>Website Developer &amp; Agency Credits</h5>
+                <p class="text-muted small mb-3">Dynamically powers the "Design &amp; Developed by" footer credits across all public web pages, the admin footer, and the admin login screen without hardcoding.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Developer / Agency Name</label>
+                        <input type="text" class="form-control" name="settings[developer_name]" value="<?php echo htmlspecialchars($s['developer_name'] ?? 'AI Digital Innovation'); ?>">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Developer Website URL</label>
+                        <input type="url" class="form-control" name="settings[developer_url]" value="<?php echo htmlspecialchars($s['developer_url'] ?? 'https://aidigitalinnovation.com/'); ?>">
                     </div>
                 </div>
             </div>

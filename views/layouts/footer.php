@@ -1,11 +1,13 @@
 <?php
 // views/layouts/footer.php
-$phone_primary = $site_settings['phone_primary'] ?? PRIMARY_PHONE;
-$email_address = $site_settings['email_address'] ?? RECEPTION_EMAIL;
-$address       = $site_settings['address']       ?? RESORT_ADDRESS;
-$fb_link       = $site_settings['facebook_link'] ?? FACEBOOK_URL;
-$tw_link       = $site_settings['twitter_link']  ?? TWITTER_URL;
-$ig_link       = $site_settings['instagram_link'] ?? INSTAGRAM_URL;
+$phone_primary  = !empty($site_settings['phone_primary'])  ? $site_settings['phone_primary']  : (defined('PRIMARY_PHONE') ? PRIMARY_PHONE : '+91 98302 76364');
+$email_address  = !empty($site_settings['email_address'])  ? $site_settings['email_address']  : (defined('RECEPTION_EMAIL') ? RECEPTION_EMAIL : 'reservations@parijatresortbolpur.com');
+$address        = !empty($site_settings['address'])        ? $site_settings['address']        : (defined('RESORT_ADDRESS') ? RESORT_ADDRESS : 'Sriniketan Rd, Bolpur, West Bengal 731236, India');
+$fb_link        = !empty($site_settings['facebook_link'])  ? $site_settings['facebook_link']  : (defined('FACEBOOK_URL') ? FACEBOOK_URL : 'https://facebook.com/parijatresortbolpur');
+$tw_link        = !empty($site_settings['twitter_link'])   ? $site_settings['twitter_link']   : (defined('TWITTER_URL') ? TWITTER_URL : 'https://twitter.com/parijatresort');
+$ig_link        = !empty($site_settings['instagram_link']) ? $site_settings['instagram_link'] : (defined('INSTAGRAM_URL') ? INSTAGRAM_URL : 'https://instagram.com/parijatresortbolpur');
+$developer_name = !empty($site_settings['developer_name']) ? $site_settings['developer_name'] : 'AI Digital Innovation';
+$developer_url  = !empty($site_settings['developer_url'])  ? $site_settings['developer_url']  : 'https://aidigitalinnovation.com/';
 ?>
 
         <!--================ start footer Area  =================-->    
@@ -62,8 +64,8 @@ $ig_link       = $site_settings['instagram_link'] ?? INSTAGRAM_URL;
                 </div>
                 <div class="border_line" style="border-top: 1px solid rgba(255,255,255,0.1); margin: 40px 0 25px;"></div>
                 <div class="row footer-bottom d-flex justify-content-between align-items-center">
-                    <p class="col-lg-8 col-sm-12 footer-text m-0" style="color: rgba(255,255,255,0.7); font-size: 14px;">
-                        Copyright &copy;<?php echo date('Y'); ?> All rights reserved | <span style="color: #fff; font-weight: 500;"><?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?></span>
+                    <p class="col-lg-8 col-sm-12 footer-text m-0" style="color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.6;">
+                        Copyright &copy;<?php echo date('Y'); ?> All rights reserved | <span style="color: #fff; font-weight: 500;"><?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?></span> &bull; Design &amp; Developed by <a href="<?php echo htmlspecialchars($developer_url); ?>" target="_blank" rel="noopener noreferrer" style="color: #4ade80; text-decoration: underline; font-weight: 500;"><?php echo htmlspecialchars($developer_name); ?></a>
                     </p>
                     <div class="col-lg-4 col-sm-12 footer-social text-lg-right text-center mt-3 mt-lg-0">
                         <?php if (!empty($fb_link) && $fb_link !== '#'): ?>
