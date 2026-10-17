@@ -1,7 +1,7 @@
 <?php
 /**
  * Policies & Guidelines Helper
- * Handles dynamic policies retrieval and auto-seeding the 18 live website guidelines.
+ * Handles dynamic policies and categories management, creation, deletion, and auto-seeding.
  */
 
 if (!defined('ROOT_PATH')) {
@@ -9,65 +9,187 @@ if (!defined('ROOT_PATH')) {
 }
 
 /**
- * Returns metadata for policy categories
+ * Initialize policy_categories table and modify policies.type if needed
  */
-function get_policy_category_metadata(): array {
-    return [
-        'checkin' => [
-            'label' => 'Check-In / Out',
-            'title' => 'Check-In & Check-Out Schedule',
-            'icon' => 'fa-clock-o',
-            'admin_badge' => 'bg-primary text-white',
-            'color' => '#007bff',
-            'order' => 1
-        ],
-        'dining' => [
-            'label' => 'Dining & Food',
-            'title' => 'Dining, Restaurant Timings & Food Policies',
-            'icon' => 'fa-cutlery',
-            'admin_badge' => 'bg-warning text-dark',
-            'color' => '#f39c12',
-            'order' => 2
-        ],
-        'cancellation' => [
-            'label' => 'Cancellation',
-            'title' => 'Booking Deposit, Cancellation & Rescheduling',
-            'icon' => 'fa-credit-card',
-            'admin_badge' => 'bg-danger text-white',
-            'color' => '#dc3545',
-            'order' => 3
-        ],
-        'stay' => [
-            'label' => 'Occupancy & Stay',
-            'title' => 'Guest Occupancy, Extra Person & Visitors',
-            'icon' => 'fa-users',
-            'admin_badge' => 'bg-info text-dark',
-            'color' => '#17a2b8',
-            'order' => 4
-        ],
-        'pool' => [
-            'label' => 'Swimming Pool',
-            'title' => 'Swimming Pool Guidelines',
-            'icon' => 'fa-tint',
-            'admin_badge' => 'bg-primary text-white',
-            'color' => '#0284c7',
-            'order' => 5
-        ],
-        'other' => [
-            'label' => 'Housekeeping & General',
-            'title' => 'Housekeeping & General Regulations',
-            'icon' => 'fa-bed',
-            'admin_badge' => 'bg-secondary text-white',
-            'color' => '#6c757d',
-            'order' => 6
-        ]
-    ];
+function init_policy_categories_table(PDO $pdo): void {
+    try {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `policy_categories` (
+            `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `slug` VARCHAR(64) NOT NULL UNIQUE,
+            `name` VARCHAR(100) NOT NULL,
+            `title` VARCHAR(150) NULL,
+            `icon` VARCHAR(50) NOT NULL DEFAULT 'fa-shield',
+            `sort_order` INT NOT NULL DEFAULT 0,
+            `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            INDEX `idx_policy_cat_sort` (`sort_order`, `name`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        // Ensure policies.type column is VARCHAR(64) to support dynamic categories
+        try {
+            $pdo->exec("ALTER TABLE `policies` MODIFY COLUMN `type` VARCHAR(64) NOT NULL DEFAULT 'other'");
+        } catch (Exception $e) {}
+
+        // Check if categories table is empty, seed defaults
+        $catCount = (int)$pdo->query("SELECT COUNT(*) FROM policy_categories")->fetchColumn();
+        if ($catCount === 0) {
+            $defaultCategories = [
+                ['slug' => 'checkin', 'name' => 'Check-In / Out', 'title' => 'Check-In & Check-Out Schedule', 'icon' => 'fa-clock-o', 'sort_order' => 1],
+                ['slug' => 'dining', 'name' => 'Dining & Food', 'title' => 'Dining, Restaurant Timings & Food Policies', 'icon' => 'fa-cutlery', 'sort_order' => 2],
+                ['slug' => 'cancellation', 'name' => 'Cancellation', 'title' => 'Booking Deposit, Cancellation & Rescheduling', 'icon' => 'fa-credit-card', 'sort_order' => 3],
+                ['slug' => 'stay', 'name' => 'Occupancy & Stay', 'title' => 'Guest Occupancy, Extra Person & Visitors', 'icon' => 'fa-users', 'sort_order' => 4],
+                ['slug' => 'pool', 'name' => 'Swimming Pool', 'title' => 'Swimming Pool Guidelines', 'icon' => 'fa-tint', 'sort_order' => 5],
+                ['slug' => 'other', 'name' => 'Housekeeping & General', 'title' => 'Housekeeping & General Regulations', 'icon' => 'fa-bed', 'sort_order' => 6]
+            ];
+            $stmt = $pdo->prepare("INSERT INTO policy_categories (slug, name, title, icon, sort_order) VALUES (:slug, :name, :title, :icon, :sort_order)");
+            foreach ($defaultCategories as $c) {
+                $stmt->execute($c);
+            }
+        }
+    } catch (Exception $e) {}
 }
 
 /**
- * Seed 18 live guidelines if the policies table is empty
+ * Returns all policy categories keyed by slug
+ */
+function get_policy_categories(PDO $pdo): array {
+    init_policy_categories_table($pdo);
+
+    $stmt = $pdo->query("SELECT * FROM policy_categories ORDER BY sort_order ASC, name ASC");
+    $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+    $badgeStyles = [
+        'checkin'      => 'bg-primary text-white',
+        'dining'       => 'bg-warning text-dark',
+        'cancellation' => 'bg-danger text-white',
+        'stay'         => 'bg-info text-dark',
+        'pool'         => 'bg-primary text-white',
+        'other'        => 'bg-secondary text-white'
+    ];
+
+    $palette = [
+        'bg-primary text-white',
+        'bg-success text-white',
+        'bg-info text-dark',
+        'bg-warning text-dark',
+        'bg-danger text-white',
+        'bg-dark text-white',
+        'bg-secondary text-white'
+    ];
+
+    $categories = [];
+    $i = 0;
+    foreach ($rows as $row) {
+        $slug = $row['slug'];
+        $badge = $badgeStyles[$slug] ?? $palette[$i % count($palette)];
+        $i++;
+
+        $categories[$slug] = [
+            'id'          => (int)$row['id'],
+            'slug'        => $slug,
+            'name'        => $row['name'],
+            'label'       => $row['name'],
+            'title'       => !empty($row['title']) ? $row['title'] : $row['name'],
+            'icon'        => !empty($row['icon']) ? $row['icon'] : 'fa-shield',
+            'sort_order'  => (int)$row['sort_order'],
+            'admin_badge' => $badge
+        ];
+    }
+
+    return $categories;
+}
+
+/**
+ * Create a new policy category
+ */
+function create_policy_category(PDO $pdo, string $name, string $title = '', string $icon = 'fa-shield', int $sortOrder = 0): array {
+    init_policy_categories_table($pdo);
+    $name = trim($name);
+    if ($name === '') {
+        return ['success' => false, 'message' => 'Category name is required.'];
+    }
+
+    // Generate slug
+    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
+    if ($slug === '') {
+        $slug = 'category-' . time();
+    }
+
+    // Check duplicate name or slug
+    $check = $pdo->prepare("SELECT id FROM policy_categories WHERE LOWER(name) = LOWER(:n) OR slug = :s");
+    $check->execute([':n' => $name, ':s' => $slug]);
+    if ($check->fetch()) {
+        return ['success' => false, 'message' => 'Category "' . htmlspecialchars($name) . '" already exists.'];
+    }
+
+    if (empty($title)) {
+        $title = $name;
+    }
+    if (empty($icon)) {
+        $icon = 'fa-shield';
+    }
+
+    try {
+        $stmt = $pdo->prepare("INSERT INTO policy_categories (slug, name, title, icon, sort_order) VALUES (:slug, :name, :title, :icon, :sort)");
+        $stmt->execute([
+            ':slug'  => $slug,
+            ':name'  => $name,
+            ':title' => $title,
+            ':icon'  => $icon,
+            ':sort'  => $sortOrder
+        ]);
+        return ['success' => true, 'message' => 'Category "' . htmlspecialchars($name) . '" created successfully!', 'id' => $pdo->lastInsertId(), 'slug' => $slug];
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+/**
+ * Delete a policy category
+ */
+function delete_policy_category(PDO $pdo, int $id): array {
+    init_policy_categories_table($pdo);
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM policy_categories WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $cat = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cat) {
+            return ['success' => false, 'message' => 'Category not found.'];
+        }
+
+        $slug = $cat['slug'];
+        $name = $cat['name'];
+
+        // Count policies under this category
+        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM policies WHERE type = :slug");
+        $countStmt->execute([':slug' => $slug]);
+        $policyCount = (int)$countStmt->fetchColumn();
+
+        // Delete associated policies
+        if ($policyCount > 0) {
+            $delPol = $pdo->prepare("DELETE FROM policies WHERE type = :slug");
+            $delPol->execute([':slug' => $slug]);
+        }
+
+        // Delete the category
+        $delCat = $pdo->prepare("DELETE FROM policy_categories WHERE id = :id");
+        $delCat->execute([':id' => $id]);
+
+        return [
+            'success' => true,
+            'message' => 'Category "' . htmlspecialchars($name) . '" and its ' . $policyCount . ' policy item(s) deleted successfully.'
+        ];
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+    }
+}
+
+/**
+ * Seed 19 live guidelines if policies table is empty
  */
 function seed_policies_if_empty(PDO $pdo): void {
+    init_policy_categories_table($pdo);
     try {
         $count = (int)$pdo->query("SELECT COUNT(*) FROM policies")->fetchColumn();
         if ($count > 0) {
@@ -211,34 +333,29 @@ function seed_policies_if_empty(PDO $pdo): void {
                 ':status' => $pol['status']
             ]);
         }
-    } catch (Exception $e) {
-        // Silently log or ignore
-    }
+    } catch (Exception $e) {}
 }
 
 /**
- * Fetch all active policies grouped by type
+ * Fetch all active policies grouped by dynamic category
  */
 function get_policies_grouped(PDO $pdo, bool $activeOnly = true): array {
     seed_policies_if_empty($pdo);
+    $categories = get_policy_categories($pdo);
 
     $sql = "SELECT * FROM policies ";
     if ($activeOnly) {
         $sql .= "WHERE status = 'active' ";
     }
-    $sql .= "ORDER BY FIELD(type, 'checkin', 'dining', 'cancellation', 'stay', 'pool', 'other'), id ASC";
+    $sql .= "ORDER BY id ASC";
 
     $stmt = $pdo->query($sql);
     $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
 
-    $grouped = [
-        'checkin' => [],
-        'dining' => [],
-        'cancellation' => [],
-        'stay' => [],
-        'pool' => [],
-        'other' => []
-    ];
+    $grouped = [];
+    foreach ($categories as $slug => $cat) {
+        $grouped[$slug] = [];
+    }
 
     foreach ($rows as $row) {
         $t = $row['type'] ?? 'other';

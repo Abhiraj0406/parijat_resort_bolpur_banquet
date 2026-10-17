@@ -14,9 +14,9 @@ $check_in_time  = !empty($site_settings['check_in_time']) ? $site_settings['chec
 $check_out_time = !empty($site_settings['check_out_time']) ? $site_settings['check_out_time'] : '11:00 AM';
 $pool_timings   = !empty($site_settings['swimming_pool_timings']) ? $site_settings['swimming_pool_timings'] : '10:00 AM – 9:30 PM';
 
-// Fetch policies dynamically grouped by type
+// Fetch dynamic categories and policies grouped by category
+$categories       = get_policy_categories($pdo);
 $policies_by_type = get_policies_grouped($pdo, true);
-$category_meta    = get_policy_category_metadata();
 
 // Calculate total active policies
 $total_active_policies = 0;
@@ -59,22 +59,47 @@ try {
             </div>
             <h2 class="title_color font-weight-bold"><?php echo $total_active_policies > 0 ? $total_active_policies . ' Resort Guidelines &amp; Regulations' : 'Resort Guidelines &amp; Regulations'; ?></h2>
             <p class="text-muted mx-auto" style="max-width: 720px; font-size: 1.05rem;">
-                To ensure a peaceful, hygienic, and memorable stay for all guests at Parijat Resort, please familiarize yourself with our resort regulations. All policies can be managed via the administration panel.
+                To ensure a peaceful, hygienic, and memorable stay for all guests at Parijat Resort, please familiarize yourself with our resort regulations. All categories and policies are dynamically managed via our admin portal.
             </p>
         </div>
 
-        <!-- 1. Check-In & Check-Out Schedule -->
-        <?php if (!empty($policies_by_type['checkin'])): ?>
+        <?php 
+        $section_num = 1;
+        $categoryColors = [
+            'checkin'      => '#007bff',
+            'dining'       => '#f39c12',
+            'cancellation' => '#dc3545',
+            'stay'         => '#17a2b8',
+            'pool'         => '#0284c7',
+            'other'        => '#28a745'
+        ];
+        $fallbackColors = ['#007bff', '#28a745', '#17a2b8', '#f39c12', '#dc3545', '#6f42c1', '#20c997'];
+        $colorIdx = 0;
+
+        foreach ($categories as $cat_slug => $cat_data):
+            $items = $policies_by_type[$cat_slug] ?? [];
+            if (empty($items)) {
+                continue; // Skip categories without active policies
+            }
+
+            $cat_icon  = !empty($cat_data['icon']) ? $cat_data['icon'] : 'fa-shield';
+            $cat_title = !empty($cat_data['title']) ? $cat_data['title'] : $cat_data['name'];
+            $accentColor = $categoryColors[$cat_slug] ?? $fallbackColors[$colorIdx % count($fallbackColors)];
+            $colorIdx++;
+        ?>
+
         <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center">
-                    <i class="fa fa-clock-o text-primary fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">1. Check-In &amp; Check-Out Schedule</h5>
+                    <i class="fa <?php echo htmlspecialchars($cat_icon); ?> fa-lg mr-2" style="color: <?php echo $accentColor; ?>;"></i>
+                    <h5 class="font-weight-bold text-dark mb-0"><?php echo $section_num . '. ' . htmlspecialchars($cat_title); ?></h5>
                 </div>
-                <span class="badge badge-primary px-3 py-1"><?php echo count($policies_by_type['checkin']); ?> Guidelines</span>
+                <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items); ?> Guidelines</span>
             </div>
             <div class="card-body p-4">
-                <!-- Standard Timing Highlights -->
+
+                <!-- Special Callout for Checkin -->
+                <?php if ($cat_slug === 'checkin'): ?>
                 <div class="row mb-4">
                     <div class="col-md-6 mb-3 mb-md-0">
                         <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
@@ -99,35 +124,10 @@ try {
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
 
-                <!-- Dynamic Policies From Database -->
-                <div class="row">
-                    <?php foreach ($policies_by_type['checkin'] as $cp): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #007bff !important;">
-                            <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-info-circle text-primary mr-1"></i> <?php echo htmlspecialchars($cp['title']); ?></h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($cp['content'])); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- 2. Dining, Restaurant Timings & Food Policies -->
-        <?php if (!empty($policies_by_type['dining']) || !empty($restaurant_timings)): ?>
-        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-cutlery text-warning fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">2. Dining, Restaurant Timings &amp; Food Policies</h5>
-                </div>
-                <span class="badge badge-warning text-dark px-3 py-1"><?php echo count($policies_by_type['dining']); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
-                <!-- Dynamic Restaurant Meal Timings -->
-                <?php if (!empty($restaurant_timings)): ?>
+                <!-- Special Callout for Dining Timings -->
+                <?php if ($cat_slug === 'dining' && !empty($restaurant_timings)): ?>
                 <div class="row mb-4">
                     <?php 
                     $t_icons = ['fa-coffee', 'fa-cutlery', 'fa-glass', 'fa-moon-o', 'fa-clock-o'];
@@ -149,90 +149,8 @@ try {
                 </div>
                 <?php endif; ?>
 
-                <!-- Dynamic Policies From Database -->
-                <div class="row">
-                    <?php foreach ($policies_by_type['dining'] as $dp): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #f39c12 !important;">
-                            <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-cutlery text-warning mr-1"></i> <?php echo htmlspecialchars($dp['title']); ?></h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($dp['content'])); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- 3. Booking Deposit, Cancellation & Rescheduling -->
-        <?php if (!empty($policies_by_type['cancellation'])): ?>
-        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-credit-card text-danger fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">3. Booking Deposit, Cancellation &amp; Rescheduling</h5>
-                </div>
-                <span class="badge badge-danger px-3 py-1"><?php echo count($policies_by_type['cancellation']); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
-                <!-- Dynamic Policies From Database -->
-                <div class="row">
-                    <?php foreach ($policies_by_type['cancellation'] as $cp): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #dc3545 !important;">
-                            <div class="d-flex align-items-start">
-                                <div class="badge badge-danger p-2 mr-3 rounded-circle mt-1"><i class="fa fa-shield"></i></div>
-                                <div>
-                                    <h6 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($cp['title']); ?></h6>
-                                    <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($cp['content'])); ?></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- 4. Guest Occupancy, Extra Person & Visitors -->
-        <?php if (!empty($policies_by_type['stay'])): ?>
-        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-users text-info fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">4. Guest Occupancy, Extra Person &amp; Visitors</h5>
-                </div>
-                <span class="badge badge-info px-3 py-1"><?php echo count($policies_by_type['stay']); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
-                <!-- Dynamic Policies From Database -->
-                <div class="row">
-                    <?php foreach ($policies_by_type['stay'] as $sp): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #17a2b8 !important;">
-                            <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-user-circle text-info mr-1"></i> <?php echo htmlspecialchars($sp['title']); ?></h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($sp['content'])); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <!-- 5. Swimming Pool Guidelines -->
-        <?php if (!empty($policies_by_type['pool'])): ?>
-        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-tint text-primary fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">5. Swimming Pool Guidelines</h5>
-                </div>
-                <span class="badge badge-primary px-3 py-1"><?php echo count($policies_by_type['pool']); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
-                <?php if (!empty($pool_timings)): ?>
+                <!-- Special Callout for Pool Timings -->
+                <?php if ($cat_slug === 'pool' && !empty($pool_timings)): ?>
                 <div class="mb-4">
                     <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
                         <strong class="text-dark d-block mb-1"><i class="fa fa-clock-o text-primary mr-1"></i> Pool Operational Hours</strong>
@@ -244,49 +162,31 @@ try {
                 </div>
                 <?php endif; ?>
 
-                <!-- Dynamic Policies From Database -->
+                <!-- Dynamic Policies Grid -->
                 <div class="row">
-                    <?php foreach ($policies_by_type['pool'] as $pp): ?>
+                    <?php foreach ($items as $p): ?>
                     <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #0284c7 !important;">
-                            <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-life-ring text-primary mr-1"></i> <?php echo htmlspecialchars($pp['title']); ?></h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($pp['content'])); ?></div>
+                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid <?php echo $accentColor; ?> !important;">
+                            <h6 class="font-weight-bold text-dark mb-2">
+                                <i class="fa <?php echo htmlspecialchars($cat_icon); ?> mr-1" style="color: <?php echo $accentColor; ?>;"></i> 
+                                <?php echo htmlspecialchars($p['title']); ?>
+                            </h6>
+                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($p['content'])); ?></div>
                         </div>
                     </div>
                     <?php endforeach; ?>
                 </div>
-            </div>
-        </div>
-        <?php endif; ?>
 
-        <!-- 6. Housekeeping & Room Amenities -->
-        <?php if (!empty($policies_by_type['other'])): ?>
-        <div class="card border-0 shadow-sm rounded-lg mb-5 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-bed text-success fa-lg mr-2"></i>
-                    <h5 class="font-weight-bold text-dark mb-0">6. Housekeeping &amp; General Regulations</h5>
-                </div>
-                <span class="badge badge-secondary px-3 py-1"><?php echo count($policies_by_type['other']); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
-                <!-- Dynamic Policies From Database -->
-                <div class="row">
-                    <?php foreach ($policies_by_type['other'] as $op): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid #28a745 !important;">
-                            <h6 class="font-weight-bold text-dark mb-2"><i class="fa fa-check-circle text-success mr-1"></i> <?php echo htmlspecialchars($op['title']); ?></h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($op['content'])); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
             </div>
         </div>
-        <?php endif; ?>
+
+        <?php 
+            $section_num++;
+        endforeach; 
+        ?>
 
         <!-- Contact & Assistance Helpdesk Card -->
-        <div class="card border-0 shadow-sm rounded-lg text-center p-4 bg-white">
+        <div class="card border-0 shadow-sm rounded-lg text-center p-4 bg-white mt-5">
             <h5 class="font-weight-bold text-dark mb-2">Have Questions or Need Special Assistance?</h5>
             <p class="text-muted mb-3">Our front desk team is available 24/7 to assist with your inquiries, special requests, and bookings.</p>
             <div>

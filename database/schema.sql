@@ -33,6 +33,7 @@ DROP TABLE IF EXISTS `contact_inquiries`;
 DROP TABLE IF EXISTS `site_settings`;
 DROP TABLE IF EXISTS `seo_settings`;
 DROP TABLE IF EXISTS `policies`;
+DROP TABLE IF EXISTS `policy_categories`;
 DROP TABLE IF EXISTS `social_links`;
 DROP TABLE IF EXISTS `admins`;
 
@@ -362,12 +363,41 @@ CREATE TABLE `seo_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 19. TABLE: policies
+-- 19. TABLE: policy_categories
+-- ------------------------------------------------------------------------------
+CREATE TABLE `policy_categories` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `slug` VARCHAR(64) NOT NULL UNIQUE,
+    `name` VARCHAR(100) NOT NULL,
+    `title` VARCHAR(150) NULL,
+    `icon` VARCHAR(50) NOT NULL DEFAULT 'fa-shield',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_policy_cat_sort` (`sort_order`, `name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Initial Seed for Core Policy Categories
+INSERT INTO `policy_categories` (`id`, `slug`, `name`, `title`, `icon`, `sort_order`) VALUES
+(1, 'checkin', 'Check-In / Out', 'Check-In & Check-Out Schedule', 'fa-clock-o', 1),
+(2, 'dining', 'Dining & Food', 'Dining, Restaurant Timings & Food Policies', 'fa-cutlery', 2),
+(3, 'cancellation', 'Cancellation', 'Booking Deposit, Cancellation & Rescheduling', 'fa-credit-card', 3),
+(4, 'stay', 'Occupancy & Stay', 'Guest Occupancy, Extra Person & Visitors', 'fa-users', 4),
+(5, 'pool', 'Swimming Pool', 'Swimming Pool Guidelines', 'fa-tint', 5),
+(6, 'other', 'Housekeeping & General', 'Housekeeping & General Regulations', 'fa-bed', 6)
+ON DUPLICATE KEY UPDATE 
+    `name` = VALUES(`name`),
+    `title` = VALUES(`title`),
+    `icon` = VALUES(`icon`),
+    `sort_order` = VALUES(`sort_order`);
+
+-- ------------------------------------------------------------------------------
+-- 20. TABLE: policies
 -- ------------------------------------------------------------------------------
 CREATE TABLE `policies` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `title` VARCHAR(150) NOT NULL,
-    `type` ENUM('checkin', 'dining', 'pool', 'cancellation', 'stay', 'other') NOT NULL DEFAULT 'other',
+    `type` VARCHAR(64) NOT NULL DEFAULT 'other',
     `content` TEXT NOT NULL,
     `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
