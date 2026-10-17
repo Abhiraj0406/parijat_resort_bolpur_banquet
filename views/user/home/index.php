@@ -123,39 +123,55 @@ $poolGallerySlides = [];
 try {
     // 1. Dining & Food
     $dStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                            WHERE (category = 'Dining & Food' OR LOWER(TRIM(category)) IN ('dining & food', 'dining and food', 'dining')) 
+                            WHERE (category = 'Dining & Food' 
+                               OR LOWER(TRIM(category)) IN ('dining & food', 'dining and food', 'dining', 'food', 'restaurant')
+                               OR LOWER(TRIM(category)) LIKE '%dining%'
+                               OR LOWER(TRIM(category)) LIKE '%food%'
+                               OR LOWER(TRIM(category)) LIKE '%restaurant%') 
                             AND status = 'active' 
                             ORDER BY sort_order ASC, id DESC LIMIT 15");
     $dStmt->execute();
     while ($row = $dStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $diningGallerySlides[] = $row;
         }
     }
 
     // 2. Banquet & Events
     $bStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                            WHERE (category = 'Banquet & Events' OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events')) 
+                            WHERE (category = 'Banquet & Events' 
+                               OR LOWER(TRIM(category)) IN ('banquet & events', 'banquet and events', 'banquet', 'events')
+                               OR LOWER(TRIM(category)) LIKE '%banquet%'
+                               OR LOWER(TRIM(category)) LIKE '%event%') 
                             AND status = 'active' 
                             ORDER BY sort_order ASC, id DESC LIMIT 15");
     $bStmt->execute();
     while ($row = $bStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $banquetGallerySlides[] = $row;
         }
     }
 
     // 3. Swimming Pool
     $pStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                            WHERE (category = 'Swimming Pool' OR LOWER(TRIM(category)) IN ('swimming pool', 'pool', 'swimming')) 
+                            WHERE (category = 'Swimming Pool' 
+                               OR LOWER(TRIM(category)) IN ('swimming pool', 'pool', 'swimming')
+                               OR LOWER(TRIM(category)) LIKE '%pool%'
+                               OR LOWER(TRIM(category)) LIKE '%swim%') 
                             AND status = 'active' 
                             ORDER BY sort_order ASC, id DESC LIMIT 15");
     $pStmt->execute();
     while ($row = $pStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $poolGallerySlides[] = $row;
         }
     }

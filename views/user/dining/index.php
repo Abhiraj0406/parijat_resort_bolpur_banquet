@@ -37,17 +37,41 @@ try {
 $dining_gallery_slides = [];
 try {
     $dGalStmt = $pdo->prepare("SELECT id, image_path, caption FROM gallery 
-                              WHERE (category = 'Dining & Food' OR LOWER(TRIM(category)) IN ('dining & food', 'dining and food', 'dining')) 
+                              WHERE (category = 'Dining & Food' 
+                                 OR LOWER(TRIM(category)) IN ('dining & food', 'dining and food', 'dining', 'food', 'restaurant') 
+                                 OR LOWER(TRIM(category)) LIKE '%dining%' 
+                                 OR LOWER(TRIM(category)) LIKE '%food%' 
+                                 OR LOWER(TRIM(category)) LIKE '%restaurant%') 
                               AND status = 'active' 
                               ORDER BY sort_order ASC, id ASC");
     $dGalStmt->execute();
     while ($row = $dGalStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        if (!empty($cleanPath) && file_exists(ROOT_PATH . '/public_html/' . $cleanPath)) {
+        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
+        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
             $dining_gallery_slides[] = $row;
         }
     }
 } catch (Exception $e) {}
+
+// If less than 2 slides found in specific category, supplement with recent active gallery items
+if (count($dining_gallery_slides) < 2) {
+    try {
+        $fallbackStmt = $pdo->query("SELECT id, image_path, caption FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 10");
+        if ($fallbackStmt) {
+            while ($fRow = $fallbackStmt->fetch()) {
+                $alreadyAdded = false;
+                foreach ($dining_gallery_slides as $existSlide) {
+                    if ($existSlide['id'] == $fRow['id']) { $alreadyAdded = true; break; }
+                }
+                if (!$alreadyAdded) {
+                    $dining_gallery_slides[] = $fRow;
+                }
+            }
+        }
+    } catch (Exception $e) {}
+}
 
 $diningBreadcrumbBg = !empty($dining_gallery_slides[0]['image_path']) ? $dining_gallery_slides[0]['image_path'] : 'image/banner_bg.jpg';
 ?>

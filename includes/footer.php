@@ -92,5 +92,49 @@ $ig_link = $site_settings['instagram_link'] ?? '#';
                 });
             });
         </script>
+
+        <!-- Universal Auto-Cycling Engine for All Carousels (Strict 3-Second Interval) -->
+        <script>
+            (function($) {
+                if (!$) return;
+                function runAutoCarousels() {
+                    $('.carousel').each(function() {
+                        var $c = $(this);
+                        var slideCount = $c.find('.carousel-item').length;
+                        if (slideCount <= 1) return;
+
+                        var intervalMs = parseInt($c.attr('data-interval')) || 3000;
+                        
+                        try {
+                            $c.carousel({
+                                interval: intervalMs,
+                                pause: false,
+                                wrap: true,
+                                ride: 'carousel'
+                            });
+                            $c.carousel('cycle');
+                        } catch (e) {}
+
+                        if (!$c.data('autoCycleWatcher')) {
+                            var watcher = setInterval(function() {
+                                if (!$c.length || !$c.is(':visible')) return;
+                                var bs = $c.data('bs.carousel');
+                                if (bs) {
+                                    bs._isSliding = false;
+                                    bs._isPaused = false;
+                                }
+                                try {
+                                    $c.carousel('next');
+                                } catch (err) {}
+                            }, intervalMs);
+                            $c.data('autoCycleWatcher', watcher);
+                        }
+                    });
+                }
+
+                $(document).ready(runAutoCarousels);
+                $(window).on('load', runAutoCarousels);
+            })(jQuery);
+        </script>
     </body>
 </html>

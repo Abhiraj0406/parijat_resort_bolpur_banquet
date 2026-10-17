@@ -111,5 +111,52 @@ $developer_url  = !empty($site_settings['developer_url'])  ? $site_settings['dev
                 });
             });
         </script>
+
+        <!-- Universal Auto-Cycling Engine for All Carousels (Strict 3-Second Interval) -->
+        <script>
+            (function($) {
+                if (!$) return;
+                function runAutoCarousels() {
+                    $('.carousel').each(function() {
+                        var $c = $(this);
+                        var slideCount = $c.find('.carousel-item').length;
+                        if (slideCount <= 1) return;
+
+                        var intervalMs = parseInt($c.attr('data-interval')) || 3000;
+                        
+                        // Initialize Bootstrap native carousel with interval and no hover pause
+                        try {
+                            $c.carousel({
+                                interval: intervalMs,
+                                pause: false,
+                                wrap: true,
+                                ride: 'carousel'
+                            });
+                            $c.carousel('cycle');
+                        } catch (e) {}
+
+                        // Watchdog timer: prevents Bootstrap 4.0 transition-end lock (_isSliding = true)
+                        // and guarantees the carousel advances every 3 seconds even on mouse hover or tab switch
+                        if (!$c.data('autoCycleWatcher')) {
+                            var watcher = setInterval(function() {
+                                if (!$c.length || !$c.is(':visible')) return;
+                                var bs = $c.data('bs.carousel');
+                                if (bs) {
+                                    bs._isSliding = false; // Self-heal if transition didn't complete
+                                    bs._isPaused = false;
+                                }
+                                try {
+                                    $c.carousel('next');
+                                } catch (err) {}
+                            }, intervalMs);
+                            $c.data('autoCycleWatcher', watcher);
+                        }
+                    });
+                }
+
+                $(document).ready(runAutoCarousels);
+                $(window).on('load', runAutoCarousels);
+            })(jQuery);
+        </script>
     </body>
 </html>
