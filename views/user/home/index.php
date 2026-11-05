@@ -1057,8 +1057,8 @@ $categoryCount = count($rooms) ?: 4;
 }
 </style>
 <section class="glass_section section_gap" style="position: relative;">
-    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: url('image/pool3.jpg') no-repeat center center/cover; z-index: 1;"></div>
-    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); z-index: 2;"></div>
+    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: url('image/pool_bg.jpg?v=<?php echo time(); ?>') no-repeat center center/cover; z-index: 1;"></div>
+    <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.55); z-index: 2;"></div>
     
     <div class="container" style="position: relative; z-index: 3;">
         <div class="text-center mb-5" data-aos="zoom-in">
