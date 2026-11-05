@@ -191,7 +191,7 @@ $categoryCount = count($rooms) ?: 4;
         <div class="container">
             <div class="banner_content text-center" data-aos="zoom-in" data-aos-duration="1000">
                 <h6 data-aos="fade-down" data-aos-delay="300">Experience Luxury & Nature</h6>
-                <h2 data-aos="fade-up" data-aos-delay="500"><?php echo htmlspecialchars($site_settings['hero_title'] ?? 'Welcome to Parijat Resort Bolpur & Banquet'); ?></h2>
+                <h2 data-aos="fade-up" data-aos-delay="500"><?php echo htmlspecialchars($site_settings['hero_title'] ?? (!empty($resort_name) ? (strpos($resort_name, 'Banquet') !== false ? "Welcome to $resort_name" : "Welcome to $resort_name & Banquet") : 'Welcome to Parijat Resort Bolpur & Banquet')); ?></h2>
                 <p data-aos="fade-up" data-aos-delay="700"><?php echo nl2br(htmlspecialchars($site_settings['hero_desc'] ?? "A serene getaway in the heart of Bolpur.\nPerfectly blending modern luxury with natural tranquility.")); ?></p>
                 <a href="#rooms" class="btn theme_btn button_hover" data-aos="fade-up" data-aos-delay="900">Explore Rooms</a>
             </div>
@@ -207,7 +207,14 @@ $categoryCount = count($rooms) ?: 4;
                     </div>
                     <div class="col-md-9">
                         <div class="boking_table">
-                            <form action="<?php echo base_url('contact_process'); ?>" method="POST">
+                            <?php
+                            $qb_raw_wa = $site_settings['whatsapp_number'] ?? (defined('WHATSAPP_NUMBER') ? WHATSAPP_NUMBER : '+91 98309 09875');
+                            $qb_wa_digits = preg_replace('/[^0-9]/', '', $qb_raw_wa);
+                            if (strlen($qb_wa_digits) === 10) {
+                                $qb_wa_digits = '91' . $qb_wa_digits;
+                            }
+                            ?>
+                            <form id="quickBookingForm" action="<?php echo base_url('contact_process'); ?>" method="POST" data-wa="<?php echo $qb_wa_digits; ?>">
                                 <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
                                 <input type="hidden" name="type" value="quick_booking">
                                 <div class="row">
@@ -230,16 +237,16 @@ $categoryCount = count($rooms) ?: 4;
                                     <div class="col-md-4">
                                         <div class="book_tabel_item">
                                             <div class="form-group" style="margin-bottom: 20px;">
-                                                <input type="text" name="name" class="form-control" placeholder="Your Name" required>
+                                                <input type="text" id="quick_name" name="name" class="form-control" placeholder="Your Name" required>
                                             </div>
                                             <div class="form-group">
-                                                <input type="text" name="phone" class="form-control" placeholder="Phone Number" required>
+                                                <input type="tel" id="quick_phone" name="phone" class="form-control" placeholder="Phone Number" required maxlength="15">
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="book_tabel_item">
-                                            <button type="submit" class="book_now_btn button_hover w-100" style="border:none; border-radius: 5px; margin-top: 10px; padding: 10px 20px;">Request Call</button>
+                                            <button type="submit" id="quickBookingBtn" class="book_now_btn button_hover w-100" style="border:none; border-radius: 5px; margin-top: 10px; padding: 10px 20px;">Request Call</button>
                                         </div>
                                     </div>
                                 </div>
@@ -251,6 +258,205 @@ $categoryCount = count($rooms) ?: 4;
         </div>
     </div>
 </section>
+
+<style>
+/* High-Contrast Luxury Styling for Quick Booking Modal */
+#quickBookingModal .modal-content {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border-radius: 20px !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45) !important;
+    border: none !important;
+    overflow: hidden !important;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+#quickBookingModal .modal-header {
+    background: linear-gradient(135deg, #14532d 0%, #166534 100%) !important;
+    padding: 22px 24px !important;
+    border: none !important;
+    position: relative !important;
+}
+#quickBookingModal .modal-title {
+    color: #ffffff !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.3px;
+    margin: 0 !important;
+}
+#quickBookingModal .modal-subtitle {
+    color: #dcfce7 !important;
+    font-size: 13px !important;
+    margin-top: 3px;
+}
+#quickBookingModal .modal-body {
+    background: #ffffff !important;
+    padding: 24px !important;
+}
+#quickBookingModal .qb-alert-box {
+    background: #f0fdf4 !important;
+    border: 1.5px solid #86efac !important;
+    border-radius: 14px !important;
+    padding: 16px 18px !important;
+    margin-bottom: 20px !important;
+}
+#quickBookingModal .qb-alert-title {
+    color: #14532d !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    display: block !important;
+    margin-bottom: 4px !important;
+    text-transform: capitalize;
+}
+#quickBookingModal .qb-alert-text {
+    color: #166534 !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+}
+#quickBookingModal .qb-summary-box {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 20px !important;
+}
+#quickBookingModal .qb-summary-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+}
+#quickBookingModal .qb-summary-row:not(:last-child) {
+    padding-bottom: 12px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+#quickBookingModal .qb-label {
+    color: #475569 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+#quickBookingModal .qb-value {
+    color: #0f172a !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+}
+#quickBookingModal .qb-wa-box {
+    background: #f0fdf4 !important;
+    border: 1.5px dashed #22c55e !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+    text-align: center !important;
+}
+#quickBookingModal .qb-wa-heading {
+    color: #15803d !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    margin-bottom: 12px !important;
+}
+#quickBookingModal .qb-wa-btn {
+    background: #25d366 !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    padding: 13px 28px !important;
+    border-radius: 50px !important;
+    box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    width: 100% !important;
+    transition: all 0.25s ease !important;
+}
+#quickBookingModal .qb-wa-btn:hover {
+    background: #1ebc59 !important;
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 22px rgba(37, 211, 102, 0.5) !important;
+}
+#quickBookingModal .qb-wa-hint {
+    color: #64748b !important;
+    font-size: 12px !important;
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+}
+#quickBookingModal .modal-footer {
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 12px 24px !important;
+}
+#quickBookingModal .qb-close-btn {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    border-radius: 30px !important;
+    padding: 7px 24px !important;
+    transition: all 0.2s ease !important;
+}
+#quickBookingModal .qb-close-btn:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+}
+</style>
+
+<!-- Quick Booking Confirmation Modal for Client -->
+<div class="modal fade" id="quickBookingModal" tabindex="-1" role="dialog" aria-labelledby="quickBookingModalLabel" aria-hidden="true" style="z-index: 99999;">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 500px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center w-100">
+                    <div style="width: 46px; height: 46px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0;">
+                        <i class="fa fa-whatsapp text-white" style="font-size: 26px;"></i>
+                    </div>
+                    <div>
+                        <h4 class="modal-title" id="quickBookingModalLabel">Booking Request Prepared!</h4>
+                        <div class="modal-subtitle">Parijat Resort Bolpur &bull; Front Desk</div>
+                    </div>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="position: absolute; top: 18px; right: 20px; font-size: 26px; opacity: 0.9; text-shadow: none;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="qb-alert-box d-flex align-items-start">
+                    <i class="fa fa-check-circle mr-3 mt-1" style="font-size: 24px; color: #16a34a; flex-shrink: 0;"></i>
+                    <div>
+                        <span class="qb-alert-title">Thank you, <span id="qbGuestName">Guest</span>!</span>
+                        <p class="qb-alert-text">Your room booking request is ready. Click below to send your details directly to our WhatsApp reservations desk.</p>
+                    </div>
+                </div>
+
+                <div class="qb-summary-box">
+                    <div class="qb-summary-row">
+                        <span class="qb-label"><i class="fa fa-calendar-check-o mr-2 text-success"></i>Stay Dates:</span>
+                        <span class="qb-value" id="qbDates">--</span>
+                    </div>
+                    <div class="qb-summary-row">
+                        <span class="qb-label"><i class="fa fa-phone mr-2 text-success"></i>Contact Mobile:</span>
+                        <span class="qb-value" id="qbPhone">--</span>
+                    </div>
+                </div>
+
+                <div class="qb-wa-box">
+                    <div class="qb-wa-heading"><i class="fa fa-whatsapp text-success mr-1"></i> Send this enquiry directly on WhatsApp:</div>
+                    <a href="#" target="_blank" id="qbWaBtn" class="qb-wa-btn">
+                        <i class="fa fa-whatsapp mr-2 fa-lg"></i> Open WhatsApp Now
+                    </a>
+                    <p class="qb-wa-hint">WhatsApp connects directly to +91 98309 09875</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn qb-close-btn" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <section class="about_history_area section_gap">
     <div class="container">
@@ -999,6 +1205,7 @@ document.addEventListener("DOMContentLoaded", function() {
             altInput: true,
             altFormat: "d M Y",
             minDate: new Date().fp_incr(1),
+            defaultDate: new Date().fp_incr(1),
             disableMobile: "true"
         });
 
@@ -1035,6 +1242,106 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
     }
+
+    // Quick Booking Form - Send WhatsApp directly without database storage
+    var qbForm = document.getElementById("quickBookingForm");
+    if (qbForm) {
+        qbForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            var nameInput = document.getElementById("quick_name");
+            var phoneInput = document.getElementById("quick_phone");
+            var checkInInput = document.getElementById("quick_check_in");
+            var checkOutInput = document.getElementById("quick_check_out");
+
+            var name = nameInput ? nameInput.value.trim() : "";
+            var phone = phoneInput ? phoneInput.value.trim() : "";
+            var checkIn = checkInInput ? checkInInput.value.trim() : "";
+            var checkOut = checkOutInput ? checkOutInput.value.trim() : "";
+
+            if (!name || !phone) {
+                alert("Please fill in your name and phone number.");
+                if (!name && nameInput) nameInput.focus();
+                else if (phoneInput) phoneInput.focus();
+                return;
+            }
+
+            var cleanPhone = phone.replace(/[^0-9]/g, "");
+            if (cleanPhone.length < 10) {
+                alert("Please provide a valid 10-digit mobile number.");
+                if (phoneInput) phoneInput.focus();
+                return;
+            }
+
+            // Get formatted date strings from Flatpickr altInput or default
+            var inDateStr = (typeof checkInPicker !== 'undefined' && checkInPicker && checkInPicker.altInput) 
+                            ? checkInPicker.altInput.value 
+                            : (checkIn || "Upcoming Stay");
+            var outDateStr = (typeof checkOutPicker !== 'undefined' && checkOutPicker && checkOutPicker.altInput) 
+                            ? checkOutPicker.altInput.value 
+                            : (checkOut || "");
+
+            var displayDates = outDateStr ? (inDateStr + " → " + outDateStr) : inDateStr;
+
+            // Target Resort WhatsApp Number (Default: 919830909875)
+            var resortWa = qbForm.getAttribute("data-wa") || "919830909875";
+
+            // Build Formatted WhatsApp Message
+            var waMessage = "*New Quick Booking Enquiry*\n\n"
+                          + "*Name:* " + name + "\n"
+                          + "*Mobile:* " + phone + "\n"
+                          + "*Check-in:* " + inDateStr + "\n"
+                          + "*Check-out:* " + (outDateStr || inDateStr) + "\n"
+                          + "*Source:* Homepage Quick Booking";
+
+            var waUrl = "https://api.whatsapp.com/send?phone=" + resortWa + "&text=" + encodeURIComponent(waMessage);
+
+            // 1. Immediately open WhatsApp in new tab (synchronous in click event prevents popup blockers)
+            window.open(waUrl, "_blank");
+
+            // 2. Show confirmation message to client on screen
+            var guestNameEl = document.getElementById("qbGuestName");
+            if (guestNameEl) guestNameEl.textContent = name;
+
+            var datesEl = document.getElementById("qbDates");
+            if (datesEl) datesEl.textContent = displayDates;
+
+            var phoneEl = document.getElementById("qbPhone");
+            if (phoneEl) phoneEl.textContent = phone;
+
+            var waBtn = document.getElementById("qbWaBtn");
+            if (waBtn) waBtn.href = waUrl;
+
+            if (typeof $ !== 'undefined' && typeof $('#quickBookingModal').modal === 'function') {
+                $('#quickBookingModal').modal('show');
+            } else {
+                var modalEl = document.getElementById('quickBookingModal');
+                if (modalEl) {
+                    modalEl.style.display = 'block';
+                    modalEl.classList.add('show');
+                }
+            }
+
+            // Reset inputs
+            if (nameInput) nameInput.value = "";
+            if (phoneInput) phoneInput.value = "";
+        });
+    }
+
+    // Modal dismiss fallback handler
+    document.querySelectorAll('#quickBookingModal [data-dismiss="modal"]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            if (typeof $ !== 'undefined' && typeof $('#quickBookingModal').modal === 'function') {
+                $('#quickBookingModal').modal('hide');
+            } else {
+                var modalEl = document.getElementById('quickBookingModal');
+                if (modalEl) {
+                    modalEl.style.display = 'none';
+                    modalEl.classList.remove('show');
+                }
+            }
+        });
+    });
 });
 </script>
 

@@ -428,13 +428,13 @@ button:focus {
 /*----------------------------------------------------*/
 /*============= Start banner_area css =============*/
 .banner_area {
-  background: #04091e;
+  background: #111;
   position: relative;
   z-index: 1;
 }
 .banner_area .bg-parallax {
-  background: url("../image/banner_bg.jpg?v=2") no-repeat scroll center 0/cover;
-  opacity: 0.5;
+  background: url("../image/banner_bg.jpg?v=3") no-repeat scroll center 0/cover;
+  opacity: 0.85;
 }
 .banner_area .position {
   width: 100%;
@@ -712,8 +712,8 @@ button:focus {
   overflow: hidden;
 }
 .facilities_area .bg-parallax {
-  background: url("../image/facilites_bg.jpg") no-repeat scroll center 0/cover;
-  opacity: 0.15;
+  background: url("../image/pool_bg.jpg") no-repeat scroll center 0/cover;
+  opacity: 0.35;
 }
 
 .facilities_item {
