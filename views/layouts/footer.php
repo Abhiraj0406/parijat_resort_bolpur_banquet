@@ -1,82 +1,66 @@
 <?php
 // views/layouts/footer.php
 $phone_primary  = !empty($site_settings['phone_primary'])  ? $site_settings['phone_primary']  : (defined('PRIMARY_PHONE') ? PRIMARY_PHONE : '+91 98302 76364');
-$email_address  = !empty($site_settings['email_address'])  ? $site_settings['email_address']  : (defined('RECEPTION_EMAIL') ? RECEPTION_EMAIL : 'reservations@parijatresortbolpur.com');
-$address        = !empty($site_settings['address'])        ? $site_settings['address']        : (defined('RESORT_ADDRESS') ? RESORT_ADDRESS : 'Sriniketan Rd, Bolpur, West Bengal 731236, India');
-$fb_link        = !empty($site_settings['facebook_link'])  ? $site_settings['facebook_link']  : (defined('FACEBOOK_URL') ? FACEBOOK_URL : 'https://facebook.com/parijatresortbolpur');
-$tw_link        = !empty($site_settings['twitter_link'])   ? $site_settings['twitter_link']   : (defined('TWITTER_URL') ? TWITTER_URL : 'https://twitter.com/parijatresort');
-$ig_link        = !empty($site_settings['instagram_link']) ? $site_settings['instagram_link'] : (defined('INSTAGRAM_URL') ? INSTAGRAM_URL : 'https://instagram.com/parijatresortbolpur');
-$developer_name = !empty($site_settings['developer_name']) ? $site_settings['developer_name'] : 'AI Digital Innovation';
-$developer_url  = !empty($site_settings['developer_url'])  ? $site_settings['developer_url']  : 'https://aidigitalinnovation.com/';
+$email_address  = !empty($site_settings['email_address'])  ? $site_settings['email_address']  : (defined('RECEPTION_EMAIL') ? RECEPTION_EMAIL : 'info@parijatresortbolpur.com');
+$address        = !empty($site_settings['address'])        ? $site_settings['address']        : (defined('RESORT_ADDRESS') ? RESORT_ADDRESS : 'Near Shantiniketan, Bolpur, Birbhum, West Bengal - 731204, India');
+$fb_link        = !empty($site_settings['facebook_link'])  ? $site_settings['facebook_link']  : (defined('FACEBOOK_URL') ? FACEBOOK_URL : '#');
+$tw_link        = !empty($site_settings['twitter_link'])   ? $site_settings['twitter_link']   : (defined('TWITTER_URL') ? TWITTER_URL : '#');
+$ig_link        = !empty($site_settings['instagram_link']) ? $site_settings['instagram_link'] : (defined('INSTAGRAM_URL') ? INSTAGRAM_URL : '#');
 ?>
 
         <!--================ start footer Area  =================-->    
-        <footer class="footer-area section_gap" style="padding-top: 80px; padding-bottom: 30px;">
+        <footer class="footer-area section_gap">
             <div class="container">
                 <div class="row">
-                    <div class="col-lg-4 col-md-6 col-sm-6 mb-4 mb-lg-0">
+                    <div class="col-lg-4 col-md-6 col-sm-6">
                         <div class="single-footer-widget">
-                            <h6 class="footer_title" style="font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px;">About <?php echo htmlspecialchars($resort_name ?? 'Parijat Resort'); ?></h6>
-                            <p style="color: rgba(255,255,255,0.8); line-height: 1.8; font-size: 15px;">Located in the serene surroundings of Bolpur, our resort offers the perfect blend of luxury, comfort, and nature. A perfect getaway for families, couples, and corporate retreats.</p>
+                            <h6 class="footer_title">About Parijat Resort</h6>
+                            <p>Located in the serene surroundings of Bolpur, Parijat Resort offers the perfect blend of luxury, comfort, and nature. A perfect getaway for families and couples.</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-6 col-sm-6 mb-4 mb-lg-0">
+                    <div class="col-lg-4 col-md-6 col-sm-6">
                         <div class="single-footer-widget">
-                            <h6 class="footer_title" style="font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px;">Quick Links</h6>
+                            <h6 class="footer_title">Quick Links</h6>
                             <div class="row">
                                 <div class="col-6">
-                                    <ul class="list_style" style="list-style: none; padding: 0; margin: 0;">
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url(); ?>/" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Home</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('accommodation'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Rooms</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('dining'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Dining</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('banquet'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Banquet &amp; Conference</a></li>
+                                    <ul class="list_style">
+                                        <li><a href="<?php echo base_url(); ?>/">Home</a></li>
+                                        <li><a href="<?php echo base_url('accommodation'); ?>">Rooms</a></li>
+                                        <li><a href="<?php echo base_url('dining'); ?>">Dining</a></li>
+                                        <li><a href="<?php echo base_url('gallery'); ?>">Gallery</a></li>
                                     </ul>
                                 </div>
                                 <div class="col-6">
-                                    <ul class="list_style" style="list-style: none; padding: 0; margin: 0;">
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('rules'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Rules &amp; Policies</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('gallery'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Gallery</a></li>
-                                        <li style="margin-bottom: 12px;"><a href="<?php echo base_url('contact'); ?>" style="color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.3s;"><i class="fa fa-angle-right mr-2"></i>Contact</a></li>
+                                    <ul class="list_style">
+                                        <li><a href="<?php echo base_url('banquet'); ?>">Banquet &amp; Conference</a></li>
+                                        <li><a href="<?php echo base_url('rules'); ?>">Rules &amp; Policies</a></li>
+                                        <li><a href="<?php echo base_url('contact'); ?>">Contact Us</a></li>
+                                        <li><a href="<?php echo base_url('booking'); ?>">Book Now</a></li>
                                     </ul>
                                 </div>                                      
                             </div>                          
                         </div>
                     </div>                          
-                    <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="col-lg-4 col-md-6 col-sm-6">
                         <div class="single-footer-widget">
-                            <h6 class="footer_title" style="font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px;">Contact Info</h6>
-                            <ul class="list_style" style="list-style: none; padding: 0; margin: 0;">
-                                <li style="margin-bottom: 15px; display: flex; align-items: flex-start; color: rgba(255,255,255,0.8);">
-                                    <i class="fa fa-map-marker mt-1 mr-3" style="color: #4ade80;"></i> 
-                                    <span style="font-size: 15px; line-height: 1.6;"><?php echo htmlspecialchars($address); ?></span>
-                                </li>
-                                <li style="margin-bottom: 15px; display: flex; align-items: center; color: rgba(255,255,255,0.8);">
-                                    <i class="fa fa-phone mr-3" style="color: #4ade80;"></i> 
-                                    <span style="font-size: 15px;"><?php echo htmlspecialchars($phone_primary); ?></span>
-                                </li>
-                                <li style="display: flex; align-items: center; color: rgba(255,255,255,0.8);">
-                                    <i class="fa fa-envelope mr-3" style="color: #4ade80;"></i> 
-                                    <span style="font-size: 15px;"><?php echo htmlspecialchars($email_address); ?></span>
-                                </li>
-                            </ul>
+                            <h6 class="footer_title">Contact Info</h6>
+                            <p class="contact_info_text" style="line-height: 2.1;">
+                                <i class="fa fa-map-marker mr-2"></i> <?php echo htmlspecialchars($address); ?><br>
+                                <i class="fa fa-phone mr-2"></i> <?php echo htmlspecialchars($phone_primary); ?><br>
+                                <i class="fa fa-envelope mr-2"></i> <?php echo htmlspecialchars($email_address); ?>
+                            </p>        
                         </div>
                     </div>                      
                 </div>
-                <div class="border_line" style="border-top: 1px solid rgba(255,255,255,0.1); margin: 40px 0 25px;"></div>
+                <div class="border_line"></div>
                 <div class="row footer-bottom d-flex justify-content-between align-items-center">
-                    <p class="col-lg-8 col-sm-12 footer-text m-0" style="color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.6;">
-                        Copyright &copy;<?php echo date('Y'); ?> All rights reserved | <span style="color: #fff; font-weight: 500;"><?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?></span> &bull; Design &amp; Developed by <a href="<?php echo htmlspecialchars($developer_url); ?>" target="_blank" rel="noopener noreferrer" style="color: #4ade80; text-decoration: underline; font-weight: 500;"><?php echo htmlspecialchars($developer_name); ?></a>
+                    <p class="col-lg-8 col-sm-12 footer-text m-0">
+                        Copyright &copy;<?php echo date('Y'); ?> All rights reserved | <?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?>
                     </p>
-                    <div class="col-lg-4 col-sm-12 footer-social text-lg-right text-center mt-3 mt-lg-0">
-                        <?php if (!empty($fb_link) && $fb_link !== '#'): ?>
-                            <a href="<?php echo htmlspecialchars($fb_link); ?>" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: rgba(255,255,255,0.1); border-radius: 50%; color: #fff; transition: 0.3s; margin-left: 8px;"><i class="fa fa-facebook"></i></a>
-                        <?php endif; ?>
-                        <?php if (!empty($tw_link) && $tw_link !== '#'): ?>
-                            <a href="<?php echo htmlspecialchars($tw_link); ?>" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: rgba(255,255,255,0.1); border-radius: 50%; color: #fff; transition: 0.3s; margin-left: 8px;"><i class="fa fa-twitter"></i></a>
-                        <?php endif; ?>
-                        <?php if (!empty($ig_link) && $ig_link !== '#'): ?>
-                            <a href="<?php echo htmlspecialchars($ig_link); ?>" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: rgba(255,255,255,0.1); border-radius: 50%; color: #fff; transition: 0.3s; margin-left: 8px;"><i class="fa fa-instagram"></i></a>
-                        <?php endif; ?>
+                    <div class="col-lg-4 col-sm-12 footer-social text-lg-right text-left mt-3 mt-lg-0">
+                        <a href="<?php echo htmlspecialchars($fb_link); ?>" target="_blank"><i class="fa fa-facebook"></i></a>
+                        <a href="<?php echo htmlspecialchars($tw_link); ?>" target="_blank"><i class="fa fa-twitter"></i></a>
+                        <a href="<?php echo htmlspecialchars($ig_link); ?>" target="_blank"><i class="fa fa-instagram"></i></a>
                     </div>
                 </div>
             </div>

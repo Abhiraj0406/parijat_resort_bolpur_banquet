@@ -155,6 +155,35 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
         .footer-area a:hover {
             color: #2e7d32 !important; /* Premium Emerald Hover */
         }
+        .footer-area .border_line {
+            background: rgba(255, 255, 255, 0.15) !important;
+            margin-top: 35px !important;
+            margin-bottom: 25px !important;
+            height: 1px !important;
+            width: 100% !important;
+        }
+        .footer-bottom {
+            padding-top: 0 !important;
+        }
+        .footer-bottom .footer-social a {
+            color: #ffffff !important;
+            font-size: 16px !important;
+            margin-left: 20px !important;
+            transition: 0.2s ease !important;
+        }
+        .footer-bottom .footer-social a:hover {
+            color: #4ade80 !important;
+        }
+        .single-footer-widget ul.list_style li a {
+            color: rgba(255, 255, 255, 0.85) !important;
+            margin-bottom: 10px !important;
+            line-height: 24px !important;
+            font-size: 15px !important;
+            transition: color 0.2s ease !important;
+        }
+        .single-footer-widget ul.list_style li a:hover {
+            color: #4ade80 !important;
+        }
         
         /* Mobile Menu Hamburger & Drawer Visibility Fix */
         .navbar-light .navbar-toggler, .navbar-toggler {
