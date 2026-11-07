@@ -160,7 +160,7 @@ try {
 <body style="font-family: Arial, Helvetica, sans-serif; background-color: #f4f6f8; margin: 0; padding: 20px; color: #333;">
     <div style="max-width: 600px; background: #ffffff; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid #e0e0e0; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
         <div style="background: #1b5e20; color: #ffffff; padding: 24px 20px; text-align: center;">
-            <h2 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 0.5px;">Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet &amp; Banquet</h2>
+            <h2 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 0.5px;">Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet &amp; Banquet</h2>
             <p style="margin: 6px 0 0; opacity: 0.9; font-size: 14px;">Online Room Booking Enquiry</p>
             <div style="display: inline-block; background: #fab915; color: #111; padding: 4px 14px; border-radius: 20px; font-weight: bold; font-size: 13px; margin-top: 10px;">
                 Reference: #' . $refId . '
@@ -220,7 +220,7 @@ try {
             <a href="tel:' . htmlspecialchars($phone) . '" style="display: inline-block; background: #1b5e20; color: #ffffff !important; text-decoration: none; padding: 12px 22px; border-radius: 25px; font-weight: bold; font-size: 14px; margin: 4px;">📞 Call Guest</a>
         </div>
         <div style="padding: 14px; text-align: center; font-size: 12px; color: #888; background: #f0f2f5;">
-            Official Automated Booking Desk &bull; Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet &bull; Near Shantiniketan
+            Official Automated Booking Desk &bull; Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet &bull; Near Shantiniketan
         </div>
     </div>
 </body>
@@ -230,15 +230,15 @@ try {
 
     // Also send confirmation copy to guest if email was provided
     if (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $guestSubject = "Booking Enquiry Received (#$refId) - Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet";
+        $guestSubject = "Booking Enquiry Received (#$refId) - Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet";
         send_smtp_email($email, $guestSubject, $htmlEmail);
     }
 
     // 5. Generate Pre-written Email for User's Email Client (Auto-compose)
     $emailPlainBody = "Dear Parijat Resort Reservations Team,\n\n"
-                    . "I would like to enquire about a room booking at Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet with the following details:\n\n"
+                    . "I would like to enquire about a room booking at Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet with the following details:\n\n"
                     . "====================================\n"
-                    . "Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet - ROOM ENQUIRY\n"
+                    . "Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet - ROOM ENQUIRY\n"
                     . "====================================\n"
                     . "Reference ID: #" . $refId . "\n"
                     . "Guest Name: " . $name . "\n"
