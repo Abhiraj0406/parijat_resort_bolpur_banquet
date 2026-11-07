@@ -1,4 +1,4 @@
-# Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & BANQUET
+# Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & BANQUET
 ## Production Deployment, Subdomain Hosting & `public_html` Architectural Guide
 
 ---
@@ -25,7 +25,7 @@
 
 ## 1. Architectural Overview
 
-The **Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet** web application is engineered with:
+The **Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet** web application is engineered with:
 - **Core Technology:** PHP 7.4 / 8.0+ with PDO (Prepared Statements).
 - **Architecture:** Front Controller Architecture with clean URL rewriting (`.htaccess`).
 - **Database:** MySQL 5.7+ / 8.0+ / MariaDB 10.3+ (`utf8mb4` encoding).
@@ -121,7 +121,7 @@ sudo systemctl reload apache2
    - If `.env` does not exist, rename or copy `.env.example` to `.env`.
 3. Open `.env` in Code Editor and update the production values:
    ```dotenv
-   APP_NAME="Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet"
+   APP_NAME="Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet"
    APP_ENV=production
    APP_DEBUG=false
    APP_URL=https://resort.yourdomain.com
@@ -142,7 +142,7 @@ sudo systemctl reload apache2
    SMTP_PASS=YourEmailPassword
    SMTP_SECURE=tls
    FROM_EMAIL=reservations@yourdomain.com
-   FROM_NAME="Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet"
+   FROM_NAME="Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet"
    ADMIN_EMAIL=reservations@yourdomain.com
    ```
 4. Save changes.

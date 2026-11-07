@@ -13,7 +13,7 @@ $site_settings = [];
 while ($row = $stmt->fetch()) {
     $site_settings[$row['setting_key']] = $row['setting_value'];
 }
-$resort_name = $site_settings['resort_name'] ?? 'Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet';
+$resort_name = $site_settings['resort_name'] ?? 'Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet';
 
 // Fetch SEO settings for the current page
 $seoStmt = $pdo->prepare("SELECT * FROM seo_settings WHERE page_name = :page");
