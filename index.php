@@ -297,7 +297,7 @@ if (empty($gallery_images)) {
                     </div>
                     <div>
                         <h4 class="modal-title" id="quickBookingModalLabel">Booking Request Prepared!</h4>
-                        <div class="modal-subtitle">Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet &bull; Front Desk</div>
+                        <div class="modal-subtitle">Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet &bull; Front Desk</div>
                     </div>
                 </div>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="position: absolute; top: 18px; right: 20px; font-size: 26px; opacity: 0.9; text-shadow: none;">
@@ -938,7 +938,7 @@ if (empty($gallery_images)) {
             <?php foreach(array_slice($gallery_images, 0, 4) as $img): ?>
             <div class="col-lg-3 col-md-6 mb-4 gallery_item">
                 <div class="gallery_img rounded shadow-sm overflow-hidden" style="height: 200px;">
-                    <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="Gallery Image - Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
+                    <img src="<?php echo htmlspecialchars($img['image_path']); ?>" alt="Gallery Image - Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet" loading="lazy" decoding="async" class="w-100 h-100" style="object-fit:cover; transition: transform 0.4s;">
                     <div class="hover">
                         <a class="light" href="<?php echo htmlspecialchars($img['image_path']); ?>"><i class="fa fa-expand"></i></a>
                     </div>
