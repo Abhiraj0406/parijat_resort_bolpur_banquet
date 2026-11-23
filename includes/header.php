@@ -34,6 +34,13 @@ $og_image = $seo['og_image'] ?? 'image/logo-parijat.png';
 <!doctype html>
 <html lang="en" data-theme="light">
     <head>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MSSN8F67"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta name="google-site-verification" content="j0RniskA1nUFWcsL7bLQddixF84uvNrJCppyD6Lq9Eo" />
