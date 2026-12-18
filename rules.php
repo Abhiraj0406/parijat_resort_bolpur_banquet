@@ -272,7 +272,7 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
         </div>
 
         <!-- 6. Housekeeping, Room Kits & Sanitization (Rule 14, 15, 16) -->
-        <div class="card border-0 shadow-sm rounded-lg mb-5 overflow-hidden">
+        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
             <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
                 <i class="fa fa-bed text-success fa-lg mr-2"></i>
                 <h5 class="font-weight-bold text-dark mb-0">6. Housekeeping &amp; Room Amenities</h5>
@@ -294,6 +294,35 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
                             <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-gift text-primary mr-1"></i> Multiple-Night Room Kit Refill</h6>
                             <p class="small text-muted mb-0">
                                 For guests staying multiple consecutive nights, complimentary bathroom kits (soaps, shampoo sachets, dental kits) and tea/coffee supplies are refilled upon daily morning housekeeping requests.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Pets & Drivers Policy -->
+        <div class="card border-0 shadow-sm rounded-lg mb-5 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
+                <i class="fa fa-paw text-warning fa-lg mr-2"></i>
+                <h5 class="font-weight-bold text-dark mb-0">7. Pets &amp; Driver Accommodation Policy</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <div class="p-3 bg-light rounded border-left border-warning" style="border-left-width: 4px !important;">
+                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-paw text-warning mr-1"></i> Pets are Chargeable</h6>
+                            <p class="small text-muted mb-0">
+                                <strong>Pets are chargeable</strong> on a per-stay/per-night basis and require prior intimation at the time of booking. Pet owners are requested to maintain cleanliness and ensure pets do not disturb other guests.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded border-left border-info" style="border-left-width: 4px !important;">
+                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-car text-info mr-1"></i> Drivers are Chargeable</h6>
+                            <p class="small text-muted mb-0">
+                                Accommodation and meal facilities for accompanying private <strong>drivers are chargeable</strong>. Kindly inform the front desk in advance so suitable arrangements can be made.
                             </p>
                         </div>
                     </div>

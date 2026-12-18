@@ -466,7 +466,7 @@ if (empty($gallery_images)) {
                                 </a>
                             </div>
                         <?php elseif ($room['id'] == 2): ?>
-                            <!-- Image Slider for Deluxe Premium with Private Balcony - Lawn & Garden View -->
+                            <!-- Image Slider for Premium Room(Ground Floor)With Balcony - Lawn & Garden View -->
                             <div id="homeRoomCarousel2" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
                                 <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
                                     <li data-target="#homeRoomCarousel2" data-slide-to="0" class="active"></li>
@@ -478,10 +478,12 @@ if (empty($gallery_images)) {
                                     <li data-target="#homeRoomCarousel2" data-slide-to="6"></li>
                                     <li data-target="#homeRoomCarousel2" data-slide-to="7"></li>
                                     <li data-target="#homeRoomCarousel2" data-slide-to="8"></li>
+                                    <li data-target="#homeRoomCarousel2" data-slide-to="9"></li>
+                                    <li data-target="#homeRoomCarousel2" data-slide-to="10"></li>
                                 </ol>
                                 <div class="carousel-inner h-100">
                                     <div class="carousel-item active h-100">
-                                        <img src="image/ground_slide_1.jpeg" alt="Deluxe Premium with Private Balcony - Lawn & Garden View" class="w-100 h-100" style="object-fit: cover;">
+                                        <img src="image/ground_slide_1.jpeg" alt="Premium Room(Ground Floor)With Balcony - Lawn & Garden View" class="w-100 h-100" style="object-fit: cover;">
                                     </div>
                                     <div class="carousel-item h-100">
                                         <img src="image/ground_slide_2.jpeg" alt="Deluxe Premium Bed View" class="w-100 h-100" style="object-fit: cover;">
@@ -507,6 +509,12 @@ if (empty($gallery_images)) {
                                     <div class="carousel-item h-100">
                                         <img src="image/ground_slide_9.jpeg" alt="Deluxe Premium Comfort" class="w-100 h-100" style="object-fit: cover;">
                                     </div>
+                                    <div class="carousel-item h-100">
+                                        <img src="image/ground_slide_10.jpg" alt="Premium Room Ground Floor Lawn & Garden View" class="w-100 h-100" style="object-fit: cover;">
+                                    </div>
+                                    <div class="carousel-item h-100">
+                                        <img src="image/ground_slide_11.jpg" alt="Premium Room Ground Floor Garden & Poolside View" class="w-100 h-100" style="object-fit: cover;">
+                                    </div>
                                 </div>
                                 <a class="carousel-control-prev" href="#homeRoomCarousel2" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
                                     <span class="carousel-control-prev-icon" aria-hidden="true" style="background-color: rgba(0,0,0,0.5); border-radius: 50%; padding: 14px;"></span>
@@ -518,7 +526,7 @@ if (empty($gallery_images)) {
                                 </a>
                             </div>
                         <?php elseif ($room['id'] == 3): ?>
-                            <!-- Image Slider for Deluxe Premium with Private Balcony - Pool View with Garden & Lawn -->
+                            <!-- Image Slider for Premium Room(First Floor) With Balcony - Scenic Pool & Garden View -->
                             <div id="homeRoomCarousel3" class="carousel slide h-100 w-100" data-ride="carousel" data-interval="4000">
                                 <ol class="carousel-indicators" style="margin-bottom: 35px; z-index: 3;">
                                     <li data-target="#homeRoomCarousel3" data-slide-to="0" class="active"></li>
@@ -530,10 +538,12 @@ if (empty($gallery_images)) {
                                     <li data-target="#homeRoomCarousel3" data-slide-to="6"></li>
                                     <li data-target="#homeRoomCarousel3" data-slide-to="7"></li>
                                     <li data-target="#homeRoomCarousel3" data-slide-to="8"></li>
+                                    <li data-target="#homeRoomCarousel3" data-slide-to="9"></li>
+                                    <li data-target="#homeRoomCarousel3" data-slide-to="10"></li>
                                 </ol>
                                 <div class="carousel-inner h-100">
                                     <div class="carousel-item active h-100">
-                                        <img src="image/first_slide_1.jpeg" alt="Deluxe Premium with Private Balcony - Pool View with Garden & Lawn" class="w-100 h-100" style="object-fit: cover;">
+                                        <img src="image/first_slide_1.jpeg" alt="Premium Room(First Floor) With Balcony - Scenic Pool & Garden View" class="w-100 h-100" style="object-fit: cover;">
                                     </div>
                                     <div class="carousel-item h-100">
                                         <img src="image/first_slide_2.jpeg" alt="Deluxe Premium First Floor Bed View" class="w-100 h-100" style="object-fit: cover;">
@@ -558,6 +568,12 @@ if (empty($gallery_images)) {
                                     </div>
                                     <div class="carousel-item h-100">
                                         <img src="image/first_slide_9.jpeg" alt="Deluxe Premium First Floor Comfort" class="w-100 h-100" style="object-fit: cover;">
+                                    </div>
+                                    <div class="carousel-item h-100">
+                                        <img src="image/first_slide_10.jpg" alt="Premium Room First Floor Balcony Scenic Pool & Garden View" class="w-100 h-100" style="object-fit: cover;">
+                                    </div>
+                                    <div class="carousel-item h-100">
+                                        <img src="image/first_slide_11.jpg" alt="Premium Room First Floor Balcony Pool & Lawn View" class="w-100 h-100" style="object-fit: cover;">
                                     </div>
                                 </div>
                                 <a class="carousel-control-prev" href="#homeRoomCarousel3" role="button" data-slide="prev" style="width: 15%; z-index: 4;">
