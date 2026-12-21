@@ -6,13 +6,43 @@
  * in `includes/` and protect it via `.htaccess` (will be added later).
  */
 
+// ----- Load .env file if present -----
+$envFile = dirname(__DIR__) . '/.env';
+if (is_readable($envFile)) {
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if ($trimmed === '' || strpos($trimmed, '#') === 0) {
+            continue;
+        }
+        $eqPos = strpos($trimmed, '=');
+        if ($eqPos === false) {
+            continue;
+        }
+        $key = trim(substr($trimmed, 0, $eqPos));
+        $value = trim(substr($trimmed, $eqPos + 1));
+        if (strlen($value) >= 2 && (
+            ($value[0] === '"' && $value[strlen($value) - 1] === '"') ||
+            ($value[0] === "'" && $value[strlen($value) - 1] === "'")
+        )) {
+            $value = substr($value, 1, -1);
+        }
+        if ($key !== '' && getenv($key) === false) {
+            putenv("$key=$value");
+            $_ENV[$key] = $value;
+        }
+    }
+}
+
 // ----- Database credentials (use environment variables in real deployment) -----
 $DB_HOST = getenv('DB_HOST') ?: 'localhost';
+$DB_PORT = getenv('DB_PORT') ?: '3306';
 $DB_NAME = getenv('DB_NAME') ?: 'parijat_resort';
 $DB_USER = getenv('DB_USER') ?: 'root';
-$DB_PASS = getenv('DB_PASS') ?: '';
+$DB_PASS = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$DB_CHARSET = getenv('DB_CHARSET') ?: 'utf8mb4';
 
-$dsn = "mysql:host=$DB_HOST;dbname=$DB_NAME;charset=utf8mb4";
+$dsn = "mysql:host=$DB_HOST;port=$DB_PORT;dbname=$DB_NAME;charset=$DB_CHARSET";
 
 try {
     $pdo = new PDO($dsn, $DB_USER, $DB_PASS, [
@@ -48,14 +78,14 @@ function validate_csrf_token($token) {
     return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
 }
 
-// ----- SMTP configuration (placeholders, update with real credentials) -----
-define('SMTP_HOST', 'smtp.example.com');
-define('SMTP_USER', 'user@example.com');
-define('SMTP_PASS', 'secret');
-define('SMTP_PORT', 587);
-define('SMTP_SECURE', 'tls');
-define('FROM_EMAIL', 'no-reply@example.com');
-define('FROM_NAME', 'Parijat Resort');
+// ----- SMTP configuration (loaded from .env / environment, with fallback placeholders) -----
+define('SMTP_HOST', getenv('SMTP_HOST') ?: 'smtp.example.com');
+define('SMTP_USER', getenv('SMTP_USER') ?: 'user@example.com');
+define('SMTP_PASS', getenv('SMTP_PASS') ?: 'secret');
+define('SMTP_PORT', (int)(getenv('SMTP_PORT') ?: 587));
+define('SMTP_SECURE', getenv('SMTP_SECURE') ?: 'tls');
+define('FROM_EMAIL', getenv('FROM_EMAIL') ?: 'no-reply@example.com');
+define('FROM_NAME', getenv('FROM_NAME') ?: 'Parijat Resort');
 
 // Helper to fetch an admin by username
 function getUserByUsername(PDO $pdo, string $username): ?array {
