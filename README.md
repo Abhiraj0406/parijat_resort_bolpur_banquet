@@ -1,5 +1,5 @@
 <<<<<<< HEAD
-# Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet
+# Parijat Resort Bolpur & Banquet
 
 Always first commit to main and then create another branch.
 

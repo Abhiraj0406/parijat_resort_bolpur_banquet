@@ -1,6 +1,6 @@
 <?php
-$page_title = "Enquiry Submitted - Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet";
-$meta_description = "Your room booking enquiry has been recorded for Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet & Banquet.";
+$page_title = "Enquiry Submitted - Parijat Resort Bolpur & Banquet";
+$meta_description = "Your room booking enquiry has been recorded for Parijat Resort Bolpur & Banquet.";
 $og_image = "image/confirmation_og.jpg";
 include_once 'includes/header.php';
 require_once __DIR__.'/includes/config.php';
