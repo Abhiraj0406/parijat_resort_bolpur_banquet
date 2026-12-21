@@ -1,6 +1,7 @@
 <?php
 // admin/banquet.php
 require_once __DIR__.'/../includes/config.php';
+require_once __DIR__.'/../includes/image_compress/ImageCompressor.php';
 require_once __DIR__.'/includes/header.php';
 
 $successMsg = '';
@@ -54,21 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Handle Image Upload if provided
         if (isset($_FILES['hall_image']) && $_FILES['hall_image']['error'] === UPLOAD_ERR_OK) {
-            $fileTmp = $_FILES['hall_image']['tmp_name'];
-            $fileSize = $_FILES['hall_image']['size'];
-
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mimeType = finfo_file($finfo, $fileTmp);
-            finfo_close($finfo);
-
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (in_array($mimeType, $allowedMimes) && $fileSize <= 5 * 1024 * 1024) {
-                $ext = ($mimeType === 'image/png') ? 'png' : (($mimeType === 'image/webp') ? 'webp' : 'jpg');
-                $newFileName = 'banquet_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-                $destination = $uploadDir . $newFileName;
-                if (move_uploaded_file($fileTmp, $destination)) {
-                    $image_path = 'assets/uploads/banquet/' . $newFileName;
-                }
+            $baseName = 'banquet_' . time() . '_' . bin2hex(random_bytes(4));
+            $result = ImageCompressor::compressAndSave($_FILES['hall_image']['tmp_name'], $uploadDir, $baseName);
+            if ($result['success']) {
+                $image_path = 'assets/uploads/banquet/' . $result['filename'];
             }
         }
 

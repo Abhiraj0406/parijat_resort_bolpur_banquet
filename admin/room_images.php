@@ -1,6 +1,7 @@
 <?php
 // admin/room_images.php
 require_once __DIR__.'/../includes/config.php';
+require_once __DIR__.'/../includes/image_compress/ImageCompressor.php';
 require_once __DIR__.'/includes/header.php';
 
 $successMsg = '';
@@ -26,10 +27,13 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
                 // Delete from DB
                 $delStmt = $pdo->prepare("DELETE FROM room_images WHERE id = :id");
                 if ($delStmt->execute([':id' => $id])) {
-                    // Delete actual file
-                    $filePath = __DIR__.'/../' . ltrim($img['image_path'], '/');
-                    if (file_exists($filePath)) {
-                        unlink($filePath);
+                    // Delete actual file only if it lives in uploads directories
+                    $relPath = ltrim($img['image_path'], '/');
+                    if (strpos($relPath, 'assets/uploads/') === 0 || strpos($relPath, 'uploads/') === 0) {
+                        $filePath = __DIR__ . '/../' . $relPath;
+                        if (file_exists($filePath)) {
+                            unlink($filePath);
+                        }
                     }
                     $successMsg = "Image deleted successfully.";
                 }
@@ -54,44 +58,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!isset($_FILES['room_image']) || $_FILES['room_image']['error'] !== UPLOAD_ERR_OK) {
             $errorMsg = 'Please select a valid image to upload.';
         } else {
-            // Secure file upload validation
-            $fileTmp = $_FILES['room_image']['tmp_name'];
-            $fileSize = $_FILES['room_image']['size'];
-            
-            // Validate MIME type securely
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mimeType = finfo_file($finfo, $fileTmp);
-            finfo_close($finfo);
-            
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!in_array($mimeType, $allowedMimes)) {
-                $errorMsg = 'Invalid file type. Only JPG, PNG, and WebP are allowed.';
-            } elseif ($fileSize > 5 * 1024 * 1024) { // 5MB limit
-                $errorMsg = 'File is too large. Maximum size is 5MB.';
-            } else {
-                // Generate a unique, secure filename
-                $ext = 'jpg';
-                if ($mimeType === 'image/png') $ext = 'png';
-                if ($mimeType === 'image/webp') $ext = 'webp';
-                
-                $newFileName = bin2hex(random_bytes(10)) . '_' . time() . '.' . $ext;
-                $destination = $uploadDir . $newFileName;
-                $dbPath = 'assets/uploads/rooms/' . $newFileName;
-                
-                if (move_uploaded_file($fileTmp, $destination)) {
-                    // Insert into DB
-                    try {
-                        $sql = "INSERT INTO room_images (category_id, image_path, alt_text, sort_order) VALUES (:cat, :path, :alt, :sort)";
-                        $stmt = $pdo->prepare($sql);
-                        $stmt->execute([':cat' => $category_id, ':path' => $dbPath, ':alt' => $alt_text, ':sort' => $sort_order]);
-                        $successMsg = 'Image uploaded successfully.';
-                    } catch (PDOException $e) {
-                        unlink($destination); // rollback file upload
-                        $errorMsg = "Database error: " . $e->getMessage();
+            $baseName = bin2hex(random_bytes(10)) . '_' . time();
+            $result = ImageCompressor::compressAndSave($_FILES['room_image']['tmp_name'], $uploadDir, $baseName);
+            if ($result['success']) {
+                $destination = $result['path'];
+                $dbPath = 'assets/uploads/rooms/' . $result['filename'];
+                try {
+                    $sql = "INSERT INTO room_images (category_id, image_path, alt_text, sort_order) VALUES (:cat, :path, :alt, :sort)";
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([':cat' => $category_id, ':path' => $dbPath, ':alt' => $alt_text, ':sort' => $sort_order]);
+                    $successMsg = 'Image uploaded successfully.';
+                } catch (PDOException $e) {
+                    if (is_file($destination)) {
+                        unlink($destination);
                     }
-                } else {
-                    $errorMsg = 'Failed to move uploaded file.';
+                    $errorMsg = "Database error: " . $e->getMessage();
                 }
+            } else {
+                $errorMsg = $result['error'];
             }
         }
     }
@@ -147,7 +131,7 @@ $csrfToken = generate_csrf_token();
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Image File (JPG, PNG, WebP) - Max 5MB</label>
+                        <label class="form-label fw-semibold">Image File (JPG, PNG, WebP)</label>
                         <input type="file" class="form-control" name="room_image" accept=".jpg,.jpeg,.png,.webp" required>
                     </div>
                     
@@ -177,11 +161,21 @@ $csrfToken = generate_csrf_token();
                         <?php foreach ($images as $img): ?>
                         <div class="col-md-4 mb-4">
                             <div class="card h-100">
-                                <img src="../<?php echo htmlspecialchars($img['image_path']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="height: 150px; object-fit: cover;">
+                                <?php
+                                $relImgPath = ltrim($img['image_path'], '/');
+                                $imgExists = file_exists(__DIR__ . '/../' . $relImgPath);
+                                ?>
+                                <?php if ($imgExists): ?>
+                                    <img src="../<?php echo htmlspecialchars($relImgPath); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="height: 150px; object-fit: cover;">
+                                <?php else: ?>
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 150px;">
+                                        <span><i class="bi bi-image me-1"></i> Missing file</span>
+                                    </div>
+                                <?php endif; ?>
                                 <div class="card-body p-2">
                                     <h6 class="card-title mb-1"><?php echo htmlspecialchars($img['category_name']); ?></h6>
                                     <p class="card-text small text-muted mb-2">Order: <?php echo $img['sort_order']; ?></p>
-                                    <a href="room_images.php?action=delete&id=<?php echo $img['id']; ?>" class="btn btn-sm btn-danger btn-block" onclick="return confirm('Delete this image permanently?');"><i class="fas fa-trash"></i> Delete</a>
+                                    <a href="room_images.php?action=delete&id=<?php echo $img['id']; ?>" class="btn btn-sm btn-danger w-100" onclick="return confirm('Delete this image permanently?');"><i class="bi bi-trash me-1"></i> Delete</a>
                                 </div>
                             </div>
                         </div>

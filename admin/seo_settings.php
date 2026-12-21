@@ -1,6 +1,7 @@
 <?php
 // admin/seo_settings.php
 require_once __DIR__.'/../includes/config.php';
+require_once __DIR__.'/../includes/image_compress/ImageCompressor.php';
 require_once __DIR__.'/includes/header.php';
 
 $successMsg = '';
@@ -24,21 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Handle OG Image upload
         $og_image_path = $_POST['existing_og_image'] ?? '';
         if (isset($_FILES['og_image']) && $_FILES['og_image']['error'] === UPLOAD_ERR_OK) {
-            $fileTmp = $_FILES['og_image']['tmp_name'];
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mimeType = finfo_file($finfo, $fileTmp);
-            finfo_close($finfo);
-            
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (in_array($mimeType, $allowedMimes)) {
-                $ext = 'jpg';
-                if ($mimeType === 'image/png') $ext = 'png';
-                if ($mimeType === 'image/webp') $ext = 'webp';
-                
-                $newFileName = 'og_' . bin2hex(random_bytes(5)) . '_' . time() . '.' . $ext;
-                if (move_uploaded_file($fileTmp, $uploadDir . $newFileName)) {
-                    $og_image_path = 'assets/uploads/' . $newFileName;
-                }
+            $baseName = 'og_' . bin2hex(random_bytes(5)) . '_' . time();
+            $result = ImageCompressor::compressAndSave($_FILES['og_image']['tmp_name'], $uploadDir, $baseName);
+            if ($result['success']) {
+                $og_image_path = 'assets/uploads/' . $result['filename'];
             }
         }
 

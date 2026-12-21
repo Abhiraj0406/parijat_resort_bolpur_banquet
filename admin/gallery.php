@@ -1,6 +1,7 @@
 <?php
 // admin/gallery.php
 require_once __DIR__.'/../includes/config.php';
+require_once __DIR__.'/../includes/image_compress/ImageCompressor.php';
 require_once __DIR__.'/includes/header.php';
 
 $successMsg = '';
@@ -52,44 +53,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!isset($_FILES['gallery_image']) || $_FILES['gallery_image']['error'] !== UPLOAD_ERR_OK) {
             $errorMsg = 'Please select a valid image to upload.';
         } else {
-            // Secure file upload validation
-            $fileTmp = $_FILES['gallery_image']['tmp_name'];
-            $fileSize = $_FILES['gallery_image']['size'];
-            
-            // Validate MIME type securely
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mimeType = finfo_file($finfo, $fileTmp);
-            finfo_close($finfo);
-            
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!in_array($mimeType, $allowedMimes)) {
-                $errorMsg = 'Invalid file type. Only JPG, PNG, and WebP are allowed.';
-            } elseif ($fileSize > 5 * 1024 * 1024) { // 5MB limit
-                $errorMsg = 'File is too large. Maximum size is 5MB.';
-            } else {
-                // Generate a unique, secure filename
-                $ext = 'jpg';
-                if ($mimeType === 'image/png') $ext = 'png';
-                if ($mimeType === 'image/webp') $ext = 'webp';
-                
-                $newFileName = bin2hex(random_bytes(10)) . '_' . time() . '.' . $ext;
-                $destination = $uploadDir . $newFileName;
-                $dbPath = 'assets/uploads/gallery/' . $newFileName;
-                
-                if (move_uploaded_file($fileTmp, $destination)) {
-                    // Insert into DB
-                    try {
-                        $sql = "INSERT INTO gallery (image_path, caption, category, sort_order) VALUES (:path, :cap, :cat, :sort)";
-                        $stmt = $pdo->prepare($sql);
-                        $stmt->execute([':path' => $dbPath, ':cap' => $caption, ':cat' => $category, ':sort' => $sort_order]);
-                        $successMsg = 'Image uploaded successfully.';
-                    } catch (PDOException $e) {
-                        unlink($destination); // rollback file upload
-                        $errorMsg = "Database error: " . $e->getMessage();
+            $baseName = bin2hex(random_bytes(10)) . '_' . time();
+            $result = ImageCompressor::compressAndSave($_FILES['gallery_image']['tmp_name'], $uploadDir, $baseName);
+            if ($result['success']) {
+                $destination = $result['path'];
+                $dbPath = 'assets/uploads/gallery/' . $result['filename'];
+                try {
+                    $sql = "INSERT INTO gallery (image_path, caption, category, sort_order) VALUES (:path, :cap, :cat, :sort)";
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([':path' => $dbPath, ':cap' => $caption, ':cat' => $category, ':sort' => $sort_order]);
+                    $successMsg = 'Image uploaded successfully.';
+                } catch (PDOException $e) {
+                    if (is_file($destination)) {
+                        unlink($destination);
                     }
-                } else {
-                    $errorMsg = 'Failed to move uploaded file.';
+                    $errorMsg = "Database error: " . $e->getMessage();
                 }
+            } else {
+                $errorMsg = $result['error'];
             }
         }
     }
@@ -146,7 +127,7 @@ $csrfToken = generate_csrf_token();
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Image File (JPG, PNG, WebP) - Max 5MB <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold">Image File (JPG, PNG, WebP) <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" name="gallery_image" accept=".jpg,.jpeg,.png,.webp" required>
                     </div>
                     
