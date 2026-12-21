@@ -326,6 +326,12 @@ CREATE TABLE IF NOT EXISTS `social_links` (
 -- OFFICIAL SEED DATA FOR Parijat Resort Bolpur & Banquet & Banquet & Banquet & Banquet & Banquet
 -- ==============================================================================
 
+-- 0. Seed: Default Admin Accounts (Default password: Admin@2026)
+INSERT INTO `admins` (`id`, `username`, `email`, `password_hash`, `name`, `role`, `status`) VALUES
+(1, 'superadmin', 'admin@gmail.com', '$2y$12$2d2CGkCf8.wiUco71bWn6OdeiwlIdxl3Ejx3nY3m5z7m6tAmya6u.', 'Super Admin', 'super', 'active'),
+(2, 'staff', 'user@gmail.com', '$2y$12$2d2CGkCf8.wiUco71bWn6OdeiwlIdxl3Ejx3nY3m5z7m6tAmya6u.', 'Staff User', 'staff', 'active')
+ON DUPLICATE KEY UPDATE `email` = VALUES(`email`), `password_hash` = VALUES(`password_hash`), `role` = VALUES(`role`), `status` = VALUES(`status`);
+
 -- 1. Seed: 4 Official Room Categories (Total 19 Rooms)
 INSERT INTO `room_categories` (`id`, `name`, `description`, `facilities`, `total_rooms`, `ac`, `has_balcony`, `is_convertible_ac`, `max_occupancy`, `adult_capacity`, `kids_capacity`, `extra_person_charge`, `status`) VALUES
 (1, 'Deluxe Cottage Rooms with Balcony', 'Spacious cottage rooms nestled amidst serene garden landscapes, featuring private sit-out balconies, comfortable queen bed, high-speed WiFi, LED television, tea/coffee station, and premium bathroom amenities.', 'Private Balcony, High-Speed WiFi, LED TV, Air Conditioning, Tea/Coffee Maker, Room Service, Luxury Toiletries', 6, 1, 1, 1, 3, 2, 1, 500.00, 'active'),
