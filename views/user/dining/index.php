@@ -48,8 +48,7 @@ try {
     while ($row = $dGalStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $dining_gallery_slides[] = $row;
         }
     }
@@ -61,6 +60,10 @@ if (count($dining_gallery_slides) < 2) {
         $fallbackStmt = $pdo->query("SELECT id, image_path, caption FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 10");
         if ($fallbackStmt) {
             while ($fRow = $fallbackStmt->fetch()) {
+                $cleanFallback = ltrim($fRow['image_path'] ?? '', '/\\');
+                if ($cleanFallback === '' || !file_exists(ROOT_PATH . '/public_html/' . $cleanFallback)) {
+                    continue;
+                }
                 $alreadyAdded = false;
                 foreach ($dining_gallery_slides as $existSlide) {
                     if ($existSlide['id'] == $fRow['id']) { $alreadyAdded = true; break; }

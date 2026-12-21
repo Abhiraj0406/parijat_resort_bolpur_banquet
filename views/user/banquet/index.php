@@ -61,8 +61,7 @@ try {
     while ($row = $galStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $banquet_images[] = [
                 'id' => $row['id'],
                 'image_path' => $row['image_path'],

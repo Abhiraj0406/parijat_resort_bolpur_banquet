@@ -134,8 +134,7 @@ try {
     while ($row = $dStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $diningGallerySlides[] = $row;
         }
     }
@@ -152,8 +151,7 @@ try {
     while ($row = $bStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $banquetGallerySlides[] = $row;
         }
     }
@@ -170,8 +168,7 @@ try {
     while ($row = $pStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $poolGallerySlides[] = $row;
         }
     }
@@ -533,10 +530,17 @@ $categoryCount = count($rooms) ?: 4;
                     <div class="card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
                         <div class="position-relative" style="height: 280px; overflow: hidden; border-radius: 12px 12px 0 0;">
                             <?php 
-                                // Fetch dynamic images for this room
+                                // Fetch dynamic images for this room, keeping only files that exist on disk
                                 $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
                                 $stmt_imgs->execute([$room['id']]);
-                                $room_images_list = $stmt_imgs->fetchAll();
+                                $room_images_list = array_values(array_filter($stmt_imgs->fetchAll(), function ($img) {
+                                    $rel = ltrim($img['image_path'] ?? '', '/\\');
+                                    return $rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $rel);
+                                }));
+                                $custom_rel = ltrim($room['custom_image'] ?? '', '/\\');
+                                $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $custom_rel))
+                                    ? $custom_rel
+                                    : 'image/room1.jpg';
 
                                 $carousel_id = "homeRoomCarousel" . $room['id'];
                                 
@@ -568,7 +572,7 @@ $categoryCount = count($rooms) ?: 4;
                             <?php elseif (count($room_images_list) == 1): ?>
                                 <img src="<?php echo base_url(htmlspecialchars($room_images_list[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($room_images_list[0]['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                             <?php else: ?>
-                                <img src="<?php echo base_url(!empty($room['custom_image']) ? htmlspecialchars($room['custom_image']) : 'image/room1.jpg'); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <img src="<?php echo base_url(htmlspecialchars($fallback_room_img)); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                             <?php endif; ?>
                             
                             <div class="position-absolute" style="top: 15px; left: 15px; display: flex; flex-direction: column; z-index: 5;">

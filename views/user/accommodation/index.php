@@ -58,8 +58,7 @@ try {
     while ($row = $bldgStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
         $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
-        $fullPath2 = ROOT_PATH . '/' . $cleanPath;
-        if (!empty($cleanPath) && (file_exists($fullPath1) || file_exists($fullPath2) || !empty($row['image_path']))) {
+        if (!empty($cleanPath) && file_exists($fullPath1)) {
             $premiumBuildingSlides[] = $row;
         }
     }
@@ -137,15 +136,22 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
             <?php if (!empty($rooms)): ?>
                 <?php 
                 foreach ($rooms as $room): 
-                    // Fetch dynamic images uploaded through Admin Panel for this room category
+                    // Fetch dynamic images uploaded through Admin Panel for this room category, keeping only existing files
                     $room_images_list = [];
                     try {
                         $stmt_imgs = $pdo->prepare("SELECT image_path, alt_text FROM room_images WHERE category_id = ? AND status = 'active' ORDER BY sort_order ASC, id ASC");
                         $stmt_imgs->execute([$room['id']]);
-                        $room_images_list = $stmt_imgs->fetchAll();
+                        $room_images_list = array_values(array_filter($stmt_imgs->fetchAll(), function ($img) {
+                            $rel = ltrim($img['image_path'] ?? '', '/\\');
+                            return $rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $rel);
+                        }));
                     } catch (Exception $e) {
                         $room_images_list = [];
                     }
+                    $custom_rel = ltrim($room['custom_image'] ?? '', '/\\');
+                    $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $custom_rel))
+                        ? $custom_rel
+                        : 'image/room1.jpg';
 
                     $carousel_id = "roomCarousel" . $room['id'];
                     $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
@@ -179,10 +185,8 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                                 </div>
                             <?php elseif (count($room_images_list) == 1): ?>
                                 <img src="<?php echo base_url(htmlspecialchars($room_images_list[0]['image_path'])); ?>" alt="<?php echo htmlspecialchars($room_images_list[0]['alt_text'] ?? $room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
-                            <?php elseif (!empty($room['custom_image'])): ?>
-                                <img src="<?php echo base_url(htmlspecialchars($room['custom_image'])); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                             <?php else: ?>
-                                <img src="<?php echo base_url('image/room1.jpg'); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
+                                <img src="<?php echo base_url(htmlspecialchars($fallback_room_img)); ?>" alt="<?php echo htmlspecialchars($room['name']); ?>" class="w-100 h-100" style="object-fit: cover;">
                             <?php endif; ?>
                         
                             <div class="position-absolute" style="top: 15px; left: 15px; display: flex; flex-direction: column; z-index: 5;">
