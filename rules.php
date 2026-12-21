@@ -301,6 +301,35 @@ $clean_wa = preg_replace('/[^0-9]/', '', $whatsapp);
             </div>
         </div>
 
+        <!-- 7. Pets & Driver Accommodation Policy -->
+        <div class="card border-0 shadow-sm rounded-lg mb-5 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center">
+                <i class="fa fa-paw text-success fa-lg mr-2"></i>
+                <h5 class="font-weight-bold text-dark mb-0">7. Pets &amp; Driver Accommodation Policy</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <div class="p-3 bg-light rounded border-left border-success" style="border-left-width: 4px !important;">
+                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-paw text-success mr-1"></i> Pets are Chargeable</h6>
+                            <p class="small text-muted mb-0">
+                                Pets are welcome at the resort on a chargeable basis. Please inform our front desk in advance so suitable arrangements can be made for a comfortable stay.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
+                            <h6 class="font-weight-bold text-dark mb-1"><i class="fa fa-car text-primary mr-1"></i> Drivers are Chargeable</h6>
+                            <p class="small text-muted mb-0">
+                                Driver accommodation and meal facilities are available on a chargeable basis. Please notify our reception team at the time of booking or arrival.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Contact & Assistance Helpdesk Card -->
         <div class="card border-0 shadow-sm rounded-lg text-center p-4 bg-white">
             <h5 class="font-weight-bold text-dark mb-2">Have Questions or Need Special Assistance?</h5>

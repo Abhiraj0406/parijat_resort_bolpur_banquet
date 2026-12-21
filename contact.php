@@ -50,16 +50,16 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 </span>
                 <h2 class="title_color font-weight-bold mt-2">Executive Management</h2>
                 <p class="text-muted mx-auto" style="max-width: 600px;">
-                    Dedicated leadership committed to warm hospitality and exceptional guest experiences at Parijat Resort Bolpur & Banquet.
+                    Dedicated leadership committed to warm hospitality and exceptional guest experiences at Parijat Resort & Banquet.
                 </p>
             </div>
 
             <div class="row">
                 <!-- Proprietor -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-warning" style="border-top-width: 4px !important;">
+                <div class="col-lg-4 col-md-6 mb-4 d-flex">
+                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center w-100 d-flex flex-column bg-white" style="height: 100% !important; border-top: 4px solid #2e7d32 !important;">
                         <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-user-circle text-warning fa-3x"></i>
+                            <i class="bi bi-person-circle text-success" style="font-size: 2.2rem;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($proprietor); ?></h5>
                         <div class="text-warning font-weight-bold text-uppercase small mb-3">Proprietor</div>
@@ -70,10 +70,10 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 </div>
 
                 <!-- Finance & Admin Head -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-primary" style="border-top-width: 4px !important;">
+                <div class="col-lg-4 col-md-6 mb-4 d-flex">
+                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center w-100 d-flex flex-column bg-white" style="height: 100% !important; border-top: 4px solid #2e7d32 !important;">
                         <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-briefcase text-primary fa-2x"></i>
+                            <i class="bi bi-briefcase-fill text-success" style="font-size: 2rem;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($finance_head); ?></h5>
                         <div class="text-primary font-weight-bold text-uppercase small mb-3">Finance &amp; Administrative Head</div>
@@ -84,10 +84,10 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                 </div>
 
                 <!-- Resort Manager -->
-                <div class="col-lg-4 col-md-12 mb-4">
-                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center h-100 bg-white border-top border-success" style="border-top-width: 4px !important;">
+                <div class="col-lg-4 col-md-12 mb-4 d-flex">
+                    <div class="card border-0 shadow-sm rounded-lg p-4 text-center w-100 d-flex flex-column bg-white" style="height: 100% !important; border-top: 4px solid #2e7d32 !important;">
                         <div class="mx-auto mb-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
-                            <i class="fa fa-id-badge text-success fa-2x"></i>
+                            <i class="bi bi-person-badge-fill text-success" style="font-size: 2rem;"></i>
                         </div>
                         <h5 class="font-weight-bold text-dark mb-1"><?php echo htmlspecialchars($manager); ?></h5>
                         <div class="text-success font-weight-bold text-uppercase small mb-2">Resort Manager</div>
@@ -95,9 +95,11 @@ $clean_mgr = preg_replace('/[^0-9]/', '', $manager_phone);
                             Direct operations manager overseeing on-site guest check-ins, banquet coordination, and room services.
                         </p>
                         <!-- Click to Call Manager -->
-                        <a href="tel:<?php echo $clean_mgr; ?>" class="btn btn-outline-success btn-sm rounded-pill font-weight-bold px-3">
-                            <i class="fa fa-phone mr-1"></i> Call: <?php echo htmlspecialchars($manager_phone); ?>
-                        </a>
+                        <div class="mt-auto">
+                            <a href="tel:<?php echo $clean_mgr; ?>" class="btn btn-outline-success btn-sm rounded-pill font-weight-bold px-3">
+                                <i class="fa fa-phone mr-1"></i> Call: <?php echo htmlspecialchars($manager_phone); ?>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
