@@ -264,12 +264,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_POST['action']) || $_POST
                         $failReasons[] = 'Database save error for ' . htmlspecialchars($fileName) . ': ' . $e->getMessage();
                     }
                 } else {
-                    $failReasons[] = 'Failed to compress and save ' . htmlspecialchars($fileName) . ' to ' . htmlspecialchars($destination);
+                    $failReasons[] = 'Failed to save ' . htmlspecialchars($fileName) . '.';
                 }
             }
 
             if ($uploadedCount > 0) {
-                $successMsg = "Successfully uploaded and optimized {$uploadedCount} image(s) to <= 100KB.";
+                $successMsg = "Successfully uploaded {$uploadedCount} image(s) to the gallery.";
                 if (!empty($failReasons)) {
                     $errorMsg = implode('<br>', $failReasons);
                 }
@@ -314,7 +314,7 @@ $csrfToken = generate_csrf_token();
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
     <div>
         <h2 class="mb-1 fw-bold text-dark"><i class="bi bi-images text-primary me-2"></i>Photo Gallery Manager</h2>
-        <p class="text-muted mb-0">Upload, organize, create categories, and manage visual moments. All uploads auto-compressed &le; 100KB.</p>
+        <p class="text-muted mb-0">Upload, organize, create categories, and manage visual moments.</p>
     </div>
     <div class="mt-2 mt-md-0 d-flex gap-2">
         <button type="button" class="btn btn-primary fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
@@ -438,9 +438,7 @@ $csrfToken = generate_csrf_token();
                     <div class="mb-3">
                         <label class="form-label fw-bold text-dark">Select Image(s) <span class="text-danger">*</span></label>
                         <input type="file" class="form-control image-reducer" name="gallery_images[]" accept=".jpg,.jpeg,.png,.webp" multiple data-max-kb="100" required>
-                        <small class="text-muted d-block mt-1">
-                            <i class="bi bi-shield-check text-success"></i> Auto-compressed to &le; 100KB with high crisp visual quality.
-                        </small>
+                        <small class="text-muted d-block mt-1">Formats: JPG, PNG, WebP.</small>
                     </div>
                     
                     <div class="mb-3">
@@ -505,9 +503,9 @@ $csrfToken = generate_csrf_token();
                     <div class="row g-3">
                         <?php if (count($images) > 0): ?>
                             <?php foreach ($images as $img): 
-                                $fullImgUrl = base_url(htmlspecialchars($img['image_path']));
-                                $realDiskPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
-                                $fileSizeDisplay = file_exists($realDiskPath) ? round(filesize($realDiskPath) / 1024, 1) . ' KB' : 'Static';
+                                $relPath = ltrim($img['image_path'] ?? '', '/\\');
+                                $imgExists = ($relPath !== '' && file_exists(ROOT_PATH . '/' . $relPath));
+                                $fullImgUrl = base_url(htmlspecialchars($relPath));
                             ?>
                             <div class="col-xl-4 col-md-6 col-sm-12">
                                 <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden position-relative photo-card">
@@ -517,10 +515,14 @@ $csrfToken = generate_csrf_token();
                                             <input type="checkbox" name="selected_images[]" value="<?php echo $img['id']; ?>" class="form-check-input img-select-checkbox shadow" style="cursor: pointer; width: 1.35em; height: 1.35em;">
                                         </div>
 
-                                        <img src="<?php echo $fullImgUrl; ?>" class="w-100 h-100" alt="<?php echo htmlspecialchars($img['caption']); ?>" style="object-fit: cover;">
-                                        <span class="position-absolute bottom-0 start-0 m-2 badge bg-dark bg-opacity-75">
-                                            <i class="bi bi-hdd-fill me-1"></i><?php echo $fileSizeDisplay; ?>
-                                        </span>
+                                        <?php if ($imgExists): ?>
+                                            <img src="<?php echo $fullImgUrl; ?>" class="w-100 h-100" alt="<?php echo htmlspecialchars($img['caption']); ?>" style="object-fit: cover;">
+                                        <?php else: ?>
+                                            <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-secondary bg-dark">
+                                                <i class="bi bi-image fs-2 mb-1"></i>
+                                                <span class="small">File not on disk</span>
+                                            </div>
+                                        <?php endif; ?>
                                         <span class="position-absolute top-0 end-0 m-2 badge bg-success">
                                             <?php echo htmlspecialchars($img['category'] ?: 'Resort'); ?>
                                         </span>

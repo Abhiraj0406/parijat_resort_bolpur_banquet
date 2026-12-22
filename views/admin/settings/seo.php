@@ -33,12 +33,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
             if (in_array($mimeType, $allowedMimes)) {
-                $ext = 'jpg';
-                if ($mimeType === 'image/png') $ext = 'png';
-                if ($mimeType === 'image/webp') $ext = 'webp';
-                
+                $ext = function_exists('imagewebp') ? 'webp' : (($mimeType === 'image/png') ? 'png' : 'jpg');
                 $newFileName = 'og_' . bin2hex(random_bytes(5)) . '_' . time() . '.' . $ext;
-                if (move_uploaded_file($fileTmp, $uploadDir . $newFileName)) {
+                if (compressImageToMax100KB($fileTmp, $uploadDir . $newFileName, $mimeType)) {
+                    if (!empty($og_image_path) && strpos($og_image_path, 'uploads/') === 0) {
+                        deleteUploadedImageFile($og_image_path);
+                    }
                     $og_image_path = 'uploads/' . $newFileName;
                 }
             }

@@ -116,99 +116,7 @@ if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
 
-// Helper: Auto-compress Image to Max 100 KB using GD
-function compressBanquetImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
-    $maxBytes = 100 * 1024; // 100 KB max
-
-    $rawContent = file_get_contents($sourcePath);
-    if ($rawContent === false) return false;
-
-    if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    $srcImg = @imagecreatefromstring($rawContent);
-    if (!$srcImg) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    // Fix EXIF orientation
-    if (function_exists('exif_read_data')) {
-        $exif = @exif_read_data($sourcePath);
-        if (!empty($exif['Orientation'])) {
-            switch ($exif['Orientation']) {
-                case 3: $srcImg = imagerotate($srcImg, 180, 0); break;
-                case 6: $srcImg = imagerotate($srcImg, -90, 0); break;
-                case 8: $srcImg = imagerotate($srcImg, 90, 0); break;
-            }
-        }
-    }
-
-    $origW = imagesx($srcImg);
-    $origH = imagesy($srcImg);
-    $maxDimW = 1200;
-    $maxDimH = 900;
-    $newW = $origW;
-    $newH = $origH;
-
-    if ($newW > $maxDimW || $newH > $maxDimH) {
-        $ratio = min($maxDimW / $newW, $maxDimH / $newH);
-        $newW = (int)round($newW * $ratio);
-        $newH = (int)round($newH * $ratio);
-    }
-
-    $dstImg = imagecreatetruecolor($newW, $newH);
-    imagealphablending($dstImg, false);
-    imagesavealpha($dstImg, true);
-    $transparent = imagecolorallocatealpha($dstImg, 255, 255, 255, 127);
-    imagefilledrectangle($dstImg, 0, 0, $newW, $newH, $transparent);
-    imagealphablending($dstImg, true);
-    imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-    $useWebP = function_exists('imagewebp');
-    $quality = 85;
-    $saved = false;
-
-    while ($quality >= 20) {
-        ob_start();
-        if ($useWebP) {
-            imagewebp($dstImg, null, $quality);
-        } else {
-            imagejpeg($dstImg, null, $quality);
-        }
-        $buffer = ob_get_clean();
-
-        if (strlen($buffer) <= $maxBytes || $quality <= 25) {
-            file_put_contents($destinationPath, $buffer);
-            $saved = true;
-            break;
-        }
-        $quality -= 8;
-    }
-
-    if (!$saved || filesize($destinationPath) > $maxBytes) {
-        $scaledW = (int)round($newW * 0.75);
-        $scaledH = (int)round($newH * 0.75);
-        $scaledImg = imagecreatetruecolor($scaledW, $scaledH);
-        imagealphablending($scaledImg, false);
-        imagesavealpha($scaledImg, true);
-        imagecopyresampled($scaledImg, $dstImg, 0, 0, 0, 0, $scaledW, $scaledH, $newW, $newH);
-
-        ob_start();
-        if ($useWebP) {
-            imagewebp($scaledImg, null, 70);
-        } else {
-            imagejpeg($scaledImg, null, 70);
-        }
-        $buffer = ob_get_clean();
-        file_put_contents($destinationPath, $buffer);
-        imagedestroy($scaledImg);
-    }
-
-    imagedestroy($srcImg);
-    imagedestroy($dstImg);
-    return true;
-}
+// Image compression (<= 100 KB) is loaded centrally via includes/config.php -> image_compress/compressor.php
 
 // Handle Delete Venue / Status Toggle / Delete Slide Image
 if (isset($_GET['action'])) {
@@ -322,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_banquet'])) {
                 $newFileName = 'banquet_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                 $destPath = $uploadDir . $newFileName;
 
-                if (compressBanquetImageToMax100KB($fileTmp, $destPath, $mimeType)) {
+                if (compressImageToMax100KB($fileTmp, $destPath, $mimeType)) {
                     if (!empty($image_path) && strpos($image_path, 'uploads/banquet/') === 0 && file_exists(ROOT_PATH . '/' . $image_path)) {
                         @unlink(ROOT_PATH . '/' . $image_path);
                     }
@@ -404,11 +312,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_slide'])) {
                 $newFileName = 'slide_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                 $destPath = $uploadDir . $newFileName;
 
-                if (compressBanquetImageToMax100KB($fileTmp, $destPath, $mimeType)) {
+                if (compressImageToMax100KB($fileTmp, $destPath, $mimeType)) {
                     $slidePath = 'uploads/banquet/' . $newFileName;
                     $pdo->prepare("INSERT INTO banquet_images (banquet_id, image_path, alt_text, is_featured) VALUES (?, ?, ?, 0)")
                         ->execute([$banquetId, $slidePath, $altText]);
-                    $successMsg = "Carousel slide uploaded and auto-compressed (&le; 100 KB) successfully.";
+                    $successMsg = "Carousel slide uploaded successfully.";
                 } else {
                     $errorMsg = "Failed to compress slide image.";
                 }
@@ -588,19 +496,17 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Primary Cover Photo</label>
                         <input type="file" class="form-control" name="hall_image" accept="image/jpeg,image/png,image/webp">
-                        <small class="text-muted"><i class="bi bi-magic me-1 text-success"></i>Auto-compressed to &le; 100 KB on upload. Formats: JPG, PNG, WEBP.</small>
+                        <small class="text-muted">Formats: JPG, PNG, WEBP.</small>
                         <?php 
                         $curImg = $editMode ? ($editData['image_path'] ?? '') : '';
                         if (!empty($curImg)): 
                             $cleanCur = ltrim($curImg, '/\\');
                             $fullCur = ROOT_PATH . '/' . $cleanCur;
                             $hasCur = file_exists($fullCur);
-                            $curKB = $hasCur ? round(filesize($fullCur) / 1024, 1) : 0;
                         ?>
                             <div class="mt-2 d-flex align-items-center gap-2">
                                 <?php if ($hasCur): ?>
                                     <img src="../<?php echo htmlspecialchars($cleanCur); ?>" alt="Cover" style="width: 70px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;">
-                                    <span class="badge bg-light text-muted border"><?php echo $curKB; ?> KB</span>
                                 <?php endif; ?>
                                 <span class="small text-muted">Current file: <code><?php echo htmlspecialchars($cleanCur); ?></code></span>
                             </div>
@@ -629,7 +535,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                     <input type="hidden" name="upload_slide" value="1">
                     <input type="hidden" name="banquet_id" value="<?php echo $activeBanquetId; ?>">
 
-                    <label class="form-label fw-semibold small">Upload New Carousel Slide (Auto-compressed to &le; 100 KB)</label>
+                    <label class="form-label fw-semibold small">Upload New Carousel Slide</label>
                     <div class="input-group mb-2">
                         <input type="file" class="form-control form-control-sm" name="slide_file" accept="image/jpeg,image/png,image/webp" required>
                     </div>
@@ -646,7 +552,6 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                             $slClean = ltrim($sl['image_path'], '/\\');
                             $slFull = ROOT_PATH . '/' . $slClean;
                             $slExists = file_exists($slFull);
-                            $slKB = $slExists ? round(filesize($slFull) / 1024, 1) : 0;
                         ?>
                         <div class="col-6 col-sm-4 col-md-6 mb-2">
                             <div class="card h-100 border p-1 text-center position-relative shadow-sm rounded">
@@ -659,9 +564,6 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
                                     <div class="small text-truncate text-dark fw-semibold" style="font-size: 10px;" title="<?php echo htmlspecialchars($sl['alt_text']); ?>">
                                         <?php echo htmlspecialchars($sl['alt_text'] ?: 'Banquet Slide'); ?>
                                     </div>
-                                    <?php if ($slKB > 0): ?>
-                                        <span class="badge bg-light text-muted border" style="font-size: 8px;"><?php echo $slKB; ?> KB</span>
-                                    <?php endif; ?>
                                 </div>
                                 <button type="button" 
                                         class="btn btn-danger btn-sm py-0 px-1 position-absolute top-0 end-0 m-1 btn-delete-slide"

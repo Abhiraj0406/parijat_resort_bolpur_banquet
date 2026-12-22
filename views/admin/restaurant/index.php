@@ -50,101 +50,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     }
 }
 
-// Helper: Auto-compress Food Dish Image to Max 100 KB (PHP GD)
-function compressFoodImageToMax100KB($sourcePath, $destinationPath, $mimeType) {
-    $maxBytes = 100 * 1024; // 100 KB
-
-    $rawContent = file_get_contents($sourcePath);
-    if ($rawContent === false) {
-        return false;
-    }
-
-    if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    $srcImg = @imagecreatefromstring($rawContent);
-    if (!$srcImg) {
-        return file_put_contents($destinationPath, $rawContent) !== false;
-    }
-
-    // Auto-fix EXIF Orientation if available
-    if (function_exists('exif_read_data')) {
-        $exif = @exif_read_data($sourcePath);
-        if (!empty($exif['Orientation'])) {
-            switch ($exif['Orientation']) {
-                case 3: $srcImg = imagerotate($srcImg, 180, 0); break;
-                case 6: $srcImg = imagerotate($srcImg, -90, 0); break;
-                case 8: $srcImg = imagerotate($srcImg, 90, 0); break;
-            }
-        }
-    }
-
-    $origW = imagesx($srcImg);
-    $origH = imagesy($srcImg);
-    $maxDimW = 1200;
-    $maxDimH = 900;
-    $newW = $origW;
-    $newH = $origH;
-
-    if ($newW > $maxDimW || $newH > $maxDimH) {
-        $ratio = min($maxDimW / $newW, $maxDimH / $newH);
-        $newW = (int)round($newW * $ratio);
-        $newH = (int)round($newH * $ratio);
-    }
-
-    $dstImg = imagecreatetruecolor($newW, $newH);
-    imagealphablending($dstImg, false);
-    imagesavealpha($dstImg, true);
-    $transparent = imagecolorallocatealpha($dstImg, 255, 255, 255, 127);
-    imagefilledrectangle($dstImg, 0, 0, $newW, $newH, $transparent);
-    imagealphablending($dstImg, true);
-    imagecopyresampled($dstImg, $srcImg, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-
-    $useWebP = function_exists('imagewebp');
-    $quality = 85;
-    $saved = false;
-
-    while ($quality >= 20) {
-        ob_start();
-        if ($useWebP) {
-            imagewebp($dstImg, null, $quality);
-        } else {
-            imagejpeg($dstImg, null, $quality);
-        }
-        $buffer = ob_get_clean();
-
-        if (strlen($buffer) <= $maxBytes || $quality <= 25) {
-            file_put_contents($destinationPath, $buffer);
-            $saved = true;
-            break;
-        }
-        $quality -= 8;
-    }
-
-    if (!$saved || filesize($destinationPath) > $maxBytes) {
-        $scaledW = (int)round($newW * 0.75);
-        $scaledH = (int)round($newH * 0.75);
-        $scaledImg = imagecreatetruecolor($scaledW, $scaledH);
-        imagealphablending($scaledImg, false);
-        imagesavealpha($scaledImg, true);
-        imagecopyresampled($scaledImg, $dstImg, 0, 0, 0, 0, $scaledW, $scaledH, $newW, $newH);
-
-        ob_start();
-        if ($useWebP) {
-            imagewebp($scaledImg, null, 70);
-        } else {
-            imagejpeg($scaledImg, null, 70);
-        }
-        $buffer = ob_get_clean();
-        file_put_contents($destinationPath, $buffer);
-        imagedestroy($scaledImg);
-    }
-
-    imagedestroy($srcImg);
-    imagedestroy($dstImg);
-    return true;
-}
+// Image compression (<= 100 KB) is loaded centrally via includes/config.php -> image_compress/compressor.php
 
 // Handle Form Submission (Add/Edit)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -177,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newFileName = 'dish_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                 $destPath = $uploadDir . $newFileName;
 
-                if (compressFoodImageToMax100KB($fileTmp, $destPath, $mimeType)) {
+                if (compressImageToMax100KB($fileTmp, $destPath, $mimeType)) {
                     // Remove previous uploaded image if replacing
                     if (!empty($image_path) && strpos($image_path, 'uploads/restaurant/') === 0 && file_exists(ROOT_PATH . '/' . $image_path)) {
                         @unlink(ROOT_PATH . '/' . $image_path);
@@ -294,7 +200,7 @@ $csrfToken = generate_csrf_token();
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Food Dish Image</label>
                         <input type="file" class="form-control" name="food_image" accept="image/jpeg,image/png,image/webp">
-                        <small class="text-muted"><i class="bi bi-magic me-1 text-success"></i>Auto-compressed to &le; 100 KB on upload. Formats: JPG, PNG, WEBP.</small>
+                        <small class="text-muted">Formats: JPG, PNG, WEBP.</small>
                         <?php if ($editMode && !empty($editData['image_path'])): ?>
                             <input type="hidden" name="existing_image" value="<?php echo htmlspecialchars($editData['image_path']); ?>">
                             <div class="mt-2 d-flex align-items-center gap-2">
@@ -351,24 +257,17 @@ $csrfToken = generate_csrf_token();
                                     <td>
                                         <?php 
                                         $displayImg = '';
-                                        $imgSizeKB = 0;
 
                                         if (!empty($item['image_path'])) {
                                             $clean = ltrim($item['image_path'], '/\\');
                                             $full = ROOT_PATH . '/' . $clean;
                                             if (file_exists($full)) {
                                                 $displayImg = '../' . $clean;
-                                                $imgSizeKB = round(filesize($full) / 1024, 1);
                                             }
                                         }
                                         ?>
                                         <?php if (!empty($displayImg)): ?>
                                             <img src="<?php echo htmlspecialchars($displayImg); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>" style="width: 55px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid #e0e0e0;">
-                                            <?php if ($imgSizeKB > 0): ?>
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle d-block mt-1" style="font-size: 9px; padding: 2px 4px;">
-                                                    <?php echo $imgSizeKB; ?> KB
-                                                </span>
-                                            <?php endif; ?>
                                         <?php else: ?>
                                             <div style="width: 55px; height: 42px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #94a3b8;" title="No image uploaded">
                                                 <i class="bi bi-image" style="font-size: 14px;"></i>

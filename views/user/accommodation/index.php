@@ -65,6 +65,20 @@ try {
 } catch (Exception $e) {}
 
 $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBuildingSlides[0]['image_path'] : 'image/banner_bg.jpg';
+
+// Fallback slides from existing resort assets if Admin hasn't uploaded to 'Premium Building' yet
+if (empty($premiumBuildingSlides)) {
+    foreach ([
+        ['image_path' => 'image/about/premium_building_1.webp', 'caption' => 'Premium Accommodation Building (Morning View)'],
+        ['image_path' => 'image/about/premium_building_5.webp', 'caption' => 'Premium Building Evening Illumination'],
+        ['image_path' => 'image/about/cottage_exterior_lawn_1.webp', 'caption' => 'Spacious Balconies & Garden Facade'],
+        ['image_path' => 'image/about/cottage_veranda_1.webp', 'caption' => 'Serene Private Cottage Veranda'],
+    ] as $fallbackSlide) {
+        if (file_exists(ROOT_PATH . '/' . $fallbackSlide['image_path'])) {
+            $premiumBuildingSlides[] = $fallbackSlide;
+        }
+    }
+}
 ?>
 
 <!--================Breadcrumb Area =================-->
@@ -83,16 +97,179 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
 <!--================Breadcrumb Area =================-->
 
 <!--================ Detailed Accomodation Area =================-->
+<style>
+/* Accomodation UI matching development branch (full-bleed cards, compact spec grid, mobile optimization) */
+.accomodation_area {
+    padding-top: 115px !important;
+    padding-bottom: 50px !important;
+}
+
+.building-carousel-card {
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    background: rgba(15, 23, 18, 0.8) !important;
+}
+
+#premiumBuildingCarousel .carousel-indicators li,
+.room-card .carousel-indicators li {
+    width: 24px !important;
+    height: 3px !important;
+    border-radius: 2px !important;
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    border: none !important;
+    margin: 0 3px !important;
+}
+
+#premiumBuildingCarousel .carousel-indicators li.active,
+.room-card .carousel-indicators li.active {
+    background-color: #ffffff !important;
+    width: 32px !important;
+}
+
+@media (max-width: 767.98px) {
+    #premiumBuildingCarousel .carousel-inner {
+        height: 230px !important;
+        max-height: 230px !important;
+        border-radius: 16px !important;
+    }
+    #premiumBuildingCarousel .carousel-caption {
+        display: inline-block !important;
+        top: 12px !important;
+        bottom: auto !important;
+        left: 12px !important;
+        right: auto !important;
+        padding: 5px 12px !important;
+        background: rgba(0, 0, 0, 0.75) !important;
+        border-radius: 20px !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        max-width: calc(100% - 60px) !important;
+        text-align: left !important;
+    }
+    #premiumBuildingCarousel .carousel-caption h5 {
+        font-size: 11px !important;
+        margin: 0 !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    #premiumBuildingCarousel .carousel-indicators {
+        bottom: 8px !important;
+        margin-bottom: 0 !important;
+        z-index: 3;
+    }
+}
+
+/* Room Cards: Override global .card padding so images go edge-to-edge full bleed */
+.room-card {
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    background: rgba(15, 23, 18, 0.80) !important;
+    backdrop-filter: blur(15px) !important;
+    -webkit-backdrop-filter: blur(15px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    margin-bottom: 25px !important;
+    box-sizing: border-box !important;
+}
+
+.room-card .card-body {
+    padding: 22px 24px !important;
+    box-sizing: border-box !important;
+}
+
+.room-spec-box {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 18px !important;
+}
+
+.room-card-actions .btn {
+    height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13.5px !important;
+    padding: 8px 10px !important;
+    border-radius: 25px !important;
+    white-space: nowrap !important;
+}
+
+@media (max-width: 576px) {
+    .accomodation_area {
+        padding-top: 82px !important;
+        padding-bottom: 30px !important;
+    }
+    .accomodation_area .container {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+    .section_title h2 {
+        font-size: 1.45rem !important;
+    }
+    .section_title p {
+        font-size: 13px !important;
+        padding: 0 5px;
+    }
+    .room-card .card-body {
+        padding: 16px 14px !important;
+    }
+    .room-card .position-relative[style*="height: 280px"] {
+        height: 220px !important;
+    }
+    .room-card h3 {
+        font-size: 1.18rem !important;
+        margin-bottom: 6px !important;
+    }
+    .room-card p {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+        margin-bottom: 12px !important;
+    }
+    .room-card .badge {
+        font-size: 10.5px !important;
+        padding: 4px 8px !important;
+    }
+    .room-spec-box {
+        padding: 10px 12px !important;
+    }
+    .room-spec-box small {
+        font-size: 10.5px !important;
+    }
+    .room-spec-box strong {
+        font-size: 12px !important;
+    }
+    .room-card-actions .btn {
+        font-size: 12.5px !important;
+        padding: 6px 8px !important;
+        height: 38px !important;
+    }
+    .tariff-policy-card {
+        padding: 16px 14px !important;
+    }
+    .tariff-policy-card h5 {
+        font-size: 1.05rem !important;
+    }
+    .tariff-policy-card p {
+        font-size: 12.5px !important;
+        line-height: 1.5 !important;
+    }
+}
+</style>
 <section class="accomodation_area section_gap">
     <div class="container">
         <!-- Premium Building Architecture (Morning & Night Views) -->
         <?php if (!empty($premiumBuildingSlides)): ?>
         <div class="row mb-5 justify-content-center">
             <div class="col-lg-11">
-                <div class="card border-0 shadow-lg rounded-xl overflow-hidden" style="border-radius: 16px; padding: 0 !important;">
-                    <div id="premiumBuildingCarousel" class="carousel slide" data-ride="carousel" data-interval="3000" data-pause="false">
+                <div class="card building-carousel-card border-0 shadow-lg rounded-xl overflow-hidden" style="border-radius: 16px; padding: 0 !important;">
+                    <div id="premiumBuildingCarousel" class="carousel slide carousel-fade" data-ride="carousel" data-interval="3000" data-pause="false">
                         <?php if (count($premiumBuildingSlides) > 1): ?>
-                        <ol class="carousel-indicators" style="margin-bottom: 20px; z-index: 3;">
+                        <ol class="carousel-indicators" style="margin-bottom: 10px; z-index: 3;">
                             <?php foreach ($premiumBuildingSlides as $bIdx => $bSlide): ?>
                                 <li data-target="#premiumBuildingCarousel" data-slide-to="<?php echo $bIdx; ?>" class="<?php echo $bIdx === 0 ? 'active' : ''; ?>"></li>
                             <?php endforeach; ?>
@@ -103,8 +280,8 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                                 <div class="carousel-item <?php echo $bIdx === 0 ? 'active' : ''; ?> h-100">
                                     <img src="<?php echo base_url(htmlspecialchars($bSlide['image_path'])); ?>" class="d-block w-100 h-100" alt="<?php echo htmlspecialchars($bSlide['caption'] ?: 'Premium Accommodation Building'); ?>" style="object-fit: cover;">
                                     <?php if (!empty($bSlide['caption'])): ?>
-                                    <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.65); border-radius: 8px; padding: 8px 18px; bottom: 25px;">
-                                        <h5 class="text-white font-weight-bold mb-0"><i class="fa fa-building text-warning mr-2"></i><?php echo htmlspecialchars($bSlide['caption']); ?></h5>
+                                    <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.68); border-radius: 8px; padding: 8px 18px; bottom: 38px;">
+                                        <h5 class="text-white font-weight-bold mb-0"><i class="fa fa-building text-success mr-2"></i><?php echo htmlspecialchars($bSlide['caption']); ?></h5>
                                     </div>
                                     <?php endif; ?>
                                 </div>
@@ -127,7 +304,7 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
         <?php endif; ?>
 
         <div class="section_title text-center pt-2 mt-2">
-            <span class="text-uppercase text-warning font-weight-bold text-wrap" style="letter-spacing: 1px; white-space: normal; display: inline-block; max-width: 100%;"><?php echo $totalRoomCount; ?> Serene Units</span>
+            <span class="text-uppercase text-success font-weight-bold text-wrap" style="letter-spacing: 1px; white-space: normal; display: inline-block; max-width: 100%;"><?php echo $totalRoomCount; ?> Serene Units</span>
             <h2 class="title_color mt-1">Our Room Categories</h2>
             <p>Every room at <?php echo htmlspecialchars($resort_name ?? 'Parijat Resort Bolpur'); ?> is convertible to <strong>AC or Non-AC</strong> and includes a <strong>private balcony</strong> with serene views.</p>
         </div>
@@ -166,8 +343,8 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                     $carousel_id = "roomCarousel" . $room['id'];
                     $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
                 ?>
-                <div class="col-lg-6 col-md-12 mb-5">
-                    <div class="card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
+                <div class="col-lg-6 col-md-12 mb-4">
+                    <div class="card room-card h-100 border-0 shadow rounded-lg overflow-hidden" style="transition: all 0.3s ease;">
                         <div class="position-relative" style="height: 280px; overflow: hidden;">
                             <?php if (count($room_images_list) > 1): ?>
                                 <!-- Image Slider for <?php echo htmlspecialchars($room['name']); ?> -->
@@ -217,59 +394,59 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
 
                             <?php if (!empty($room['is_convertible_ac'])): ?>
                             <div class="position-absolute" style="bottom: 12px; left: 15px; z-index: 5;">
-                                <span class="badge badge-warning text-dark px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
+                                <span class="badge badge-success text-white px-3 py-2 shadow font-weight-bold" style="font-size: 12px;">
                                     <i class="fa fa-snowflake-o mr-1"></i> Convertible
                                 </span>
                             </div>
                             <?php endif; ?>
                         </div>
 
-                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div class="card-body d-flex flex-column justify-content-between">
                             <div>
-                                <h3 class="font-weight-bold text-dark mb-2" style="font-size: 1.35rem;">
+                                <h3 class="font-weight-bold text-white mb-2" style="font-size: 1.3rem;">
                                     <?php echo htmlspecialchars($room['name']); ?>
                                 </h3>
                                 
-                                <p class="text-muted mb-4" style="line-height: 1.6;">
+                                <p class="text-white-50 mb-3" style="line-height: 1.55; font-size: 14px;">
                                     <?php echo htmlspecialchars($room['description']); ?>
                                 </p>
 
                                 <!-- Specifications Grid -->
-                                <div class="bg-light p-3 rounded mb-4">
+                                <div class="room-spec-box">
                                     <div class="row">
-                                        <div class="col-sm-6 mb-2">
+                                        <div class="col-6 mb-2">
                                             <div class="d-flex align-items-center">
-                                                <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
+                                                <i class="fa fa-users text-success mr-2" style="font-size: 15px;"></i>
                                                 <div>
-                                                    <small class="text-muted d-block">Occupancy</small>
-                                                    <strong><?php echo (int)($room['adult_capacity'] ?? 2); ?> Adults, <?php echo (int)($room['kids_capacity'] ?? 0); ?> Kids (Max <?php echo (int)($room['max_occupancy'] ?? 2); ?>)</strong>
+                                                    <small class="text-white-50 d-block" style="font-size: 11px;">Occupancy</small>
+                                                    <strong class="text-white" style="font-size: 12.5px;"><?php echo (int)($room['adult_capacity'] ?? 2); ?> Adults, <?php echo (int)($room['kids_capacity'] ?? 0); ?> Kids</strong>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-6 mb-2">
+                                        <div class="col-6 mb-2">
                                             <div class="d-flex align-items-center">
-                                                <i class="fa fa-bed text-warning mr-2" style="font-size: 18px;"></i>
+                                                <i class="fa fa-sliders text-success mr-2" style="font-size: 15px;"></i>
                                                 <div>
-                                                    <small class="text-muted d-block">Extra Person</small>
-                                                    <strong>Available on Request, Chargeable.</strong>
+                                                    <small class="text-white-50 d-block" style="font-size: 11px;">Climate</small>
+                                                    <strong class="text-white" style="font-size: 12.5px;"><?php echo !empty($room['is_convertible_ac']) ? 'AC / Non-AC' : (!empty($room['ac']) ? 'AC' : 'Non-AC'); ?></strong>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-6 mb-2">
+                                        <div class="col-6">
                                             <div class="d-flex align-items-center">
-                                                <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
+                                                <i class="fa fa-sun-o text-success mr-2" style="font-size: 15px;"></i>
                                                 <div>
-                                                    <small class="text-muted d-block">Balcony</small>
-                                                    <strong><?php echo !empty($room['has_balcony']) ? 'Attached Private Balcony' : 'Garden / Resort View'; ?></strong>
+                                                    <small class="text-white-50 d-block" style="font-size: 11px;">Balcony</small>
+                                                    <strong class="text-white" style="font-size: 12.5px;"><?php echo !empty($room['has_balcony']) ? 'Private Balcony' : 'Garden View'; ?></strong>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-6 mb-2">
+                                        <div class="col-6">
                                             <div class="d-flex align-items-center">
-                                                <i class="fa fa-sliders text-warning mr-2" style="font-size: 18px;"></i>
+                                                <i class="fa fa-bed text-success mr-2" style="font-size: 15px;"></i>
                                                 <div>
-                                                    <small class="text-muted d-block">Flexibility</small>
-                                                    <strong>Convertible</strong>
+                                                    <small class="text-white-50 d-block" style="font-size: 11px;">Extra Bed</small>
+                                                    <strong class="text-white" style="font-size: 12.5px;">On Request</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -294,11 +471,11 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                                 }
                                 ?>
                                 <?php if (!empty($cleanFacilities)): ?>
-                                <div class="mb-4">
-                                    <h6 class="font-weight-bold text-dark mb-2">Room Amenities &amp; Facilities:</h6>
-                                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                                <div class="mb-3">
+                                    <h6 class="font-weight-bold text-white mb-2" style="font-size: 13.5px;">Room Amenities:</h6>
+                                    <div class="d-flex flex-wrap" style="gap: 5px;">
                                         <?php foreach ($cleanFacilities as $fac): ?>
-                                            <span class="badge badge-light border text-dark py-2 px-3" style="font-size: 12px; font-weight: 500;">
+                                            <span class="badge badge-light border text-white py-1 px-2" style="font-size: 11px; font-weight: 500;">
                                                 <i class="fa fa-check text-success mr-1"></i> <?php echo htmlspecialchars($fac); ?>
                                             </span>
                                         <?php endforeach; ?>
@@ -309,37 +486,37 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
 
                             <!-- Price Box & Action Buttons -->
                             <div class="pt-3 border-top mt-auto">
-                                <div class="mb-3">
+                                <div class="mb-2">
                                     <?php if (!empty($room['rate_ac']) && $room['rate_ac'] > 0): ?>
-                                        <div class="text-warning font-weight-bold" style="font-size: 1.25rem;">
+                                        <div class="text-success font-weight-bold" style="font-size: 1.15rem;">
                                             &#8377;<?php echo number_format($room['rate_ac'], 0); ?>
-                                            <small class="text-muted" style="font-size: 0.8rem;">/ night (AC)</small>
+                                            <small class="text-white-50" style="font-size: 0.8rem;">/ night (AC)</small>
                                         </div>
                                         <?php if (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
-                                            <small class="text-muted d-block">&#8377;<?php echo number_format($room['rate_non_ac'], 0); ?> / night (Non-AC)</small>
+                                            <small class="text-white-50 d-block">&#8377;<?php echo number_format($room['rate_non_ac'], 0); ?> / night (Non-AC)</small>
                                         <?php endif; ?>
                                     <?php elseif (!empty($room['rate_non_ac']) && $room['rate_non_ac'] > 0): ?>
-                                        <div class="text-warning font-weight-bold" style="font-size: 1.25rem;">
+                                        <div class="text-success font-weight-bold" style="font-size: 1.15rem;">
                                             &#8377;<?php echo number_format($room['rate_non_ac'], 0); ?>
-                                            <small class="text-muted" style="font-size: 0.8rem;">/ night (Non-AC)</small>
+                                            <small class="text-white-50" style="font-size: 0.8rem;">/ night (Non-AC)</small>
                                         </div>
                                     <?php else: ?>
-                                        <div class="text-warning font-weight-bold" style="font-size: 1.1rem;">
+                                        <div class="text-success font-weight-bold" style="font-size: 1.05rem;">
                                             <i class="fa fa-tag mr-1"></i> Tariff on Request
                                         </div>
-                                        <small class="text-muted d-block">Contact us for best rates</small>
+                                        <small class="text-white-50 d-block">Contact us for seasonal best rates</small>
                                     <?php endif; ?>
                                 </div>
 
-                                <div class="row m-0 w-100">
+                                <div class="row m-0 w-100 room-card-actions">
                                     <div class="col-6 pl-0 pr-1">
-                                        <a href="<?php echo base_url('booking?category=' . $room['id']); ?>" class="btn btn-sm btn-dark w-100 text-white py-2 rounded-pill font-weight-bold shadow-sm text-center">
-                                            Book Online
+                                        <a href="<?php echo base_url('booking?category=' . $room['id']); ?>" class="btn btn-sm btn-dark w-100 text-white font-weight-bold shadow-sm text-center">
+                                            <i class="fa fa-calendar-check-o mr-1"></i> Book Online
                                         </a>
                                     </div>
                                     <div class="col-6 pr-0 pl-1">
-                                        <a href="https://wa.me/919830909875?text=Hello,%20I%20am%20enquiring%20about%20<?php echo urlencode($room['name']); ?>%20at%20Parijat%20Resort." target="_blank" class="btn btn-sm btn-success w-100 text-white py-2 rounded-pill font-weight-bold shadow-sm text-center" title="Enquire on WhatsApp">
-                                            <i class="fa fa-whatsapp"></i> WhatsApp
+                                        <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $site_settings['whatsapp_number'] ?? '919830909875'); ?>?text=Hello,%20I%20am%20enquiring%20about%20<?php echo urlencode($room['name']); ?>%20at%20Parijat%20Resort." target="_blank" class="btn btn-sm btn-success w-100 text-white font-weight-bold shadow-sm text-center" title="Enquire on WhatsApp">
+                                            <i class="fa fa-whatsapp mr-1"></i> WhatsApp
                                         </a>
                                     </div>
                                 </div>
@@ -360,7 +537,7 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
         </div>
 
         <!-- Tariff & Booking Policy Note -->
-        <div class="card bg-transparent border-light shadow-sm rounded-lg p-4 mt-4 mb-5" style="background: rgba(0, 0, 0, 0.6) !important; backdrop-filter: blur(10px);">
+        <div class="card tariff-policy-card bg-transparent border-light shadow-sm rounded-lg p-4 mt-4 mb-5" style="background: rgba(0, 0, 0, 0.6) !important; backdrop-filter: blur(10px);">
             <div class="row align-items-center">
                 <div class="col-lg-8">
                     <h5 class="font-weight-bold text-white mb-2"><i class="fa fa-info-circle text-warning mr-2"></i>Flexible Tariff Policy</h5>

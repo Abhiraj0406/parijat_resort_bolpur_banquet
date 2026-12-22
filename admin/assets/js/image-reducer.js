@@ -125,55 +125,34 @@
     }
 
     /**
-     * Attach auto reducer to an input element
+     * Attach silent background compressor to an image file input (no UI size/compression badges)
      * @param {HTMLInputElement} input
      */
     function attachReducer(input) {
-        if (input.dataset.reducerAttached) return;
+        if (input.dataset.reducerAttached || input.dataset.skipGlobalReducer === 'true') return;
         input.dataset.reducerAttached = 'true';
 
         const maxKB = parseInt(input.dataset.maxKb || '100', 10);
 
-        // Create or find badge helper
-        let feedback = input.nextElementSibling;
-        if (!feedback || !feedback.classList.contains('image-reducer-badge')) {
-            feedback = document.createElement('div');
-            feedback.className = 'image-reducer-badge small text-muted mt-1';
-            input.parentNode.insertBefore(feedback, input.nextSibling);
-        }
-
-        input.addEventListener('change', async function(e) {
+        input.addEventListener('change', async function() {
             const files = Array.from(input.files || []);
             if (!files.length) {
-                feedback.innerHTML = '';
                 return;
             }
 
-            feedback.innerHTML = '<span class="text-primary"><i class="bi bi-hourglass-split"></i> Optimizing image quality (under 100KB)...</span>';
             input.disabled = true;
 
             try {
                 const dt = new DataTransfer();
-                let summary = [];
 
                 for (let file of files) {
-                    const origSizeKB = (file.size / 1024).toFixed(1);
                     const compressed = await compressImageToMaxKB(file, maxKB);
                     dt.items.add(compressed);
-                    const newSizeKB = (compressed.size / 1024).toFixed(1);
-
-                    if (file.size > maxKB * 1024) {
-                        summary.push(`<span class="badge bg-success-subtle text-success border border-success-subtle me-1"><i class="bi bi-check-circle-fill me-1"></i>Optimized: ${origSizeKB}KB &rarr; ${newSizeKB}KB</span>`);
-                    } else {
-                        summary.push(`<span class="badge bg-info-subtle text-info border border-info-subtle me-1"><i class="bi bi-check me-1"></i>${newSizeKB}KB (High Quality)</span>`);
-                    }
                 }
 
                 input.files = dt.files;
-                feedback.innerHTML = summary.join(' ');
             } catch (err) {
-                console.error('Image compression error:', err);
-                feedback.innerHTML = '<span class="text-muted small">Ready</span>';
+                console.error('Image processing error:', err);
             } finally {
                 input.disabled = false;
             }

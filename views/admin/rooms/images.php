@@ -333,17 +333,17 @@ $csrfToken = generate_csrf_token();
                             <span>Select Images (Hold Ctrl / Shift to pick multiple) <span class="text-danger">*</span></span>
                             <span class="badge bg-light text-muted border">Allowed: JPG, PNG, WebP</span>
                         </label>
-                        <input type="file" class="form-control" id="room_images_input" name="room_images[]" accept="image/jpeg,image/png,image/webp" multiple required>
+                        <input type="file" class="form-control" id="room_images_input" name="room_images[]" accept="image/jpeg,image/png,image/webp" data-skip-global-reducer="true" multiple required>
                         <div class="form-text text-muted">
-                            <i class="bi bi-info-circle me-1"></i> You can select up to 6 images total for this room. Images are automatically optimized for web performance.
+                            <i class="bi bi-info-circle me-1"></i> You can select up to 6 images total for this room.
                         </div>
                     </div>
 
-                    <!-- Live Compression Progress Area -->
+                    <!-- Live Preview Progress Area -->
                     <div id="compressionStatus" class="alert alert-info py-2" style="display: none;">
                         <div class="d-flex align-items-center">
                             <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-                            <span id="compressionStatusText">Optimizing selected images...</span>
+                            <span id="compressionStatusText">Preparing image previews...</span>
                         </div>
                     </div>
 
@@ -411,13 +411,21 @@ $csrfToken = generate_csrf_token();
 
                         <div class="row g-3 sortable-gallery" data-category-id="<?php echo $cat['id']; ?>">
                             <?php foreach ($catImgs as $idx => $img): 
-                                $realPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
-                                $kbSize = file_exists($realPath) ? round(filesize($realPath) / 1024, 1) : 0;
+                                $relPath = ltrim($img['image_path'] ?? '', '/\\');
+                                $imgExists = ($relPath !== '' && file_exists(ROOT_PATH . '/' . $relPath));
+                                $imgUrl = base_url(htmlspecialchars($relPath));
                             ?>
                             <div class="col-xl-3 col-lg-4 col-md-6 gallery-item" draggable="true" data-id="<?php echo $img['id']; ?>" data-cat="<?php echo $img['category_id']; ?>">
                                 <div class="card h-100 border shadow-sm position-relative overflow-hidden">
                                     <div class="position-relative image-box" style="height: 180px; background: #f8f9fa;">
-                                        <img src="<?php echo base_url(htmlspecialchars($img['image_path'])); ?>" class="w-100 h-100" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="object-fit: cover; pointer-events: none;">
+                                        <?php if ($imgExists): ?>
+                                            <img src="<?php echo $imgUrl; ?>" class="w-100 h-100" alt="<?php echo htmlspecialchars($img['alt_text']); ?>" style="object-fit: cover; pointer-events: none;">
+                                        <?php else: ?>
+                                            <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted bg-light">
+                                                <i class="bi bi-image fs-3 mb-1"></i>
+                                                <span class="small">File not on disk</span>
+                                            </div>
+                                        <?php endif; ?>
                                         
                                         <!-- Drag Handle Badge -->
                                         <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2 drag-handle shadow-sm" style="font-size: 11px;">
@@ -430,11 +438,6 @@ $csrfToken = generate_csrf_token();
                                             <i class="bi bi-star-fill me-1"></i> Cover Photo
                                         </span>
                                         <?php endif; ?>
-
-                                        <!-- File Size Badge -->
-                                        <span class="badge bg-dark bg-opacity-60 position-absolute bottom-0 start-0 m-2 font-monospace" style="font-size: 10px;">
-                                            <?php echo $kbSize > 0 ? ($kbSize . ' KB') : 'Optimized'; ?>
-                                        </span>
                                     </div>
                                     <div class="card-body p-3 d-flex flex-column justify-content-between">
                                         <div>
@@ -668,17 +671,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         compressionStatus.style.display = 'block';
-        compressionStatusText.innerText = `Optimizing ${rawFiles.length} image(s)...`;
+        compressionStatusText.innerText = `Preparing ${rawFiles.length} image(s)...`;
         submitBtn.disabled = true;
 
         processedFiles = [];
         for (let i = 0; i < rawFiles.length; i++) {
-            compressionStatusText.innerText = `Optimizing image ${i + 1} of ${rawFiles.length}...`;
-            const optimized = await compressImage(rawFiles[i], 100);
+            compressionStatusText.innerText = `Preparing image ${i + 1} of ${rawFiles.length}...`;
+            const optimized = typeof window.compressImageToMaxKB === 'function'
+                ? await window.compressImageToMaxKB(rawFiles[i], 100)
+                : await compressImage(rawFiles[i], 100);
             processedFiles.push({
                 file: optimized,
-                originalSize: rawFiles[i].size,
-                optimizedSize: optimized.size,
                 url: URL.createObjectURL(optimized),
                 name: rawFiles[i].name
             });
@@ -706,7 +709,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const dt = new DataTransfer();
         processedFiles.forEach((item, index) => {
             dt.items.add(item.file);
-            const optKB = (item.optimizedSize / 1024).toFixed(1);
 
             const col = document.createElement('div');
             col.className = 'col-md-3 col-sm-6 preview-item';
@@ -719,10 +721,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </span>
                     ${index === 0 ? '<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 fw-bold" style="font-size: 10px;"><i class="bi bi-star-fill me-1"></i> Cover</span>' : ''}
                     <img src="${item.url}" class="rounded w-100 mb-2" style="height: 120px; object-fit: cover; pointer-events: none;">
-                    <div class="small fw-semibold text-truncate mb-1" title="${item.name}">${item.name}</div>
-                    <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
-                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 10px;">${optKB} KB</span>
-                    </div>
+                    <div class="small fw-semibold text-truncate mb-2" title="${item.name}">${item.name}</div>
                     <button type="button" class="btn btn-outline-danger btn-sm py-1 remove-btn" data-index="${index}">
                         <i class="bi bi-x-circle me-1"></i> Remove
                     </button>

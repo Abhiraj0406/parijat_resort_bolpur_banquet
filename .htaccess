@@ -34,7 +34,7 @@ DirectoryIndex index.php index.html
     RewriteEngine On
 
     # Block direct HTTP access to private application directories
-    RewriteRule ^(includes|views|database|docs|scratch|\.git|\.vscode)(/.*)?$ - [F,L,NC]
+    RewriteRule ^(includes|views|database|docs|image_compress|scratch|\.git|\.vscode)(/.*)?$ - [F,L,NC]
 
     # Completely bypass all URL rewrites for admin directory
     RewriteRule ^admin(/.*)?$ - [L]

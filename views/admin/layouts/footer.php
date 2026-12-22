@@ -28,9 +28,9 @@ $admin_resort_name = !empty($site_settings['resort_name'])   ? $site_settings['r
     <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     
     <!-- Custom layout interaction scripts -->
-    <script src="assets/js/main.js"></script>
+    <script src="assets/js/dashboard.js"></script>
     
-    <!-- Auto Image Size Reducer (High Quality <= 100KB) for all image inputs -->
+    <!-- Image upload handler -->
     <script src="assets/js/image-reducer.js"></script>
     
 </body>
