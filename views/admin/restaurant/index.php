@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // admin/restaurant.php
 // config loaded via ROOT_PATH below
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
@@ -27,8 +27,8 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
             $fStmt = $pdo->prepare("SELECT image_path FROM restaurant_items WHERE id = :id");
             $fStmt->execute([':id' => $id]);
             $delItem = $fStmt->fetch();
-            if ($delItem && !empty($delItem['image_path']) && strpos($delItem['image_path'], 'uploads/restaurant/') === 0 && file_exists(ROOT_PATH . '/public_html/' . $delItem['image_path'])) {
-                @unlink(ROOT_PATH . '/public_html/' . $delItem['image_path']);
+            if ($delItem && !empty($delItem['image_path']) && strpos($delItem['image_path'], 'uploads/restaurant/') === 0 && file_exists(ROOT_PATH . '/' . $delItem['image_path'])) {
+                @unlink(ROOT_PATH . '/' . $delItem['image_path']);
             }
 
             $stmt = $pdo->prepare("DELETE FROM restaurant_items WHERE id = :id");
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
             if (in_array($mimeType, $allowedMimes) && $fileSize <= 15 * 1024 * 1024) {
                 $ext = function_exists('imagewebp') ? 'webp' : (($mimeType === 'image/png') ? 'png' : 'jpg');
-                $uploadDir = ROOT_PATH . '/public_html/uploads/restaurant/';
+                $uploadDir = ROOT_PATH . '/uploads/restaurant/';
                 if (!is_dir($uploadDir)) {
                     mkdir($uploadDir, 0755, true);
                 }
@@ -179,8 +179,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (compressFoodImageToMax100KB($fileTmp, $destPath, $mimeType)) {
                     // Remove previous uploaded image if replacing
-                    if (!empty($image_path) && strpos($image_path, 'uploads/restaurant/') === 0 && file_exists(ROOT_PATH . '/public_html/' . $image_path)) {
-                        @unlink(ROOT_PATH . '/public_html/' . $image_path);
+                    if (!empty($image_path) && strpos($image_path, 'uploads/restaurant/') === 0 && file_exists(ROOT_PATH . '/' . $image_path)) {
+                        @unlink(ROOT_PATH . '/' . $image_path);
                     }
                     $image_path = 'uploads/restaurant/' . $newFileName;
                 } else {
@@ -355,7 +355,7 @@ $csrfToken = generate_csrf_token();
 
                                         if (!empty($item['image_path'])) {
                                             $clean = ltrim($item['image_path'], '/\\');
-                                            $full = ROOT_PATH . '/public_html/' . $clean;
+                                            $full = ROOT_PATH . '/' . $clean;
                                             if (file_exists($full)) {
                                                 $displayImg = '../' . $clean;
                                                 $imgSizeKB = round(filesize($full) / 1024, 1);

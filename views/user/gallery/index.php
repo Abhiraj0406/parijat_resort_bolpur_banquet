@@ -4,31 +4,89 @@ defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
 if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
 require_once ROOT_PATH . '/views/layouts/header.php';
 
-// Fetch gallery images dynamically added and managed via Admin Panel
+// Helper to normalize category labels so legacy DB tags ('Dining', 'Banquet', 'Pool') match canonical filter categories
+function normalizeGalleryCategory(?string $cat): string {
+    $c = strtolower(trim((string)$cat));
+    if ($c === '' || $c === 'resort') return 'Resort & Exterior';
+    if (strpos($c, 'dining') !== false || strpos($c, 'food') !== false || strpos($c, 'restaurant') !== false) return 'Dining & Food';
+    if (strpos($c, 'banquet') !== false || strpos($c, 'event') !== false || strpos($c, 'hall') !== false) return 'Banquet & Events';
+    if (strpos($c, 'pool') !== false || strpos($c, 'swim') !== false) return 'Swimming Pool';
+    if (strpos($c, 'building') !== false || strpos($c, 'premium') !== false) return 'Premium Building';
+    if (strpos($c, 'room') !== false || strpos($c, 'cottage') !== false || strpos($c, 'suite') !== false) return 'Rooms & Cottages';
+    if (strpos($c, 'reception') !== false || strpos($c, 'lobby') !== false) return 'Reception & Lobby';
+    return trim((string)$cat);
+}
+
+// Fetch gallery images dynamically added and managed via Admin Panel, keeping only files that exist on disk
 $galleryItems = [];
 try {
     $stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC");
-    $galleryItems = $stmt ? $stmt->fetchAll() : [];
+    if ($stmt) {
+        while ($row = $stmt->fetch()) {
+            $rel = ltrim($row['image_path'] ?? '', '/\\');
+            if ($rel !== '' && file_exists(ROOT_PATH . '/' . $rel)) {
+                $row['normalized_category'] = normalizeGalleryCategory($row['category'] ?? 'Resort');
+                $galleryItems[] = $row;
+            }
+        }
+    }
 } catch (Exception $e) {
     $galleryItems = [];
 }
 
-// Fetch categories dynamically from gallery_categories table (ordered) or fallback to items
+// Fallback to verified static resort photos if DB gallery has no existing image files
+if (empty($galleryItems)) {
+    $staticDefaults = [
+        ['image_path' => 'image/about/about_slide_1.webp', 'caption' => 'Resort Ambience & Evening View', 'category' => 'Resort & Exterior'],
+        ['image_path' => 'image/about/cottage_exterior_lawn_1.webp', 'caption' => 'Luxury Cottages & Lush Green Lawn', 'category' => 'Rooms & Cottages'],
+        ['image_path' => 'image/about/cottage_veranda_1.webp', 'caption' => 'Serene Private Cottage Veranda', 'category' => 'Rooms & Cottages'],
+        ['image_path' => 'image/about/premium_building_1.webp', 'caption' => 'Premium Accommodation Building', 'category' => 'Premium Building'],
+        ['image_path' => 'image/about/premium_building_5.webp', 'caption' => 'Premium Building Evening Illumination', 'category' => 'Premium Building'],
+        ['image_path' => 'image/about/pool_slide_1.webp', 'caption' => 'Crystal Clear Swimming Pool', 'category' => 'Swimming Pool'],
+        ['image_path' => 'image/pool1.jpg', 'caption' => 'Poolside Relaxation Deck', 'category' => 'Swimming Pool'],
+        ['image_path' => 'image/pool3.jpg', 'caption' => 'Night View of Swimming Pool', 'category' => 'Swimming Pool'],
+        ['image_path' => 'image/hall1.jpg', 'caption' => 'Parijat AC Banquet & Conference Hall', 'category' => 'Banquet & Events'],
+        ['image_path' => 'image/hall2.jpg', 'caption' => 'Banquet Seating & Stage Setup', 'category' => 'Banquet & Events'],
+        ['image_path' => 'image/food2.jpg', 'caption' => 'Labanya\'s Heshel Ghar Authentic Bengali Thali', 'category' => 'Dining & Food'],
+        ['image_path' => 'image/about/reception_lobby_1.webp', 'caption' => 'Grand Guest Reception Lobby', 'category' => 'Reception & Lobby'],
+        ['image_path' => 'image/about/reception_desk_1.webp', 'caption' => 'Resort Front Office & Welcome Desk', 'category' => 'Reception & Lobby'],
+        ['image_path' => 'image/gallery/07.jpg', 'caption' => 'Resort Cottages & Courtyard', 'category' => 'Resort & Exterior'],
+        ['image_path' => 'image/gallery/08.jpg', 'caption' => 'Lush Green Resort Grounds', 'category' => 'Resort & Exterior'],
+        ['image_path' => 'image/gallery/09.jpg', 'caption' => 'Evening Resort Pathway', 'category' => 'Resort & Exterior'],
+    ];
+    foreach ($staticDefaults as $item) {
+        if (file_exists(ROOT_PATH . '/' . $item['image_path'])) {
+            $item['normalized_category'] = $item['category'];
+            $galleryItems[] = $item;
+        }
+    }
+}
+
+// Build ordered categories list containing only categories with >= 1 existing image
 $categories = [];
+$dbCatOrder = [];
 try {
     $catStmt = $pdo->query("SELECT name FROM gallery_categories ORDER BY sort_order ASC, name ASC");
     if ($catStmt) {
-        $categories = $catStmt->fetchAll(PDO::FETCH_COLUMN);
+        $dbCatOrder = $catStmt->fetchAll(PDO::FETCH_COLUMN);
     }
 } catch (Exception $e) {}
 
-// If gallery_categories is empty, extract from active gallery items dynamically
-if (empty($categories)) {
-    foreach ($galleryItems as $item) {
-        $cat = trim($item['category'] ?? '');
-        if (!empty($cat) && !in_array($cat, $categories)) {
-            $categories[] = $cat;
-        }
+$categoryCounts = [];
+foreach ($galleryItems as $item) {
+    $normCat = $item['normalized_category'];
+    $categoryCounts[$normCat] = ($categoryCounts[$normCat] ?? 0) + 1;
+}
+
+foreach ($dbCatOrder as $cName) {
+    $norm = normalizeGalleryCategory($cName);
+    if (!empty($categoryCounts[$norm]) && !in_array($norm, $categories)) {
+        $categories[] = $norm;
+    }
+}
+foreach (array_keys($categoryCounts) as $norm) {
+    if (!in_array($norm, $categories)) {
+        $categories[] = $norm;
     }
 }
 
@@ -172,7 +230,7 @@ function getCategoryIcon($catName) {
                 <i class="fa fa-th mr-1"></i> All Photos (<?php echo count($galleryItems); ?>)
             </button>
             <?php foreach ($categories as $cat): 
-                $count = count(array_filter($galleryItems, function($i) use ($cat) { return trim($i['category'] ?? '') === $cat; }));
+                $count = $categoryCounts[$cat] ?? 0;
                 $icon = getCategoryIcon($cat);
             ?>
             <button type="button" class="gallery-filter-btn" data-filter="<?php echo htmlspecialchars($cat); ?>">
@@ -185,7 +243,7 @@ function getCategoryIcon($catName) {
         <div class="row imageGallery1" id="gallery">
             <?php if (!empty($galleryItems)): ?>
                 <?php foreach ($galleryItems as $img): 
-                    $catVal = trim($img['category'] ?? 'Resort');
+                    $catVal = $img['normalized_category'] ?? normalizeGalleryCategory($img['category'] ?? 'Resort');
                     $captionText = !empty($img['caption']) ? $img['caption'] : 'Parijat Resort Moment';
                     $imgUrl = base_url(htmlspecialchars($img['image_path']));
                 ?>

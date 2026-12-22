@@ -1,6 +1,6 @@
 <?php
 // book_process.php – Process room booking enquiry, validate server-side, store in MySQL, and redirect to WhatsApp
-defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__));
+defined('ROOT_PATH') || define('ROOT_PATH', __DIR__);
 require_once ROOT_PATH . '/includes/config.php';
 require_once ROOT_PATH . '/includes/email.php';
 

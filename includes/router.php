@@ -30,16 +30,7 @@ class Router {
         if ($baseDir !== '/' && $baseDir !== '.' && $baseDir !== '') {
             if (strpos($uri, $baseDir) === 0) {
                 $uri = substr($uri, strlen($baseDir));
-            } else {
-                $parentBase = preg_replace('#/public_html$#', '', $baseDir);
-                if ($parentBase !== '' && $parentBase !== '/' && strpos($uri, $parentBase) === 0) {
-                    $uri = substr($uri, strlen($parentBase));
-                }
             }
-        }
-
-        if (strpos($uri, '/public_html') === 0) {
-            $uri = substr($uri, 12);
         }
 
         return trim($uri, '/');
@@ -65,7 +56,7 @@ class Router {
             if (substr($adminSub, -4) !== '.php') {
                 $adminSub .= '.php';
             }
-            $targetAdminPath = ROOT_PATH . '/public_html/admin/' . $adminSub;
+            $targetAdminPath = ROOT_PATH . '/admin/' . $adminSub;
             if (file_exists($targetAdminPath)) {
                 require $targetAdminPath;
                 exit;
@@ -80,7 +71,6 @@ class Router {
             }
             $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
             $baseDir    = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-            $baseDir    = preg_replace('#/public_html$#', '', $baseDir);
             if (function_exists('base_url') && getenv('APP_URL')) {
                 $targetUrl = base_url($cleanRoute);
             } else {
@@ -160,12 +150,12 @@ class Router {
 
             case 'book_process':
             case 'book-process':
-                require ROOT_PATH . '/public_html/book_process.php';
+                require ROOT_PATH . '/book_process.php';
                 break;
 
             case 'contact_process':
             case 'contact-process':
-                require ROOT_PATH . '/public_html/contact_process.php';
+                require ROOT_PATH . '/contact_process.php';
                 break;
 
             case 'confirmation':

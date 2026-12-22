@@ -1,17 +1,24 @@
 # ==============================================================================
-# PARIJAT RESORT BOLPUR & BANQUET
-# Root .htaccess – Production / Subdomain Dispatcher
+# PARIJAT RESORT BOLPUR & BANQUET - APACHE CONFIGURATION
+# Root .htaccess
 # ==============================================================================
 
-# 1. Prevent Directory Indexing
+# 1. Directory Index & Prevent Directory Indexing / Listing
+DirectoryIndex index.php index.html
 <IfModule mod_autoindex.c>
     Options -Indexes
 </IfModule>
 
-# 2. Directory Index
-DirectoryIndex index.php index.html
+# 2. Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
 
-# 3. Block direct HTTP access to sensitive files
+# 3. Block Sensitive Files (.env, .git, SQL, logs, config files)
 <FilesMatch "(^\.env|^\.git|\.(sql|log|ini|bak|sh|inc|swp|dist|md|json)$)">
     <IfModule mod_authz_core.c>
         Require all denied
@@ -22,17 +29,51 @@ DirectoryIndex index.php index.html
     </IfModule>
 </FilesMatch>
 
-# 4. URL Rewriting & Forwarding to public_html/
+# 4. Front Controller & Clean URL Rewriting Engine
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Prevent direct HTTP access to private application directories
-    RewriteRule ^(includes|views|database|scratch|\.git|\.vscode)(/.*)?$ - [F,L,NC]
+    # Block direct HTTP access to private application directories
+    RewriteRule ^(includes|views|database|docs|scratch|\.git|\.vscode)(/.*)?$ - [F,L,NC]
 
-    # If the request is already targeted at public_html/, do not rewrite again
-    RewriteCond %{REQUEST_URI} ^/public_html/ [NC]
+    # Completely bypass all URL rewrites for admin directory
+    RewriteRule ^admin(/.*)?$ - [L]
+
+    # Redirect /index.php -> / (remove index.php from homepage URL, 301)
+    RewriteCond %{THE_REQUEST} /index\.php [NC]
+    RewriteRule ^index\.php$ ./ [R=301,L,NE]
+
+    # Redirect legacy .php page URLs -> clean URLs (301 permanent)
+    # Excluded: admin/* paths and POST submissions
+    RewriteCond %{REQUEST_METHOD} !POST
+    RewriteCond %{THE_REQUEST} /[a-zA-Z0-9_-]+\.php [NC]
+    RewriteCond %{REQUEST_URI} !^/admin [NC]
+    RewriteCond %{REQUEST_URI} !/admin/ [NC]
+    RewriteRule ^([a-zA-Z0-9_-]+)\.php$ $1 [R=301,L,NE]
+
+    # Allow direct access to real static files and directories
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Route all requests transparently to public_html/
-    RewriteRule ^(.*)$ public_html/$1 [L,QSA]
+    # Route all remaining clean URL requests to Front Controller (works on root domain, subdomain, or localhost)
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# 5. Browser Caching & Performance
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg             "access plus 30 days"
+    ExpiresByType image/png              "access plus 30 days"
+    ExpiresByType image/webp             "access plus 30 days"
+    ExpiresByType image/svg+xml          "access plus 30 days"
+    ExpiresByType image/x-icon           "access plus 1 year"
+    ExpiresByType text/css               "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType font/woff2             "access plus 1 year"
+</IfModule>
+
+# 6. GZIP / Deflate Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript font/woff2
 </IfModule>

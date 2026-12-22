@@ -7,7 +7,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = ROOT_PATH . '/public_html/uploads/';
+$uploadDir = ROOT_PATH . '/uploads/';
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

@@ -57,7 +57,7 @@ try {
     $bldgStmt->execute();
     while ($row = $bldgStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath1 = ROOT_PATH . '/' . $cleanPath;
         if (!empty($cleanPath) && file_exists($fullPath1)) {
             $premiumBuildingSlides[] = $row;
         }
@@ -143,15 +143,25 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                         $stmt_imgs->execute([$room['id']]);
                         $room_images_list = array_values(array_filter($stmt_imgs->fetchAll(), function ($img) {
                             $rel = ltrim($img['image_path'] ?? '', '/\\');
-                            return $rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $rel);
+                            return $rel !== '' && file_exists(ROOT_PATH . '/' . $rel);
                         }));
                     } catch (Exception $e) {
                         $room_images_list = [];
                     }
                     $custom_rel = ltrim($room['custom_image'] ?? '', '/\\');
-                    $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $custom_rel))
+                    $category_fallbacks = [
+                        1 => 'image/about/cottage_exterior_lawn_1.webp',
+                        2 => 'image/room1.jpg',
+                        3 => 'image/about/premium_building_1.webp',
+                        4 => 'image/room2.jpg',
+                    ];
+                    $default_fallback = $category_fallbacks[(int)$room['id']] ?? 'image/room1.jpg';
+                    if (!file_exists(ROOT_PATH . '/' . $default_fallback)) {
+                        $default_fallback = 'image/room1.jpg';
+                    }
+                    $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/' . $custom_rel))
                         ? $custom_rel
-                        : 'image/room1.jpg';
+                        : $default_fallback;
 
                     $carousel_id = "roomCarousel" . $room['id'];
                     $facilitiesList = !empty($room['facilities']) ? explode(',', $room['facilities']) : [];
@@ -232,7 +242,7 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                                                 <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Occupancy</small>
-                                                    <strong>2 Adults, 1 Kids (Max 3)</strong>
+                                                    <strong><?php echo (int)($room['adult_capacity'] ?? 2); ?> Adults, <?php echo (int)($room['kids_capacity'] ?? 0); ?> Kids (Max <?php echo (int)($room['max_occupancy'] ?? 2); ?>)</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -250,7 +260,7 @@ $bldgBreadcrumbBg = !empty($premiumBuildingSlides[0]['image_path']) ? $premiumBu
                                                 <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Balcony</small>
-                                                    <strong>Attached Private Balcony</strong>
+                                                    <strong><?php echo !empty($room['has_balcony']) ? 'Attached Private Balcony' : 'Garden / Resort View'; ?></strong>
                                                 </div>
                                             </div>
                                         </div>

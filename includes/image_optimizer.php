@@ -144,20 +144,14 @@ function deleteUploadedImageFile(?string $imagePath): bool {
     $clean = ltrim(str_replace('\\', '/', $imagePath), '/');
 
     // Security guard: Ensure we only delete from allowed public uploads folders
-    if (!preg_match('#^uploads/#i', $clean) && !preg_match('#^public_html/uploads/#i', $clean)) {
+    if (!preg_match('#^uploads/#i', $clean)) {
         return false;
     }
 
-    // Try path inside public_html/
-    $targetPath1 = ROOT_PATH . '/public_html/' . preg_replace('#^public_html/#i', '', $clean);
-    if (file_exists($targetPath1) && is_file($targetPath1)) {
-        @unlink($targetPath1);
-    }
-
-    // Try path at project root if applicable
-    $targetPath2 = ROOT_PATH . '/' . $clean;
-    if (file_exists($targetPath2) && is_file($targetPath2)) {
-        @unlink($targetPath2);
+    // Delete file at project root uploads directory
+    $targetPath = ROOT_PATH . '/' . $clean;
+    if (file_exists($targetPath) && is_file($targetPath)) {
+        @unlink($targetPath);
     }
 
     return true;

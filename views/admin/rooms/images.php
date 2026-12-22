@@ -97,7 +97,7 @@ $successMsg = $_SESSION['flash_success'] ?? '';
 $errorMsg = $_SESSION['flash_error'] ?? '';
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
-$uploadDir = ROOT_PATH . '/public_html/uploads/rooms/';
+$uploadDir = ROOT_PATH . '/uploads/rooms/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
@@ -411,7 +411,7 @@ $csrfToken = generate_csrf_token();
 
                         <div class="row g-3 sortable-gallery" data-category-id="<?php echo $cat['id']; ?>">
                             <?php foreach ($catImgs as $idx => $img): 
-                                $realPath = ROOT_PATH . '/public_html/' . ltrim($img['image_path'], '/');
+                                $realPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
                                 $kbSize = file_exists($realPath) ? round(filesize($realPath) / 1024, 1) : 0;
                             ?>
                             <div class="col-xl-3 col-lg-4 col-md-6 gallery-item" draggable="true" data-id="<?php echo $img['id']; ?>" data-cat="<?php echo $img['category_id']; ?>">

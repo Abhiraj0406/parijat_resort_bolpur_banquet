@@ -1,6 +1,6 @@
 <?php
 // contact_process.php – Process Quick Booking and General Contact Form
-defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__));
+defined('ROOT_PATH') || define('ROOT_PATH', __DIR__);
 require_once ROOT_PATH . '/includes/config.php';
 require_once ROOT_PATH . '/includes/email.php';
 

@@ -25,9 +25,27 @@ $banquet = ($stmt && ($bRow = $stmt->fetch())) ? $bRow : null;
 $banquet_name = !empty($banquet['name']) ? $banquet['name'] : 'Parijat AC Banquet & Conference Hall';
 $banquet_desc = !empty($banquet['description']) ? $banquet['description'] : 'Ideal for destination weddings, birthday gatherings, anniversary parties, institutional seminars, and corporate offsites in Shantiniketan.';
 
-// Fetch Gallery Preview (Admin-managed)
-$stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC LIMIT 4");
-$homeGallery = $stmt ? $stmt->fetchAll() : [];
+// Fetch Gallery Preview (Admin-managed, keeping only files that exist on disk)
+$homeGallery = [];
+try {
+    $stmt = $pdo->query("SELECT * FROM gallery WHERE status = 'active' ORDER BY sort_order ASC, id DESC");
+    if ($stmt) {
+        while ($gRow = $stmt->fetch()) {
+            $gClean = ltrim($gRow['image_path'] ?? '', '/\\');
+            if ($gClean !== '' && file_exists(ROOT_PATH . '/' . $gClean)) {
+                $homeGallery[] = $gRow;
+                if (count($homeGallery) >= 4) break;
+            }
+        }
+    }
+} catch (Exception $e) {}
+if (empty($homeGallery)) {
+    foreach (['image/gallery/07.jpg', 'image/gallery/08.jpg', 'image/gallery/09.jpg', 'image/gallery/10.jpg'] as $idx => $fallbackPath) {
+        if (file_exists(ROOT_PATH . '/' . $fallbackPath)) {
+            $homeGallery[] = ['image_path' => $fallbackPath, 'caption' => 'Parijat Resort & Banquet'];
+        }
+    }
+}
 
 // Permanent About Us Carousel Slides (Hardcoded as permanent assets in the website)
 $aboutSlides = [
@@ -79,7 +97,7 @@ if (!empty($banquet['id'])) {
         $bImgStmt->execute([$banquet['id']]);
         while ($bRow = $bImgStmt->fetch()) {
             $bPath = ltrim($bRow['image_path'], '/\\');
-            if (!empty($bPath) && file_exists(ROOT_PATH . '/public_html/' . $bPath)) {
+            if (!empty($bPath) && file_exists(ROOT_PATH . '/' . $bPath)) {
                 $banquet_cover = $bRow['image_path'];
                 break;
             }
@@ -93,7 +111,7 @@ try {
     if ($pImgStmt) {
         while ($pRow = $pImgStmt->fetch()) {
             $pPath = ltrim($pRow['image_path'], '/\\');
-            if (!empty($pPath) && file_exists(ROOT_PATH . '/public_html/' . $pPath)) {
+            if (!empty($pPath) && file_exists(ROOT_PATH . '/' . $pPath)) {
                 $pool_cover = $pRow['image_path'];
                 break;
             }
@@ -107,7 +125,7 @@ try {
     if ($dImgStmt) {
         while ($dRow = $dImgStmt->fetch()) {
             $dPath = ltrim($dRow['image_path'], '/\\');
-            if (!empty($dPath) && file_exists(ROOT_PATH . '/public_html/' . $dPath)) {
+            if (!empty($dPath) && file_exists(ROOT_PATH . '/' . $dPath)) {
                 $dining_cover = $dRow['image_path'];
                 break;
             }
@@ -133,7 +151,7 @@ try {
     $dStmt->execute();
     while ($row = $dStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath1 = ROOT_PATH . '/' . $cleanPath;
         if (!empty($cleanPath) && file_exists($fullPath1)) {
             $diningGallerySlides[] = $row;
         }
@@ -150,7 +168,7 @@ try {
     $bStmt->execute();
     while ($row = $bStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath1 = ROOT_PATH . '/' . $cleanPath;
         if (!empty($cleanPath) && file_exists($fullPath1)) {
             $banquetGallerySlides[] = $row;
         }
@@ -167,7 +185,7 @@ try {
     $pStmt->execute();
     while ($row = $pStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath1 = ROOT_PATH . '/' . $cleanPath;
         if (!empty($cleanPath) && file_exists($fullPath1)) {
             $poolGallerySlides[] = $row;
         }
@@ -535,12 +553,22 @@ $categoryCount = count($rooms) ?: 4;
                                 $stmt_imgs->execute([$room['id']]);
                                 $room_images_list = array_values(array_filter($stmt_imgs->fetchAll(), function ($img) {
                                     $rel = ltrim($img['image_path'] ?? '', '/\\');
-                                    return $rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $rel);
+                                    return $rel !== '' && file_exists(ROOT_PATH . '/' . $rel);
                                 }));
                                 $custom_rel = ltrim($room['custom_image'] ?? '', '/\\');
-                                $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/public_html/' . $custom_rel))
+                                $category_fallbacks = [
+                                    1 => 'image/about/cottage_exterior_lawn_1.webp',
+                                    2 => 'image/room1.jpg',
+                                    3 => 'image/about/premium_building_1.webp',
+                                    4 => 'image/room2.jpg',
+                                ];
+                                $default_fallback = $category_fallbacks[(int)$room['id']] ?? 'image/room1.jpg';
+                                if (!file_exists(ROOT_PATH . '/' . $default_fallback)) {
+                                    $default_fallback = 'image/room1.jpg';
+                                }
+                                $fallback_room_img = ($custom_rel !== '' && file_exists(ROOT_PATH . '/' . $custom_rel))
                                     ? $custom_rel
-                                    : 'image/room1.jpg';
+                                    : $default_fallback;
 
                                 $carousel_id = "homeRoomCarousel" . $room['id'];
                                 
@@ -618,7 +646,7 @@ $categoryCount = count($rooms) ?: 4;
                                                 <i class="fa fa-users text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Occupancy</small>
-                                                    <strong>2 Adults, 1 Kids (Max 3)</strong>
+                                                    <strong><?php echo (int)($room['adult_capacity'] ?? 2); ?> Adults, <?php echo (int)($room['kids_capacity'] ?? 0); ?> Kids (Max <?php echo (int)($room['max_occupancy'] ?? 2); ?>)</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -636,7 +664,7 @@ $categoryCount = count($rooms) ?: 4;
                                                 <i class="fa fa-sun-o text-warning mr-2" style="font-size: 18px;"></i>
                                                 <div>
                                                     <small class="text-muted d-block">Balcony</small>
-                                                    <strong>Attached Private Balcony</strong>
+                                                    <strong><?php echo !empty($room['has_balcony']) ? 'Attached Private Balcony' : 'Garden / Resort View'; ?></strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -1072,7 +1100,7 @@ $categoryCount = count($rooms) ?: 4;
         
         <div class="row justify-content-center">
             <!-- Feature 1 -->
-            <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="100">
+            <div class="col-lg-3 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-leaf fa-3x text-success mb-3"></i>
                     <h5 class="text-white font-weight-bold mb-2">Nature's Lap</h5>
@@ -1081,16 +1109,16 @@ $categoryCount = count($rooms) ?: 4;
             </div>
             
             <!-- Feature 2 -->
-            <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="300">
+            <div class="col-lg-3 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-bed fa-3x text-info mb-3"></i>
-                    <h4 class="text-white font-weight-bold mb-3">Luxury Rooms</h4>
+                    <h5 class="text-white font-weight-bold mb-2">Luxury Rooms</h5>
                     <p class="text-white small mb-0"><?php echo $totalRoomCount; ?> Premium AC &amp; Non-AC convertible spacious rooms.</p>
                 </div>
             </div>
             
             <!-- Feature 3 -->
-            <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="500">
+            <div class="col-lg-3 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-glass fa-3x text-warning mb-3"></i>
                     <h5 class="text-white font-weight-bold mb-2">Event Spaces</h5>
@@ -1099,10 +1127,10 @@ $categoryCount = count($rooms) ?: 4;
             </div>
             
             <!-- Feature 4 -->
-            <div class="col-lg-4 col-md-6 mb-4 mx-auto" data-aos="flip-left" data-aos-delay="700">
+            <div class="col-lg-3 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="400">
                 <div class="glass-card text-center p-4 h-100">
                     <i class="fa fa-cutlery fa-3x text-danger mb-3"></i>
-                    <h4 class="text-white font-weight-bold mb-3">Fine Dining</h4>
+                    <h5 class="text-white font-weight-bold mb-2">Fine Dining</h5>
                     <p class="text-white small mb-0">Authentic Bengali, Chinese &amp; Roll, Kebab.</p>
                 </div>
             </div>

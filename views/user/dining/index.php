@@ -47,7 +47,7 @@ try {
     $dGalStmt->execute();
     while ($row = $dGalStmt->fetch()) {
         $cleanPath = ltrim($row['image_path'], '/\\');
-        $fullPath1 = ROOT_PATH . '/public_html/' . $cleanPath;
+        $fullPath1 = ROOT_PATH . '/' . $cleanPath;
         if (!empty($cleanPath) && file_exists($fullPath1)) {
             $dining_gallery_slides[] = $row;
         }
@@ -61,7 +61,7 @@ if (count($dining_gallery_slides) < 2) {
         if ($fallbackStmt) {
             while ($fRow = $fallbackStmt->fetch()) {
                 $cleanFallback = ltrim($fRow['image_path'] ?? '', '/\\');
-                if ($cleanFallback === '' || !file_exists(ROOT_PATH . '/public_html/' . $cleanFallback)) {
+                if ($cleanFallback === '' || !file_exists(ROOT_PATH . '/' . $cleanFallback)) {
                     continue;
                 }
                 $alreadyAdded = false;
@@ -297,7 +297,7 @@ $diningBreadcrumbBg = !empty($dining_gallery_slides[0]['image_path']) ? $dining_
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card h-100 shadow-sm border-0 rounded-lg overflow-hidden bg-white" style="transition: transform 0.2s ease;">
                         <?php 
-                        $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/public_html/' . ltrim($item['image_path'], '/\\')));
+                        $hasImage = (!empty($item['image_path']) && file_exists(ROOT_PATH . '/' . ltrim($item['image_path'], '/\\')));
                         if ($hasImage): 
                         ?>
                             <img src="<?php echo base_url(htmlspecialchars(ltrim($item['image_path'], '/\\'))); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($item['name']); ?>" style="height: 220px; object-fit: cover;">

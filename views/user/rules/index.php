@@ -1,7 +1,9 @@
 <?php
 $current_page = "rules";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
-if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
+if (!isset($pdo)) {
+    require_once ROOT_PATH . '/includes/config.php';
+}
 require_once ROOT_PATH . '/includes/policies_helper.php';
 require_once ROOT_PATH . '/views/layouts/header.php';
 
@@ -31,7 +33,8 @@ try {
     if ($t_stmt) {
         $restaurant_timings = $t_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-} catch (Exception $e) {}
+} catch (Exception $e) {
+}
 ?>
 
 <!-- Breadcrumb Area -->
@@ -63,7 +66,7 @@ try {
             </p>
         </div>
 
-        <?php 
+        <?php
         $section_num = 1;
         $categoryColors = [
             'checkin'      => '#007bff',
@@ -88,118 +91,121 @@ try {
             $colorIdx++;
         ?>
 
-        <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa <?php echo htmlspecialchars($cat_icon); ?> fa-lg mr-2" style="color: <?php echo $accentColor; ?>;"></i>
-                    <h5 class="font-weight-bold text-dark mb-0"><?php echo $section_num . '. ' . htmlspecialchars($cat_title); ?></h5>
+            <div class="card border-0 shadow-sm rounded-lg mb-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <i class="fa <?php echo htmlspecialchars($cat_icon); ?> fa-lg mr-2" style="color: <?php echo $accentColor; ?>;"></i>
+                        <h5 class="font-weight-bold text-dark mb-0"><?php echo $section_num . '. ' . htmlspecialchars($cat_title); ?></h5>
+                    </div>
+                    <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items); ?> Guidelines</span>
+                    <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items) . ' ' . (count($items) === 1 ? 'Guideline' : 'Guidelines'); ?></span>
                 </div>
-                <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items); ?> Guidelines</span>
-            </div>
-            <div class="card-body p-4">
+                <div class="card-body p-4">
 
-                <!-- Special Callout for Checkin -->
-                <?php if ($cat_slug === 'checkin'): ?>
-                <div class="row mb-4">
-                    <div class="col-md-6 mb-3 mb-md-0">
-                        <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-muted font-weight-bold text-uppercase small">Standard Check-In</span>
-                                <span class="badge badge-primary px-2 py-1 font-monospace" style="font-size: 0.95rem;"><?php echo htmlspecialchars($check_in_time); ?></span>
+                    <!-- Special Callout for Checkin -->
+                    <?php if ($cat_slug === 'checkin'): ?>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="text-muted font-weight-bold text-uppercase small">Standard Check-In</span>
+                                        <span class="badge badge-primary px-2 py-1 font-monospace" style="font-size: 0.95rem;"><?php echo htmlspecialchars($check_in_time); ?></span>
+                                    </div>
+                                    <p class="small text-muted mb-0">
+                                        Rooms are ready for occupancy from <strong><?php echo htmlspecialchars($check_in_time); ?></strong> onwards upon presentation of valid government photo ID.
+                                    </p>
+                                </div>
                             </div>
-                            <p class="small text-muted mb-0">
-                                Rooms are ready for occupancy from <strong><?php echo htmlspecialchars($check_in_time); ?></strong> onwards upon presentation of valid government photo ID.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="p-3 bg-light rounded border-left border-dark" style="border-left-width: 4px !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-muted font-weight-bold text-uppercase small">Standard Check-Out</span>
-                                <span class="badge badge-dark px-2 py-1 font-monospace" style="font-size: 0.95rem;"><?php echo htmlspecialchars($check_out_time); ?></span>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border-left border-dark" style="border-left-width: 4px !important;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="text-muted font-weight-bold text-uppercase small">Standard Check-Out</span>
+                                        <span class="badge badge-dark px-2 py-1 font-monospace" style="font-size: 0.95rem;"><?php echo htmlspecialchars($check_out_time); ?></span>
+                                    </div>
+                                    <p class="small text-muted mb-0">
+                                        Check-out is strictly at <strong><?php echo htmlspecialchars($check_out_time); ?></strong> to allow our housekeeping team adequate sanitization time for arriving guests.
+                                    </p>
+                                </div>
                             </div>
-                            <p class="small text-muted mb-0">
-                                Check-out is strictly at <strong><?php echo htmlspecialchars($check_out_time); ?></strong> to allow our housekeeping team adequate sanitization time for arriving guests.
-                            </p>
                         </div>
-                    </div>
-                </div>
-                <?php endif; ?>
+                    <?php endif; ?>
 
-                <!-- Special Callout for Dining Timings -->
-                <?php if ($cat_slug === 'dining' && !empty($restaurant_timings)): ?>
-                <div class="row mb-4">
-                    <?php 
-                    $t_icons = ['fa-coffee', 'fa-cutlery', 'fa-glass', 'fa-moon-o', 'fa-clock-o'];
-                    $idx = 0;
-                    foreach ($restaurant_timings as $t): 
-                        $ic = $t_icons[$idx % count($t_icons)];
-                        $idx++;
-                        $open = date("g:i A", strtotime($t['open_time']));
-                        $close = date("g:i A", strtotime($t['close_time']));
-                    ?>
-                    <div class="col-lg-3 col-md-6 mb-3">
-                        <div class="border rounded p-3 h-100 bg-white shadow-sm">
-                            <strong class="text-dark d-block mb-1"><i class="fa <?php echo $ic; ?> text-warning mr-1"></i> <?php echo htmlspecialchars($t['day_of_week']); ?></strong>
-                            <div class="badge badge-light border text-dark font-monospace mb-2"><?php echo $open; ?> &ndash; <?php echo $close; ?></div>
-                            <div class="small text-muted">Freshly prepared multi-cuisine meal service.</div>
+                    <!-- Special Callout for Dining Timings -->
+                    <?php if ($cat_slug === 'dining' && !empty($restaurant_timings)): ?>
+                        <div class="row mb-4">
+                            <?php
+                            $t_icons = ['fa-coffee', 'fa-cutlery', 'fa-glass', 'fa-moon-o', 'fa-clock-o'];
+                            $idx = 0;
+                            foreach ($restaurant_timings as $t):
+                                $ic = $t_icons[$idx % count($t_icons)];
+                                $idx++;
+                                $open = date("g:i A", strtotime($t['open_time']));
+                                $close = date("g:i A", strtotime($t['close_time']));
+                            ?>
+                                <div class="col-lg-3 col-md-6 mb-3">
+                                    <div class="border rounded p-3 h-100 bg-white shadow-sm">
+                                        <strong class="text-dark d-block mb-1"><i class="fa <?php echo $ic; ?> text-warning mr-1"></i> <?php echo htmlspecialchars($t['day_of_week']); ?></strong>
+                                        <div class="badge badge-light border text-dark font-monospace mb-2"><?php echo $open; ?> &ndash; <?php echo $close; ?></div>
+                                        <div class="small text-muted">Freshly prepared multi-cuisine meal service.</div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <?php endif; ?>
+                    <?php endif; ?>
 
-                <!-- Special Callout for Pool Timings -->
-                <?php if ($cat_slug === 'pool' && !empty($pool_timings)): ?>
-                <div class="mb-4">
-                    <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
-                        <strong class="text-dark d-block mb-1"><i class="fa fa-clock-o text-primary mr-1"></i> Pool Operational Hours</strong>
-                        <div class="badge badge-primary font-monospace px-2 py-1 mb-1"><?php echo htmlspecialchars($pool_timings); ?></div>
-                        <p class="small text-muted mb-0">
-                            The swimming pool is open daily during scheduled timings. Night swimming after hours is strictly prohibited for filtration, chlorination and guest safety.
-                        </p>
-                    </div>
-                </div>
-                <?php endif; ?>
-
-                <!-- Dynamic Policies Grid -->
-                <div class="row">
-                    <?php foreach ($items as $p): ?>
-                    <div class="col-md-6 mb-3">
-                        <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid <?php echo $accentColor; ?> !important;">
-                            <h6 class="font-weight-bold text-dark mb-2">
-                                <i class="fa <?php echo htmlspecialchars($cat_icon); ?> mr-1" style="color: <?php echo $accentColor; ?>;"></i> 
-                                <?php echo htmlspecialchars($p['title']); ?>
-                            </h6>
-                            <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($p['content'])); ?></div>
+                    <!-- Special Callout for Pool Timings -->
+                    <?php if ($cat_slug === 'pool' && !empty($pool_timings)): ?>
+                        <div class="mb-4">
+                            <div class="p-3 bg-light rounded border-left border-primary" style="border-left-width: 4px !important;">
+                                <strong class="text-dark d-block mb-1"><i class="fa fa-clock-o text-primary mr-1"></i> Pool Operational Hours</strong>
+                                <div class="badge badge-primary font-monospace px-2 py-1 mb-1"><?php echo htmlspecialchars($pool_timings); ?></div>
+                                <p class="small text-muted mb-0">
+                                    The swimming pool is open daily during scheduled timings. Night swimming after hours is strictly prohibited for filtration, chlorination and guest safety.
+                                </p>
+                            </div>
                         </div>
+                    <?php endif; ?>
+
+                    <!-- Dynamic Policies Grid -->
+                    <div class="row">
+                        <?php $itemColClass = count($items) === 1 ? 'col-12 mb-3' : 'col-md-6 mb-3'; ?>
+                        <?php foreach ($items as $p): ?>
+                            <div class="col-md-6 mb-3">
+                                <div class="<?php echo $itemColClass; ?>">
+                                    <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid <?php echo $accentColor; ?> !important;">
+                                        <h6 class="font-weight-bold text-dark mb-2">
+                                            <i class="fa <?php echo htmlspecialchars($cat_icon); ?> mr-1" style="color: <?php echo $accentColor; ?>;"></i>
+                                            <?php echo htmlspecialchars($p['title']); ?>
+                                        </h6>
+                                        <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($p['content'])); ?></div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                            </div>
+
                     </div>
-                    <?php endforeach; ?>
                 </div>
 
-            </div>
-        </div>
-
-        <?php 
+            <?php
             $section_num++;
-        endforeach; 
-        ?>
+        endforeach;
+            ?>
 
-        <!-- Contact & Assistance Helpdesk Card -->
-        <div class="card border-0 shadow-sm rounded-lg text-center p-4 bg-white mt-5">
-            <h5 class="font-weight-bold text-dark mb-2">Have Questions or Need Special Assistance?</h5>
-            <p class="text-muted mb-3">Our front desk team is available 24/7 to assist with your inquiries, special requests, and bookings.</p>
-            <div>
-                <a href="tel:<?php echo htmlspecialchars($phone); ?>" class="btn theme_btn mr-2 mb-2">
-                    <i class="fa fa-phone mr-2"></i>Call <?php echo htmlspecialchars($phone); ?>
-                </a>
-                <a href="https://wa.me/<?php echo $clean_wa; ?>?text=Hello,%20I%20have%20a%20query%20regarding%20Parijat%20Resort%20rules%20and%20booking%20policies." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold mb-2 shadow-sm rounded-pill">
-                    <i class="fa fa-whatsapp mr-2"></i>Chat on WhatsApp
-                </a>
+            <!-- Contact & Assistance Helpdesk Card -->
+            <div class="card border-0 shadow-sm rounded-lg text-center p-4 bg-white mt-5">
+                <h5 class="font-weight-bold text-dark mb-2">Have Questions or Need Special Assistance?</h5>
+                <p class="text-muted mb-3">Our front desk team is available 24/7 to assist with your inquiries, special requests, and bookings.</p>
+                <div>
+                    <a href="tel:<?php echo htmlspecialchars($phone); ?>" class="btn theme_btn mr-2 mb-2">
+                        <i class="fa fa-phone mr-2"></i>Call <?php echo htmlspecialchars($phone); ?>
+                    </a>
+                    <a href="https://wa.me/<?php echo $clean_wa; ?>?text=Hello,%20I%20have%20a%20query%20regarding%20Parijat%20Resort%20rules%20and%20booking%20policies." target="_blank" class="btn btn-success px-4 py-2 font-weight-bold mb-2 shadow-sm rounded-pill">
+                        <i class="fa fa-whatsapp mr-2"></i>Chat on WhatsApp
+                    </a>
+                </div>
             </div>
-        </div>
 
-    </div>
+            </div>
 </section>
 
 <?php require_once ROOT_PATH . '/views/layouts/footer.php'; ?>

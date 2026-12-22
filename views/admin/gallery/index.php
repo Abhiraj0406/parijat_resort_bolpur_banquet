@@ -6,7 +6,7 @@ require_once ROOT_PATH . '/views/admin/layouts/header.php';
 
 $successMsg = '';
 $errorMsg = '';
-$uploadDir = ROOT_PATH . '/public_html/uploads/gallery/';
+$uploadDir = ROOT_PATH . '/uploads/gallery/';
 
 // Ensure upload directory exists
 if (!is_dir($uploadDir)) {
@@ -506,7 +506,7 @@ $csrfToken = generate_csrf_token();
                         <?php if (count($images) > 0): ?>
                             <?php foreach ($images as $img): 
                                 $fullImgUrl = base_url(htmlspecialchars($img['image_path']));
-                                $realDiskPath = ROOT_PATH . '/public_html/' . ltrim($img['image_path'], '/');
+                                $realDiskPath = ROOT_PATH . '/' . ltrim($img['image_path'], '/');
                                 $fileSizeDisplay = file_exists($realDiskPath) ? round(filesize($realDiskPath) / 1024, 1) . ' KB' : 'Static';
                             ?>
                             <div class="col-xl-4 col-md-6 col-sm-12">

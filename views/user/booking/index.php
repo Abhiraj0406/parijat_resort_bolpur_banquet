@@ -4,7 +4,9 @@ $meta_description = "Submit your room reservation enquiry for Parijat Resort Bol
 $og_image = "image/booking_og.jpg";
 $current_page = "booking";
 defined('ROOT_PATH') || define('ROOT_PATH', dirname(__DIR__, 3));
-if (!isset($pdo)) { require_once ROOT_PATH . '/includes/config.php'; }
+if (!isset($pdo)) {
+    require_once ROOT_PATH . '/includes/config.php';
+}
 require_once ROOT_PATH . '/views/layouts/header.php';
 
 // Fetch Active Categories
@@ -32,59 +34,63 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
 </section>
 
 <style>
-/* Fix input-group addon icon and input alignment */
-.booking-form-box .input-group {
-    display: flex !important;
-    align-items: stretch !important;
-    width: 100% !important;
-}
-.booking-form-box .input-group-addon {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: rgba(255, 255, 255, 0.15) !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    border-right: none !important;
-    padding: 0 15px !important;
-    border-top-left-radius: 8px !important;
-    border-bottom-left-radius: 8px !important;
-    min-width: 48px;
-}
-.booking-form-box .input-group .form-control {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-}
-.booking-form-box .input-group-addon i {
-    font-size: 18px !important;
-}
+    /* Fix input-group addon icon and input alignment */
+    .booking-form-box .input-group {
+        display: flex !important;
+        align-items: stretch !important;
+        width: 100% !important;
+    }
 
-/* Fix dropdown / select box design and options */
-.booking-form-box select.form-control {
-    display: block !important;
-    width: 100% !important;
-    height: 48px !important;
-    background: rgba(20, 20, 20, 0.7) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    border-radius: 8px !important;
-    padding: 10px 15px !important;
-    font-size: 15px !important;
-    cursor: pointer !important;
-    -webkit-appearance: menulist !important;
-    -moz-appearance: menulist !important;
-    appearance: menulist !important;
-}
-.booking-form-box select.form-control option {
-    background-color: #1a1a1a !important;
-    color: #ffffff !important;
-    padding: 10px !important;
-    font-size: 14px !important;
-}
+    .booking-form-box .input-group-addon {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        border-right: none !important;
+        padding: 0 15px !important;
+        border-top-left-radius: 8px !important;
+        border-bottom-left-radius: 8px !important;
+        min-width: 48px;
+    }
 
-/* Disable problematic nice-select in booking form */
-.booking-form-box .nice-select {
-    display: none !important;
-}
+    .booking-form-box .input-group .form-control {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+    }
+
+    .booking-form-box .input-group-addon i {
+        font-size: 18px !important;
+    }
+
+    /* Fix dropdown / select box design and options */
+    .booking-form-box select.form-control {
+        display: block !important;
+        width: 100% !important;
+        height: 48px !important;
+        background: rgba(20, 20, 20, 0.7) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        border-radius: 8px !important;
+        padding: 10px 15px !important;
+        font-size: 15px !important;
+        cursor: pointer !important;
+        -webkit-appearance: menulist !important;
+        -moz-appearance: menulist !important;
+        appearance: menulist !important;
+    }
+
+    .booking-form-box select.form-control option {
+        background-color: #1a1a1a !important;
+        color: #ffffff !important;
+        padding: 10px !important;
+        font-size: 14px !important;
+    }
+
+    /* Disable problematic nice-select in booking form */
+    .booking-form-box .nice-select {
+        display: none !important;
+    }
 </style>
 
 <div class="container my-5 booking-form-box">
@@ -98,7 +104,7 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                         Please fill out the details below. Your enquiry will be securely recorded and sent to our reservations team on WhatsApp (<strong class="text-warning"><?php echo htmlspecialchars($primaryWhatsApp); ?></strong>).
                     </p>
                 </div>
-                
+
                 <div class="card-body p-4 p-md-5">
                     <?php if (isset($_GET['error'])): ?>
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -111,7 +117,7 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
 
                     <form action="<?php echo base_url('book_process'); ?>" method="POST" class="needs-validation" novalidate id="bookingForm">
                         <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
-                        
+
                         <h5 class="font-weight-bold text-dark border-bottom pb-2 mb-3">
                             <i class="fa fa-user-circle-o text-warning mr-2"></i> 1. Guest Information
                         </h5>
@@ -129,16 +135,19 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                                 <label for="phone" class="font-weight-bold">Mobile Number <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-addon" style="background-color: #f8f9fa; border: 1px solid #ced4da; border-right: none; padding: 10px 15px;"><i class="fa fa-phone text-secondary"></i></span>
+                                    <span class="input-group-addon"><i class="fa fa-phone text-white"></i></span>
                                     <input type="tel" class="form-control" id="phone" name="phone" placeholder="10-digit mobile number" required maxlength="20">
                                 </div>
                                 <div class="invalid-feedback">Please enter a valid calling phone number.</div>
                             </div>
-                            
+
                             <div class="form-group col-md-6">
                                 <label for="whatsapp_number" class="font-weight-bold">WhatsApp Number <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-addon" style="background-color: #f8f9fa; border: 1px solid #ced4da; border-right: none; padding: 10px 15px;"><i class="fa fa-whatsapp text-success"></i></span>
                                     <input type="tel" class="form-control" id="whatsapp_number" name="whatsapp_number" placeholder="WhatsApp number for booking updates" required maxlength="20">
+                                    <span class="input-group-addon"><i class="fa fa-whatsapp text-success"></i></span>
+                                    <input type="tel" class="form-control" id="whatsapp_number" name="whatsapp_number" placeholder="WhatsApp number" required maxlength="20">
                                 </div>
                                 <div class="invalid-feedback">Please enter your WhatsApp number.</div>
                                 <small class="form-text text-muted">
@@ -237,58 +246,56 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Destroy niceSelect on booking form to allow native select dropdowns
-    if (typeof jQuery !== 'undefined') {
-        jQuery('.booking-form-box select').each(function() {
-            if (jQuery(this).next('.nice-select').length) {
-                jQuery(this).next('.nice-select').remove();
-            }
-            jQuery(this).show();
-        });
-    }
-
-    // Same as mobile helper
-    var sameBtn = document.getElementById('sameAsMobile');
-    if (sameBtn) {
-        sameBtn.addEventListener('click', function() {
-            var phone = document.getElementById('phone').value;
-            if (phone) {
-                document.getElementById('whatsapp_number').value = phone;
-            } else {
-                document.getElementById('phone').focus();
-            }
-        });
-    }
-
-    // Dynamic date validation: check_out must be after check_in
-    var checkInInput = document.getElementById('check_in');
-    var checkOutInput = document.getElementById('check_out');
-
-    checkInInput.addEventListener('change', function() {
-        if (this.value) {
-            var inDate = new Date(this.value);
-            inDate.setDate(inDate.getDate() + 1);
-            var minOut = inDate.toISOString().split('T')[0];
-            checkOutInput.min = minOut;
-            if (checkOutInput.value && checkOutInput.value <= this.value) {
-                checkOutInput.value = minOut;
-            }
+    document.addEventListener('DOMContentLoaded', function() {
+        // Destroy niceSelect on booking form to allow native select dropdowns
+        if (typeof jQuery !== 'undefined') {
+            jQuery('.booking-form-box select').each(function() {
+                if (jQuery(this).next('.nice-select').length) {
+                    jQuery(this).next('.nice-select').remove();
+                }
+                jQuery(this).show();
+            });
         }
+
+        // Same as mobile helper
+        var sameBtn = document.getElementById('sameAsMobile');
+        if (sameBtn) {
+            sameBtn.addEventListener('click', function() {
+                var phone = document.getElementById('phone').value;
+                if (phone) {
+                    document.getElementById('whatsapp_number').value = phone;
+                } else {
+                    document.getElementById('phone').focus();
+                }
+            });
+        }
+
+        // Dynamic date validation: check_out must be after check_in
+        var checkInInput = document.getElementById('check_in');
+        var checkOutInput = document.getElementById('check_out');
+
+        checkInInput.addEventListener('change', function() {
+            if (this.value) {
+                var inDate = new Date(this.value);
+                inDate.setDate(inDate.getDate() + 1);
+                var minOut = inDate.toISOString().split('T')[0];
+                checkOutInput.min = minOut;
+                if (checkOutInput.value && checkOutInput.value <= this.value) {
+                    checkOutInput.value = minOut;
+                }
+            }
+        });
+
+        // Form Bootstrap validation
+        var form = document.getElementById('bookingForm');
+        form.addEventListener('submit', function(event) {
+            if (form.checkValidity() === false) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
     });
-
-    // Form Bootstrap validation
-    var form = document.getElementById('bookingForm');
-    form.addEventListener('submit', function(event) {
-        if (form.checkValidity() === false) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-        form.classList.add('was-validated');
-    }, false);
-});
 </script>
 
 <?php require_once ROOT_PATH . '/views/layouts/footer.php'; ?>
-
-

@@ -6,7 +6,7 @@ if (!isset($pdo)) {
     require_once ROOT_PATH . '/includes/config.php';
 }
 // Ensure user is logged in
-require_once ROOT_PATH . '/public_html/admin/auth.php';
+require_once ROOT_PATH . '/admin/auth.php';
 requireLogin();
 
 // Prevent browser from caching admin pages or redirect responses
