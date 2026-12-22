@@ -134,7 +134,6 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                             <div class="form-group col-md-6">
                                 <label for="phone" class="font-weight-bold">Mobile Number <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <span class="input-group-addon" style="background-color: #f8f9fa; border: 1px solid #ced4da; border-right: none; padding: 10px 15px;"><i class="fa fa-phone text-secondary"></i></span>
                                     <span class="input-group-addon"><i class="fa fa-phone text-white"></i></span>
                                     <input type="tel" class="form-control" id="phone" name="phone" placeholder="10-digit mobile number" required maxlength="20">
                                 </div>
@@ -144,8 +143,6 @@ $primaryWhatsApp = $site_settings['whatsapp_number'] ?? '+91 98309 09875';
                             <div class="form-group col-md-6">
                                 <label for="whatsapp_number" class="font-weight-bold">WhatsApp Number <span class="text-danger">*</span></label>
                                 <div class="input-group">
-                                    <span class="input-group-addon" style="background-color: #f8f9fa; border: 1px solid #ced4da; border-right: none; padding: 10px 15px;"><i class="fa fa-whatsapp text-success"></i></span>
-                                    <input type="tel" class="form-control" id="whatsapp_number" name="whatsapp_number" placeholder="WhatsApp number for booking updates" required maxlength="20">
                                     <span class="input-group-addon"><i class="fa fa-whatsapp text-success"></i></span>
                                     <input type="tel" class="form-control" id="whatsapp_number" name="whatsapp_number" placeholder="WhatsApp number" required maxlength="20">
                                 </div>

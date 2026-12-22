@@ -97,7 +97,6 @@ try {
                         <i class="fa <?php echo htmlspecialchars($cat_icon); ?> fa-lg mr-2" style="color: <?php echo $accentColor; ?>;"></i>
                         <h5 class="font-weight-bold text-dark mb-0"><?php echo $section_num . '. ' . htmlspecialchars($cat_title); ?></h5>
                     </div>
-                    <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items); ?> Guidelines</span>
                     <span class="badge badge-primary px-3 py-1 font-weight-normal"><?php echo count($items) . ' ' . (count($items) === 1 ? 'Guideline' : 'Guidelines'); ?></span>
                 </div>
                 <div class="card-body p-4">
@@ -170,18 +169,17 @@ try {
                     <div class="row">
                         <?php $itemColClass = count($items) === 1 ? 'col-12 mb-3' : 'col-md-6 mb-3'; ?>
                         <?php foreach ($items as $p): ?>
-                            <div class="col-md-6 mb-3">
-                                <div class="<?php echo $itemColClass; ?>">
-                                    <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid <?php echo $accentColor; ?> !important;">
-                                        <h6 class="font-weight-bold text-dark mb-2">
-                                            <i class="fa <?php echo htmlspecialchars($cat_icon); ?> mr-1" style="color: <?php echo $accentColor; ?>;"></i>
-                                            <?php echo htmlspecialchars($p['title']); ?>
-                                        </h6>
-                                        <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($p['content'])); ?></div>
-                                    </div>
+                            <div class="<?php echo $itemColClass; ?>">
+                                <div class="p-3 bg-white border rounded h-100 shadow-sm" style="border-left: 4px solid <?php echo $accentColor; ?> !important;">
+                                    <h6 class="font-weight-bold text-dark mb-2">
+                                        <i class="fa <?php echo htmlspecialchars($cat_icon); ?> mr-1" style="color: <?php echo $accentColor; ?>;"></i>
+                                        <?php echo htmlspecialchars($p['title']); ?>
+                                    </h6>
+                                    <div class="small text-muted mb-0"><?php echo nl2br(htmlspecialchars($p['content'])); ?></div>
                                 </div>
-                            <?php endforeach; ?>
                             </div>
+                        <?php endforeach; ?>
+                    </div>
 
                     </div>
                 </div>

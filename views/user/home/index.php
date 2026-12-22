@@ -39,10 +39,20 @@ try {
         }
     }
 } catch (Exception $e) {}
-if (empty($homeGallery)) {
-    foreach (['image/gallery/07.jpg', 'image/gallery/08.jpg', 'image/gallery/09.jpg', 'image/gallery/10.jpg'] as $idx => $fallbackPath) {
-        if (file_exists(ROOT_PATH . '/' . $fallbackPath)) {
-            $homeGallery[] = ['image_path' => $fallbackPath, 'caption' => 'Parijat Resort & Banquet'];
+if (count($homeGallery) < 4) {
+    $existingGalleryPaths = array_column($homeGallery, 'image_path');
+    foreach ([
+        ['image_path' => 'image/about/cottage_exterior_lawn_1.webp', 'caption' => 'Luxury Cottages & Lush Green Lawn'],
+        ['image_path' => 'image/about/premium_building_1.webp', 'caption' => 'Premium Accommodation Building'],
+        ['image_path' => 'image/hall1.jpg', 'caption' => 'Parijat AC Banquet & Conference Hall'],
+        ['image_path' => 'image/about/pool_slide_1.webp', 'caption' => 'Crystal Clear Swimming Pool'],
+        ['image_path' => 'image/gallery/07.jpg', 'caption' => 'Resort Cottages'],
+        ['image_path' => 'image/gallery/08.jpg', 'caption' => 'Beautiful Resort Courtyard'],
+    ] as $fallbackItem) {
+        if (count($homeGallery) >= 4) break;
+        if (!in_array($fallbackItem['image_path'], $existingGalleryPaths, true) && file_exists(ROOT_PATH . '/' . $fallbackItem['image_path'])) {
+            $homeGallery[] = $fallbackItem;
+            $existingGalleryPaths[] = $fallbackItem['image_path'];
         }
     }
 }

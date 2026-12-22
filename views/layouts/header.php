@@ -155,169 +155,163 @@ $og_image = preg_match('#^https?://#i', $og_image_raw) ? $og_image_raw : base_ur
         }
 
         /* Global Mobile Responsiveness Fixes */
-        html,
+        html {
+            overflow-x: clip !important;
+            background-color: #0b140e !important;
+            width: 100%;
+            max-width: 100vw;
+        }
+
         body {
-            overflow-x: hidden !important;
+            overflow-x: clip !important;
+            background: transparent !important;
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 100vw;
+        }
 
-            html {
-                overflow-x: clip !important;
-                background-color: #0b140e !important;
-                width: 100%;
-                max-width: 100vw;
+        /* Footer Glassmorphism & Text Visibility */
+        .footer-area {
+            position: relative;
+            background: url('<?php echo base_url('image/pool3.jpg'); ?>') no-repeat center center / cover !important;
+            color: #fff !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(6, 78, 59, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 0;
+        }
+
+        .footer-area .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-area h6,
+        .footer-area p,
+        .footer-area a,
+        .footer-area i,
+        .footer-area li {
+            color: rgba(255, 255, 255, 0.95) !important;
+        }
+
+        .footer-area .footer_title {
+            color: #fff !important;
+            font-weight: 700;
+            border-bottom: 2px solid rgba(16, 185, 129, 0.5);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .footer-area a:hover {
+            color: #4ade80 !important;
+        }
+
+        .footer-area .border_line {
+            background: rgba(255, 255, 255, 0.15) !important;
+            margin-top: 35px !important;
+            margin-bottom: 25px !important;
+            height: 1px !important;
+            width: 100% !important;
+        }
+
+        .footer-bottom {
+            padding-top: 0 !important;
+        }
+
+        .footer-bottom .footer-social a {
+            color: #ffffff !important;
+            font-size: 16px !important;
+            margin-left: 20px !important;
+            transition: 0.2s ease !important;
+        }
+
+        .footer-bottom .footer-social a:hover {
+            color: #4ade80 !important;
+        }
+
+        .single-footer-widget ul.list_style li a {
+            color: rgba(255, 255, 255, 0.85) !important;
+            margin-bottom: 10px !important;
+            line-height: 24px !important;
+            font-size: 15px !important;
+            transition: color 0.2s ease !important;
+        }
+
+        .single-footer-widget ul.list_style li a:hover {
+            color: #4ade80 !important;
+        }
+
+        /* Mobile Menu Hamburger & Drawer Visibility Fix */
+        .navbar-light .navbar-toggler,
+        .navbar-toggler {
+            border: 1px solid #2e7d32 !important;
+            background-color: #2e7d32 !important;
+            padding: 8px 12px !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            outline: none !important;
+            box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3) !important;
+        }
+
+        .navbar-toggler .icon-bar,
+        .navbar-toggler span {
+            display: block !important;
+            width: 24px !important;
+            height: 3px !important;
+            background-color: #ffffff !important;
+            border-radius: 2px !important;
+            margin: 4px 0 !important;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: all 0.3s ease !important;
+        }
+
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                background: #ffffff !important;
+                padding: 15px 20px !important;
+                border-radius: 12px !important;
+                box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18) !important;
+                margin-top: 12px !important;
+                max-height: 80vh !important;
+                overflow-y: auto !important;
+                z-index: 9999 !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
             }
 
-            body {
-                overflow-x: clip !important;
-                background: transparent !important;
-                position: relative;
-                min-height: 100vh;
-                width: 100%;
-                max-width: 100vw;
+            .navbar .menu_nav .nav-item {
+                border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
             }
 
-            /* Footer Glassmorphism & Text Visibility */
-            .footer-area {
-                position: relative;
-                background: url('<?php echo base_url('image/pool3.jpg'); ?>') no-repeat center center / cover !important;
-                color: #fff !important;
-                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            .navbar .menu_nav .nav-item:last-child {
+                border-bottom: none !important;
             }
 
-            .footer-area::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(6, 78, 59, 0.85);
-                /* Dark Emerald Green Overlay */
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                z-index: 0;
-            }
-
-            .footer-area .container {
-                position: relative;
-                z-index: 1;
-            }
-
-            .footer-area h6,
-            .footer-area p,
-            .footer-area a,
-            .footer-area i,
-            .footer-area li {
-                color: rgba(255, 255, 255, 0.95) !important;
-            }
-
-            .footer-area .footer_title {
-                color: #fff !important;
-                font-weight: 700;
-                border-bottom: 2px solid rgba(16, 185, 129, 0.5);
-                padding-bottom: 10px;
-                margin-bottom: 20px;
-                display: inline-block;
-            }
-
-            .footer-area a:hover {
-                color: #2e7d32 !important;
-                /* Premium Emerald Hover */
-            }
-
-            .footer-area .border_line {
-                background: rgba(255, 255, 255, 0.15) !important;
-                margin-top: 35px !important;
-                margin-bottom: 25px !important;
-                height: 1px !important;
-                width: 100% !important;
-            }
-
-            .footer-bottom {
-                padding-top: 0 !important;
-            }
-
-            .footer-bottom .footer-social a {
-                color: #ffffff !important;
-                font-size: 16px !important;
-                margin-left: 20px !important;
-                transition: 0.2s ease !important;
-            }
-
-            .footer-bottom .footer-social a:hover {
-                color: #4ade80 !important;
-            }
-
-            .single-footer-widget ul.list_style li a {
-                color: rgba(255, 255, 255, 0.85) !important;
-                margin-bottom: 10px !important;
-                line-height: 24px !important;
+            .navbar .menu_nav .nav-item .nav-link {
+                line-height: 42px !important;
+                color: #222222 !important;
                 font-size: 15px !important;
-                transition: color 0.2s ease !important;
+                font-weight: 600 !important;
+                padding: 0 5px !important;
             }
 
-            .single-footer-widget ul.list_style li a:hover {
-                color: #4ade80 !important;
+            .navbar .menu_nav .nav-item.active .nav-link,
+            .navbar .menu_nav .nav-item:hover .nav-link {
+                color: #2e7d32 !important;
             }
-
-            /* Mobile Menu Hamburger & Drawer Visibility Fix */
-            .navbar-light .navbar-toggler,
-            .navbar-toggler {
-                border: 1px solid #2e7d32 !important;
-                background-color: #2e7d32 !important;
-                padding: 8px 12px !important;
-                border-radius: 6px !important;
-                cursor: pointer !important;
-                outline: none !important;
-                box-shadow: 0 2px 8px rgba(46, 125, 50, 0.3) !important;
-            }
-
-            .navbar-toggler .icon-bar,
-            .navbar-toggler span {
-                display: block !important;
-                width: 24px !important;
-                height: 3px !important;
-                background-color: #ffffff !important;
-                border-radius: 2px !important;
-                margin: 4px 0 !important;
-                opacity: 1 !important;
-                transform: none !important;
-                transition: all 0.3s ease !important;
-            }
-
-            @media (max-width: 991px) {
-                .navbar-collapse {
-                    background: #ffffff !important;
-                    padding: 15px 20px !important;
-                    border-radius: 12px !important;
-                    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18) !important;
-                    margin-top: 12px !important;
-                    max-height: 80vh !important;
-                    overflow-y: auto !important;
-                    z-index: 9999 !important;
-                    border: 1px solid rgba(0, 0, 0, 0.08) !important;
-                }
-
-                .navbar .menu_nav .nav-item {
-                    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-                }
-
-                .navbar .menu_nav .nav-item:last-child {
-                    border-bottom: none !important;
-                }
-
-                .navbar .menu_nav .nav-item .nav-link {
-                    line-height: 42px !important;
-                    color: #222222 !important;
-                    font-size: 15px !important;
-                    font-weight: 600 !important;
-                    padding: 0 5px !important;
-                }
-
-                .navbar .menu_nav .nav-item.active .nav-link,
-                .navbar .menu_nav .nav-item:hover .nav-link {
-                    color: #2e7d32 !important;
-                }
-            }
+        }
 
             /* High Clarity Hero Banner Styling */
             .banner_area {
@@ -447,356 +441,326 @@ $og_image = preg_match('#^https?://#i', $og_image_raw) ? $og_image_raw : base_ur
                     $bg_image = 'image/gallery/01.jpg';
                     break;
             }
-            ?>body {
-                background: url('<?php echo htmlspecialchars(base_url($bg_image)); ?>') no-repeat center center fixed !important;
-                background-size: cover !important;
-                background: transparent !important;
-            }
+            ?>
+        body {
+            background: transparent !important;
+        }
 
-            /* Add a dark overlay over the background image but behind the content */
-            /* Full-viewport fixed background image + dark overlay (never clips on scroll) */
-            body::before {
-                content: '';
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.75);
-                top: 0;
-                left: 0;
-                width: 100vw;
-                height: 100vh;
-                background: linear-gradient(rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.78)), url('<?php echo htmlspecialchars(base_url($bg_image)); ?>') no-repeat center center / cover;
-                z-index: -1;
-                pointer-events: none;
-            }
+        /* Full-viewport fixed background image + dark overlay (never clips on scroll) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.78)), url('<?php echo htmlspecialchars(base_url($bg_image)); ?>') no-repeat center center / cover;
+            z-index: -1;
+            pointer-events: none;
+        }
 
-            /* Make all section backgrounds transparent so the body background shows through */
-            .section_gap,
-            .bg-light,
-            .bg-white,
-            .bg-dark,
-            .accomodation_area,
-            .about_history_area,
-            .facilities_area,
-            .gallery_area,
-            .testimonial_area,
-            .glass_section,
-            .contact-area,
-            .breadcrumb_area,
-            #restaurant {
+        /* Make all section backgrounds transparent so the fixed background shows through */
+        section:not(.header_area):not(.footer-area):not(.banner_area),
+        .section_gap,
+        .bg-light,
+        .bg-white,
+        .bg-dark,
+        .accomodation_area,
+        .about_history_area,
+        .facilities_area,
+        .gallery_area,
+        .testimonial_area,
+        .glass_section,
+        .contact_area,
+        .contact-area,
+        .breadcrumb_area,
+        #restaurant {
+            background: transparent !important;
+            background-color: transparent !important;
+        }
 
-                /* Make all section backgrounds transparent so the fixed background shows through */
-                section:not(.header_area):not(.footer-area),
-                .section_gap,
-                .bg-light,
-                .bg-white,
-                .bg-dark,
-                .accomodation_area,
-                .about_history_area,
-                .facilities_area,
-                .gallery_area,
-                .testimonial_area,
-                .glass_section,
-                .contact-area,
-                .breadcrumb_area,
-                #restaurant {
-                    background: transparent !important;
-                    background-color: transparent !important;
-                }
+        .breadcrumb_area {
+            display: none !important;
+        }
 
-                .breadcrumb_area {
-                    display: none !important;
-                }
+        /* Convert all white cards and containers to dark frosted glass cards */
+        .card,
+        .facilities_item,
+        .about_content,
+        .contact_info {
+            background: rgba(15, 23, 18, 0.80) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.28) !important;
+            border-radius: 16px !important;
+            transition: transform 0.3s ease, background 0.3s ease;
+            height: auto !important;
+            overflow: visible !important;
+            padding: 30px !important;
+        }
 
-                /* Convert all white cards and containers to glass cards */
-                /* Convert all white cards and containers to dark frosted glass cards */
-                .card,
-                .facilities_item,
-                .about_content,
-                .contact_info {
-                    background: rgba(255, 255, 255, 0.08) !important;
-                    background: rgba(15, 23, 18, 0.78) !important;
-                    backdrop-filter: blur(15px) !important;
-                    -webkit-backdrop-filter: blur(15px) !important;
-                    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-                    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2) !important;
-                    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-                    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.28) !important;
-                    border-radius: 16px !important;
-                    transition: transform 0.3s ease, background 0.3s ease;
-                    height: auto !important;
-                    overflow: visible !important;
-                    padding: 30px !important;
-                }
+        /* Ensure floats are cleared inside glass containers */
+        .card::after,
+        .about_content::after,
+        .contact_info::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
 
-                /* Ensure floats are cleared inside glass containers */
-                .card::after,
-                .about_content::after,
-                .contact_info::after {
-                    content: "";
-                    display: table;
-                    clear: both;
-                }
+        .card:hover,
+        .facilities_item:hover {
+            background: rgba(20, 32, 24, 0.88) !important;
+        }
 
-                .card:hover,
-                .facilities_item:hover {
-                    background: rgba(255, 255, 255, 0.12) !important;
-                    background: rgba(20, 32, 24, 0.86) !important;
-                }
+        /* Convert text colors to white for readability on dark background */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        span,
+        div,
+        label,
+        .text-dark,
+        .text-muted,
+        .title_color,
+        .sec_h4 {
+            color: #ffffff !important;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45);
+        }
 
-                /* Convert text colors to white for readability on dark background */
-                h1,
-                h2,
-                h3,
-                h4,
-                h5,
-                h6,
-                p,
-                span,
-                div,
-                label,
-                .text-dark,
-                .text-muted,
-                .title_color,
-                .sec_h4 {
-                    color: #ffffff !important;
-                    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-                    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.45);
-                }
+        /* Preserve specific colors and keep buttons high-contrast */
+        .btn,
+        .btn span,
+        .btn i,
+        .badge,
+        .badge span,
+        .badge i,
+        i.fa,
+        i.bi {
+            text-shadow: none !important;
+        }
 
-                /* Preserve specific colors and keep buttons looking normal */
-                /* Preserve specific colors and keep buttons high-contrast */
-                .btn,
-                .btn span,
-                .btn i,
-                .badge,
-                .badge span,
-                .badge i,
-                i.fa,
-                i.bi {
-                    text-shadow: none !important;
-                }
+        .btn.btn-dark,
+        .btn-dark,
+        .btn-dark i {
+            background-color: rgba(0, 0, 0, 0.75) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+        }
 
-                .btn.btn-dark {
-                    background-color: rgba(0, 0, 0, 0.7) !important;
+        .btn.btn-success,
+        .btn-success,
+        .btn-success i,
+        .btn.btn-primary,
+        .btn-primary,
+        .btn-primary i,
+        .book_now_btn,
+        .theme_btn {
+            background-color: #2e7d32 !important;
+            border-color: #2e7d32 !important;
+            color: #ffffff !important;
+        }
 
-                    .btn.btn-dark,
-                    .btn-dark,
-                    .btn-dark i {
-                        background-color: rgba(0, 0, 0, 0.75) !important;
-                        border-color: rgba(255, 255, 255, 0.3) !important;
-                        color: #fff !important;
-                        color: #ffffff !important;
-                    }
+        .book_now_btn:hover,
+        .theme_btn:hover,
+        .btn-success:hover,
+        .btn-primary:hover {
+            background-color: #1b5e20 !important;
+            border-color: #1b5e20 !important;
+            color: #ffffff !important;
+        }
 
-                    .btn.btn-success {
+        .btn-outline-warning {
+            color: #fbbf24 !important;
+            border-color: #fbbf24 !important;
+            background: rgba(251, 191, 36, 0.08) !important;
+        }
 
-                        .btn.btn-success,
-                        .btn-success,
-                        .btn-success i,
-                        .btn.btn-primary,
-                        .btn-primary,
-                        .btn-primary i,
-                        .book_now_btn,
-                        .theme_btn {
-                            background-color: #2e7d32 !important;
-                            border-color: #2e7d32 !important;
-                            color: #fff !important;
-                        }
+        .btn-outline-warning:hover {
+            background-color: #fbbf24 !important;
+            border-color: #fbbf24 !important;
+            color: #111827 !important;
+        }
 
-                        color: #ffffff !important;
-                    }
+        .btn-outline-warning:hover i {
+            color: #111827 !important;
+        }
 
-                    .book_now_btn:hover,
-                    .theme_btn:hover,
-                    .btn-success:hover,
-                    .btn-primary:hover {
-                        background-color: #1b5e20 !important;
-                        border-color: #1b5e20 !important;
-                        color: #ffffff !important;
-                    }
+        .btn-outline-success,
+        .btn-outline-primary,
+        .btn-outline-info {
+            color: #4ade80 !important;
+            border-color: #4ade80 !important;
+            background: rgba(74, 222, 128, 0.08) !important;
+        }
 
-                    .btn-outline-warning {
-                        color: #fbbf24 !important;
-                        border-color: #fbbf24 !important;
-                        background: transparent !important;
-                    }
+        .btn-outline-success:hover,
+        .btn-outline-primary:hover,
+        .btn-outline-info:hover {
+            background-color: #2e7d32 !important;
+            border-color: #2e7d32 !important;
+            color: #ffffff !important;
+        }
 
-                    .btn-outline-warning:hover {
-                        background-color: #fbbf24 !important;
-                        border-color: #fbbf24 !important;
-                        color: #111827 !important;
-                    }
+        .text-warning,
+        .fa-star,
+        .fa-tag {
+            color: #fbbf24 !important;
+        }
 
-                    .btn-outline-success,
-                    .btn-outline-primary,
-                    .btn-outline-info {
-                        color: #4ade80 !important;
-                        border-color: #4ade80 !important;
-                        background: transparent !important;
-                    }
+        .text-success,
+        .fa-leaf,
+        .fa-whatsapp,
+        .fa-check {
+            color: #4ade80 !important;
+        }
 
-                    .btn-outline-success:hover,
-                    .btn-outline-primary:hover,
-                    .btn-outline-info:hover {
-                        background-color: #2e7d32 !important;
-                        border-color: #2e7d32 !important;
-                        color: #ffffff !important;
-                    }
+        .btn-success .fa-whatsapp,
+        .btn-success .fa-check,
+        .badge-success .fa-check,
+        .badge-success i,
+        .btn-whatsapp-pill,
+        .btn-whatsapp-pill i,
+        .whatsapp-cta a,
+        .whatsapp-cta i {
+            color: #ffffff !important;
+        }
 
-                    .text-warning,
-                    .fa-star,
-                    .fa-tag {
-                        color: #2e7d32 !important;
-                        color: #fbbf24 !important;
-                    }
+        /* Fix tags, badges, alerts, and inputs to match glass theme */
+        .badge-warning {
+            background-color: rgba(251, 191, 36, 0.95) !important;
+            color: #111827 !important;
+            border: none !important;
+        }
 
-                    .text-success,
-                    .fa-leaf,
-                    .fa-whatsapp,
-                    .fa-check {
-                        color: #2e7d32 !important;
-                        color: #4ade80 !important;
-                    }
+        .badge-warning i {
+            color: #111827 !important;
+        }
 
-                    .btn-success .fa-whatsapp,
-                    .btn-success .fa-check,
-                    .badge-success .fa-check,
-                    .badge-success i,
-                    .btn-whatsapp-pill,
-                    .btn-whatsapp-pill i,
-                    .whatsapp-cta a,
-                    .whatsapp-cta i {
-                        color: #ffffff !important;
-                    }
+        .badge-light,
+        .badge-white,
+        .alert-warning {
+            background-color: rgba(255, 255, 255, 0.15) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            text-shadow: none !important;
+        }
 
-                    /* Fix tags, badges, alerts, and inputs to match glass theme */
-                    .badge-warning {
-                        background-color: rgba(243, 195, 0, 0.9) !important;
-                        color: #000 !important;
-                        border: none !important;
-                    }
+        .badge-dark {
+            background-color: rgba(0, 0, 0, 0.65) !important;
+            color: #ffffff !important;
+        }
 
-                    .badge-light,
-                    .badge-white,
-                    .alert-warning {
-                        background-color: rgba(255, 255, 255, 0.15) !important;
-                        color: #fff !important;
-                        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-                        text-shadow: none !important;
-                    }
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.85) !important;
+            color: #ffffff !important;
+        }
 
-                    .badge-dark {
-                        background-color: rgba(0, 0, 0, 0.6) !important;
-                        color: #fff !important;
-                    }
+        .form-control,
+        input,
+        textarea,
+        select {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+            border-radius: 8px !important;
+        }
 
-                    .badge-success {
-                        background-color: rgba(16, 185, 129, 0.8) !important;
-                        color: #fff !important;
-                    }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.65) !important;
+        }
 
-                    .form-control,
-                    input,
-                    textarea,
-                    select {
-                        background: rgba(255, 255, 255, 0.1) !important;
-                        border: 1px solid rgba(255, 255, 255, 0.3) !important;
-                        color: #fff !important;
-                        border-radius: 8px !important;
-                    }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border-color: #4ade80 !important;
+        }
 
-                    .form-control::placeholder {
-                        color: rgba(255, 255, 255, 0.6) !important;
-                    }
+        .bg-light,
+        .bg-white {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+        }
 
-                    .form-control:focus {
-                        background: rgba(255, 255, 255, 0.15) !important;
-                        border-color: #2e7d32 !important;
-                    }
+        /* High-contrast links inside dark content cards */
+        section:not(.header_area):not(.footer-area) a:not(.btn):not(.carousel-control-prev):not(.carousel-control-next) {
+            color: #4ade80;
+        }
 
-                    .bg-light,
-                    .bg-white {
-                        background-color: rgba(255, 255, 255, 0.05) !important;
-                    }
+        /* Ensure Header remains completely solid and readable */
+        .header_area {
+            background: #ffffff !important;
+        }
 
-                    /* Ensure Header remains completely solid and readable */
-                    .header_area {
-                        background: #ffffff !important;
-                    }
+        .header_area h1,
+        .header_area h2,
+        .header_area h3,
+        .header_area h4,
+        .header_area h5,
+        .header_area h6,
+        .header_area p,
+        .header_area span,
+        .header_area div,
+        .header_area a,
+        .header_area .nav-link {
+            text-shadow: none !important;
+        }
 
-                    .header_area h1,
-                    .header_area h2,
-                    .header_area h3,
-                    .header_area h4,
-                    .header_area h5,
-                    .header_area h6,
-                    .header_area p,
-                    .header_area span,
-                    .header_area div,
-                    .header_area a,
-                    .header_area .nav-link {
-                        text-shadow: none !important;
-                    }
+        .header_area .nav-link,
+        .header_area .logo_h {
+            color: #222222 !important;
+        }
 
-                    .header_area .nav-link,
-                    .header_area .logo_h {
-                        color: #222222 !important;
-                    }
+        .header_area .nav-item.active .nav-link,
+        .header_area .nav-link:hover {
+            color: #2e7d32 !important;
+        }
 
-                    .header_area .nav-item.active .nav-link,
-                    .header_area .nav-link:hover {
-                        color: #2e7d32 !important;
-                    }
+        /* Stop glassmorphism on the footer since it has its own design */
+        .footer-area h1,
+        .footer-area h2,
+        .footer-area h3,
+        .footer-area h4,
+        .footer-area h5,
+        .footer-area h6,
+        .footer-area p,
+        .footer-area span,
+        .footer-area div,
+        .footer-area a {
+            text-shadow: none !important;
+        }
 
-                    /* Stop glassmorphism on the footer since it has its own beautiful design now */
-                    .footer-area h1,
-                    .footer-area h2,
-                    .footer-area h3,
-                    .footer-area h4,
-                    .footer-area h5,
-                    .footer-area h6,
-                    .footer-area p,
-                    .footer-area span,
-                    .footer-area div,
-                    .footer-area a {
-                        text-shadow: none !important;
-                    }
+        html[data-theme="dark"] {
+            filter: invert(1) hue-rotate(180deg);
+            background-color: #111;
+        }
 
-                    /* ================================================== */
+        /* Re-invert images, videos, backgrounds, and icons so they look normal in dark mode */
+        html[data-theme="dark"] img,
+        html[data-theme="dark"] video,
+        html[data-theme="dark"] .bg-parallax,
+        html[data-theme="dark"] .gallery_img,
+        html[data-theme="dark"] .card-img-top,
+        html[data-theme="dark"] i.fa,
+        html[data-theme="dark"] i.bi,
+        html[data-theme="dark"] .logo_h {
+            filter: invert(1) hue-rotate(180deg);
+        }
 
-                    html[data-theme="dark"] {
-                        filter: invert(1) hue-rotate(180deg);
-                        background-color: #111;
-                        /* Ensures smooth background color flip */
-                    }
+        /* Adjust some theme colors that get washed out */
+        html[data-theme="dark"] .btn-warning,
+        html[data-theme="dark"] .badge-warning,
+        html[data-theme="dark"] .text-warning {
+            filter: invert(1) hue-rotate(180deg) brightness(1.2);
+        }
 
-                    /* Re-invert images, videos, backgrounds, and icons so they look normal in dark mode */
-                    html[data-theme="dark"] img,
-                    html[data-theme="dark"] video,
-                    html[data-theme="dark"] .bg-parallax,
-                    html[data-theme="dark"] .gallery_img,
-                    html[data-theme="dark"] .card-img-top,
-                    html[data-theme="dark"] i.fa,
-                    html[data-theme="dark"] i.bi,
-                    html[data-theme="dark"] .logo_h {
-                        filter: invert(1) hue-rotate(180deg);
-                    }
-
-                    /* Adjust some theme colors that get washed out */
-                    html[data-theme="dark"] .btn-warning,
-                    html[data-theme="dark"] .badge-warning,
-                    html[data-theme="dark"] .text-warning {
-                        filter: invert(1) hue-rotate(180deg) brightness(1.2);
-                    }
-
-                    /* Ensure navbar doesn't glitch */
-                    html[data-theme="dark"] .header_area {
-                        background: #fff;
-                        /* will be inverted to dark */
-                    }
+        /* Ensure navbar doesn't glitch */
+        html[data-theme="dark"] .header_area {
+            background: #fff;
+        }
     </style>
 
     <!-- JSON-LD Structured Data for LocalBusiness / Hotel (Accurate data without invented ratings) -->
@@ -865,14 +829,12 @@ $og_image = preg_match('#^https?://#i', $og_image_raw) ? $og_image_raw : base_ur
     <link rel="stylesheet" href="<?php echo base_url('css/style.css?v=' . time()); ?>">
     <link rel="stylesheet" href="<?php echo base_url('css/responsive.css?v=' . time()); ?>">
     <style>
-        /* Force Absolute Green Theme (Overriding all Bootstrap Blues/Cyans/Yellows) */
-        .text-primary,
-        .text-info,
-        .text-warning {
-            color: #2e7d32 !important;
+        /* Force Absolute Green Theme (Overriding Bootstrap Blues/Cyans while keeping bright contrast) */
+        section:not(.header_area):not(.footer-area):not(.banner_area) {
+            background: transparent !important;
+            background-color: transparent !important;
         }
 
-        /* Force Absolute Green Theme (Overriding Bootstrap Blues/Cyans while keeping bright contrast) */
         .text-primary,
         .text-info {
             color: #4ade80 !important;
@@ -887,14 +849,6 @@ $og_image = preg_match('#^https?://#i', $og_image_raw) ? $og_image_raw : base_ur
         .bg-warning {
             background-color: #2e7d32 !important;
             color: #fff !important;
-        }
-
-        .badge-primary,
-        .badge-info,
-        .badge-warning {
-            background-color: #2e7d32 !important;
-            color: #fff !important;
-            border-color: #2e7d32 !important;
         }
 
         .badge-primary,
@@ -931,18 +885,10 @@ $og_image = preg_match('#^https?://#i', $og_image_raw) ? $og_image_raw : base_ur
         .badge.border,
         .badge-secondary,
         span[style*="#e9ecef"] {
-            background-color: rgba(255, 255, 255, 0.1) !important;
             background-color: rgba(255, 255, 255, 0.12) !important;
             backdrop-filter: blur(5px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
             border: 1px solid rgba(255, 255, 255, 0.22) !important;
             color: #ffffff !important;
-        }
-
-        .accomodation_area i.fa,
-        .dining_area i.fa,
-        .rules_area i.fa {
-            color: #2e7d32 !important;
         }
 
         .accomodation_area i.fa,

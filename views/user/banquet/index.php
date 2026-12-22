@@ -336,13 +336,11 @@ if (empty($waNumber)) {
                                     if (!empty($fac_trim)):
                                 ?>
                                         <div class="col-sm-6 mb-2">
-                                            <div class="d-flex align-items-center" style="color: rgba(255, 255, 255, 0.88); font-size: 14px;">
-                                                <i class="fa fa-dot-circle-o mr-2" style="color: #28a745; font-size: 13px;"></i>
-                                                <div class="d-flex align-items-start" style="color: rgba(255, 255, 255, 0.88); font-size: 14px;">
-                                                    <i class="fa fa-dot-circle-o mr-2 mt-1" style="color: #4ade80; font-size: 13px; flex-shrink: 0;"></i>
-                                                    <span><?php echo htmlspecialchars($fac_trim); ?></span>
-                                                </div>
+                                            <div class="d-flex align-items-start" style="color: rgba(255, 255, 255, 0.88); font-size: 14px;">
+                                                <i class="fa fa-dot-circle-o mr-2 mt-1" style="color: #4ade80; font-size: 13px; flex-shrink: 0;"></i>
+                                                <span><?php echo htmlspecialchars($fac_trim); ?></span>
                                             </div>
+                                        </div>
                                     <?php
                                     endif;
                                 endforeach;
