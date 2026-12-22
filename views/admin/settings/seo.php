@@ -146,54 +146,54 @@ $csrfToken = generate_csrf_token();
                         <input type="hidden" name="existing_og_image" value="<?php echo htmlspecialchars($editData['og_image']); ?>">
                     <?php endif; ?>
                     
-                    <div class="form-group">
-                        <label>Page Name (e.g., 'home', 'rooms', 'contact')</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Page Name (e.g., 'home', 'rooms', 'contact')</label>
                         <input type="text" class="form-control" name="page_name" value="<?php echo $editMode ? htmlspecialchars($editData['page_name']) : ''; ?>" required>
                     </div>
                     
                     <h6 class="mt-4 border-bottom pb-2">Meta Tags</h6>
-                    <div class="form-group">
-                        <label>Meta Title</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Meta Title</label>
                         <input type="text" class="form-control" name="meta_title" value="<?php echo $editMode ? htmlspecialchars($editData['meta_title']) : ''; ?>">
                     </div>
                     
-                    <div class="form-group">
-                        <label>Meta Description</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Meta Description</label>
                         <textarea class="form-control" name="meta_description" rows="3"><?php echo $editMode ? htmlspecialchars($editData['meta_description']) : ''; ?></textarea>
                     </div>
                     
-                    <div class="form-group">
-                        <label>Meta Keywords</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Meta Keywords</label>
                         <input type="text" class="form-control" name="meta_keywords" value="<?php echo $editMode ? htmlspecialchars($editData['meta_keywords']) : ''; ?>">
                     </div>
                     
-                    <div class="form-group">
-                        <label>Canonical URL</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Canonical URL</label>
                         <input type="url" class="form-control" name="canonical_url" value="<?php echo $editMode ? htmlspecialchars($editData['canonical_url']) : ''; ?>">
                     </div>
                     
                     <h6 class="mt-4 border-bottom pb-2">Open Graph (Facebook/Twitter)</h6>
-                    <div class="form-group">
-                        <label>OG Title</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">OG Title</label>
                         <input type="text" class="form-control" name="og_title" value="<?php echo $editMode ? htmlspecialchars($editData['og_title']) : ''; ?>">
                     </div>
                     
-                    <div class="form-group">
-                        <label>OG Description</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">OG Description</label>
                         <textarea class="form-control" name="og_description" rows="2"><?php echo $editMode ? htmlspecialchars($editData['og_description']) : ''; ?></textarea>
                     </div>
                     
-                    <div class="form-group">
-                        <label>OG Image</label>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">OG Image</label>
                         <?php if ($editMode && $editData['og_image']): ?>
                             <div class="mb-2">
-                                <img src="../<?php echo htmlspecialchars($editData['og_image']); ?>" height="60" alt="Current OG Image">
+                                <img src="../<?php echo htmlspecialchars($editData['og_image']); ?>" height="60" class="rounded border" alt="Current OG Image">
                             </div>
                         <?php endif; ?>
-                        <input type="file" class="form-control-file" name="og_image" accept=".jpg,.jpeg,.png,.webp">
+                        <input type="file" class="form-control" name="og_image" accept=".jpg,.jpeg,.png,.webp">
                     </div>
                     
-                    <button type="submit" class="btn btn-primary btn-block mt-4"><?php echo $editMode ? 'Update SEO' : 'Add SEO'; ?></button>
+                    <button type="submit" class="btn btn-primary w-100 mt-3"><?php echo $editMode ? 'Update SEO' : 'Add SEO'; ?></button>
                 </form>
             </div>
         </div>
@@ -204,26 +204,26 @@ $csrfToken = generate_csrf_token();
         <div class="card shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover align-middle mb-0">
                         <thead class="bg-light">
                             <tr>
                                 <th>Page</th>
                                 <th>Title / Description</th>
-                                <th>Actions</th>
+                                <th class="text-nowrap">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (count($seoPages) > 0): ?>
                                 <?php foreach ($seoPages as $page): ?>
                                 <tr>
-                                    <td><span class="badge badge-info"><?php echo htmlspecialchars($page['page_name']); ?></span></td>
+                                    <td><span class="badge bg-info text-dark"><?php echo htmlspecialchars($page['page_name']); ?></span></td>
                                     <td>
                                         <strong><?php echo htmlspecialchars($page['meta_title']); ?></strong><br>
                                         <small class="text-muted"><?php echo htmlspecialchars(substr($page['meta_description'], 0, 50)); ?>...</small>
                                     </td>
-                                    <td>
-                                        <a href="seo_settings.php?edit=<?php echo $page['id']; ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
-                                        <a href="seo_settings.php?action=delete&id=<?php echo $page['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete these SEO settings?');"><i class="fas fa-trash"></i></a>
+                                    <td class="text-nowrap">
+                                        <a href="seo_settings.php?edit=<?php echo $page['id']; ?>" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                        <a href="seo_settings.php?action=delete&id=<?php echo $page['id']; ?>" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete these SEO settings?');"><i class="bi bi-trash"></i></a>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

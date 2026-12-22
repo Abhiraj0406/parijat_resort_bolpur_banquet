@@ -26,6 +26,7 @@ header("Expires: 0");
     <!-- Local Third-Party Libraries -->
     <link rel="stylesheet" href="assets/libs/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css">
     
     <!-- Main Design System & Custom Stylesheet -->
     <link rel="stylesheet" href="assets/css/main.css">

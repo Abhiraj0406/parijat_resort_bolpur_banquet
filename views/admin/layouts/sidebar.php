@@ -112,9 +112,16 @@ if (isset($pdo)) {
             </li>
 
             <li class="pr-menu-item">
-                <a href="site_settings.php" class="pr-menu-link <?php echo in_array($currentPage, ['site_settings.php', 'seo_settings.php']) ? 'active' : ''; ?>">
+                <a href="site_settings.php" class="pr-menu-link <?php echo $currentPage == 'site_settings.php' ? 'active' : ''; ?>">
                     <i class="bi bi-gear"></i>
                     <span>Settings</span>
+                </a>
+            </li>
+
+            <li class="pr-menu-item">
+                <a href="seo_settings.php" class="pr-menu-link <?php echo $currentPage == 'seo_settings.php' ? 'active' : ''; ?>">
+                    <i class="bi bi-search"></i>
+                    <span>SEO &amp; Meta Tags</span>
                 </a>
             </li>
         </ul>

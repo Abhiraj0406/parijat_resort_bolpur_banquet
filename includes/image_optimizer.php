@@ -1,4 +1,5 @@
 <?php
+
 /**
  * includes/image_optimizer.php
  * Centralized Image Compression Loader & Storage Manager
@@ -17,7 +18,8 @@ require_once ROOT_PATH . '/image_compress/compressor.php';
  * @param string|null $imagePath Relative path stored in DB (e.g. 'uploads/gallery/abc.webp')
  * @return bool True if file was deleted or did not exist, false on error
  */
-function deleteUploadedImageFile(?string $imagePath): bool {
+function deleteUploadedImageFile(?string $imagePath): bool
+{
     if (empty($imagePath)) {
         return true;
     }

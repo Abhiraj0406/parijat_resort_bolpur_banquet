@@ -139,7 +139,7 @@ $pageUrl = "bookings.php?" . ($queryString ? $queryString . '&' : '');
                 <thead class="table-light">
                     <tr>
                         <th>Date Received</th>
-                        <th>Guest Info</th>
+                        <th style="min-width: 245px;">Guest Info</th>
                         <th>Room & AC Preference</th>
                         <th>Dates & Occupancy</th>
                         <th>Status</th>
@@ -167,7 +167,7 @@ $pageUrl = "bookings.php?" . ($queryString ? $queryString . '&' : '');
                                     <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $b['phone']); ?>" target="_blank" class="text-decoration-none small text-success"><i class="bi bi-whatsapp me-1"></i> <?php echo htmlspecialchars($b['phone']); ?></a><br>
                                 <?php endif; ?>
                                 <?php if (!empty($b['email']) && $b['email'] !== 'quick-booking@parijatresortbolpur.com'): ?>
-                                    <a href="mailto:<?php echo htmlspecialchars($b['email']); ?>" class="text-decoration-none small text-muted"><i class="bi bi-envelope me-1"></i> <?php echo htmlspecialchars($b['email']); ?></a>
+                                    <a href="mailto:<?php echo htmlspecialchars($b['email']); ?>" class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1 text-nowrap"><i class="bi bi-envelope flex-shrink-0"></i><span><?php echo htmlspecialchars($b['email']); ?></span></a>
                                 <?php endif; ?>
                             </td>
                             <td>
@@ -274,7 +274,7 @@ $pageUrl = "bookings.php?" . ($queryString ? $queryString . '&' : '');
             <nav>
                 <ul class="pagination justify-content-center mb-0">
                     <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>">
-                        <a class="page-link" href="<?php echo $pageUrl . 'page=' . ($page - 1); ?>">Previous</a>
+                        <a class="page-link" href="<?php echo $page <= 1 ? '#' : ($pageUrl . 'page=' . ($page - 1)); ?>"<?php echo $page <= 1 ? ' tabindex="-1" aria-disabled="true"' : ''; ?>>Previous</a>
                     </li>
                     <?php for ($i = 1; $i <= $totalPages; $i++): ?>
                     <li class="page-item <?php echo $i === $page ? 'active' : ''; ?>">
@@ -282,7 +282,7 @@ $pageUrl = "bookings.php?" . ($queryString ? $queryString . '&' : '');
                     </li>
                     <?php endfor; ?>
                     <li class="page-item <?php echo $page >= $totalPages ? 'disabled' : ''; ?>">
-                        <a class="page-link" href="<?php echo $pageUrl . 'page=' . ($page + 1); ?>">Next</a>
+                        <a class="page-link" href="<?php echo $page >= $totalPages ? '#' : ($pageUrl . 'page=' . ($page + 1)); ?>"<?php echo $page >= $totalPages ? ' tabindex="-1" aria-disabled="true"' : ''; ?>>Next</a>
                     </li>
                 </ul>
             </nav>

@@ -162,9 +162,22 @@ $csrfToken = generate_csrf_token();
                         </thead>
                         <tbody>
                             <?php if (count($amenities) > 0): ?>
-                                <?php foreach ($amenities as $a): ?>
+                                <?php foreach ($amenities as $a): 
+                                    $rawIcon = trim($a['icon_class'] ?? '');
+                                    $cleanIcon = trim(preg_replace('/^(bi\s+|fa\s+|fas\s+|far\s+)+/i', '', $rawIcon));
+                                    if ($cleanIcon === '') {
+                                        $iconHtml = '<i class="bi bi-star text-primary fs-5"></i>';
+                                    } elseif (stripos($cleanIcon, 'fa-') === 0) {
+                                        $iconHtml = '<i class="fa ' . htmlspecialchars($cleanIcon) . ' text-primary fs-5"></i>';
+                                    } else {
+                                        if (stripos($cleanIcon, 'bi-') !== 0) {
+                                            $cleanIcon = 'bi-' . $cleanIcon;
+                                        }
+                                        $iconHtml = '<i class="bi ' . htmlspecialchars($cleanIcon) . ' text-primary fs-5"></i>';
+                                    }
+                                ?>
                                 <tr>
-                                    <td><i class="bi <?php echo htmlspecialchars($a['icon_class']); ?> text-primary fs-5"></i></td>
+                                    <td><?php echo $iconHtml; ?></td>
                                     <td>
                                         <strong><?php echo htmlspecialchars($a['name']); ?></strong>
                                     </td>

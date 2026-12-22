@@ -17,15 +17,17 @@ $stats = [
 
 try {
     $stats['total_inquiries'] = (int)$pdo->query("SELECT COUNT(*) FROM booking_inquiries")->fetchColumn();
+} catch (Exception $e) {}
+try {
     $stats['confirmed_bookings'] = (int)$pdo->query("SELECT COUNT(*) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
-    $stats['total_revenue'] = (float)$pdo->query("SELECT COALESCE(SUM(estimated_total), 0) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
-    // Unique guests based on phone
+} catch (Exception $e) {}
+try {
     $stats['total_guests'] = (int)$pdo->query("SELECT COUNT(DISTINCT phone) FROM booking_inquiries WHERE phone != ''")->fetchColumn();
+} catch (Exception $e) {}
+try {
+    $stats['total_revenue'] = (float)$pdo->query("SELECT COALESCE(SUM(estimated_total), 0) FROM booking_inquiries WHERE status = 'confirmed'")->fetchColumn();
 } catch (Exception $e) {
-    $stats['total_inquiries'] = 0;
-    $stats['confirmed_bookings'] = 0;
     $stats['total_revenue'] = 0;
-    $stats['total_guests'] = 0;
 }
 
 
@@ -188,9 +190,9 @@ try {
             <div class="card-header bg-white py-3 border-bottom-0">
                 <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart text-primary me-2"></i> Inquiry Status</h5>
             </div>
-            <div class="card-body d-flex justify-content-center">
-                <div style="width: 80%;">
-                    <canvas id="statusChart"></canvas>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="width: 260px; height: 260px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="statusChart" width="260" height="260"></canvas>
                 </div>
             </div>
         </div>
@@ -275,7 +277,8 @@ document.addEventListener("DOMContentLoaded", function() {
             }]
         },
         options: {
-            responsive: true,
+            responsive: false,
+            maintainAspectRatio: true,
             plugins: {
                 legend: { position: 'bottom' }
             },

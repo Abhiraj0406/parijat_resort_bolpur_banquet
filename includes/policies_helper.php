@@ -30,20 +30,39 @@ function init_policy_categories_table(PDO $pdo): void {
             $pdo->exec("ALTER TABLE `policies` MODIFY COLUMN `type` VARCHAR(64) NOT NULL DEFAULT 'other'");
         } catch (Exception $e) {}
 
-        // Check if categories table is empty, seed defaults
+        // Check if categories table is empty, seed defaults; otherwise ensure any type used in policies exists
+        $defaultCategories = [
+            'checkin'      => ['slug' => 'checkin', 'name' => 'Check-In / Out', 'title' => 'Check-In & Check-Out Schedule', 'icon' => 'fa-clock-o', 'sort_order' => 1],
+            'dining'       => ['slug' => 'dining', 'name' => 'Dining & Food', 'title' => 'Dining, Restaurant Timings & Food Policies', 'icon' => 'fa-cutlery', 'sort_order' => 2],
+            'cancellation' => ['slug' => 'cancellation', 'name' => 'Cancellation', 'title' => 'Booking Deposit, Cancellation & Rescheduling', 'icon' => 'fa-credit-card', 'sort_order' => 3],
+            'stay'         => ['slug' => 'stay', 'name' => 'Occupancy & Stay', 'title' => 'Guest Occupancy, Extra Person & Visitors', 'icon' => 'fa-users', 'sort_order' => 4],
+            'pool'         => ['slug' => 'pool', 'name' => 'Swimming Pool', 'title' => 'Swimming Pool Guidelines', 'icon' => 'fa-tint', 'sort_order' => 5],
+            'other'        => ['slug' => 'other', 'name' => 'Housekeeping & General', 'title' => 'Housekeeping & General Regulations', 'icon' => 'fa-bed', 'sort_order' => 6]
+        ];
         $catCount = (int)$pdo->query("SELECT COUNT(*) FROM policy_categories")->fetchColumn();
         if ($catCount === 0) {
-            $defaultCategories = [
-                ['slug' => 'checkin', 'name' => 'Check-In / Out', 'title' => 'Check-In & Check-Out Schedule', 'icon' => 'fa-clock-o', 'sort_order' => 1],
-                ['slug' => 'dining', 'name' => 'Dining & Food', 'title' => 'Dining, Restaurant Timings & Food Policies', 'icon' => 'fa-cutlery', 'sort_order' => 2],
-                ['slug' => 'cancellation', 'name' => 'Cancellation', 'title' => 'Booking Deposit, Cancellation & Rescheduling', 'icon' => 'fa-credit-card', 'sort_order' => 3],
-                ['slug' => 'stay', 'name' => 'Occupancy & Stay', 'title' => 'Guest Occupancy, Extra Person & Visitors', 'icon' => 'fa-users', 'sort_order' => 4],
-                ['slug' => 'pool', 'name' => 'Swimming Pool', 'title' => 'Swimming Pool Guidelines', 'icon' => 'fa-tint', 'sort_order' => 5],
-                ['slug' => 'other', 'name' => 'Housekeeping & General', 'title' => 'Housekeeping & General Regulations', 'icon' => 'fa-bed', 'sort_order' => 6]
-            ];
             $stmt = $pdo->prepare("INSERT INTO policy_categories (slug, name, title, icon, sort_order) VALUES (:slug, :name, :title, :icon, :sort_order)");
             foreach ($defaultCategories as $c) {
                 $stmt->execute($c);
+            }
+        } else {
+            // Ensure any policy type already present in `policies` has a matching category row
+            $existingSlugs = array_map('strtolower', $pdo->query("SELECT slug FROM policy_categories")->fetchAll(PDO::FETCH_COLUMN));
+            $usedTypes = $pdo->query("SELECT DISTINCT type FROM policies WHERE type IS NOT NULL AND type != ''")->fetchAll(PDO::FETCH_COLUMN);
+            $insStmt = $pdo->prepare("INSERT IGNORE INTO policy_categories (slug, name, title, icon, sort_order) VALUES (:slug, :name, :title, :icon, :sort_order)");
+            foreach ($usedTypes as $ut) {
+                $slugLower = strtolower(trim((string)$ut));
+                if ($slugLower !== '' && !in_array($slugLower, $existingSlugs, true)) {
+                    $row = $defaultCategories[$slugLower] ?? [
+                        'slug'       => $slugLower,
+                        'name'       => ucfirst($slugLower),
+                        'title'      => ucfirst($slugLower),
+                        'icon'       => 'fa-shield',
+                        'sort_order' => 99
+                    ];
+                    $insStmt->execute($row);
+                    $existingSlugs[] = $slugLower;
+                }
             }
         }
     } catch (Exception $e) {}

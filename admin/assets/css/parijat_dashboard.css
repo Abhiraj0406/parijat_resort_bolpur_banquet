@@ -157,10 +157,18 @@ body {
 /* Sidebar Footer Art (Nature's Luxury) */
 .pr-sidebar-footer {
     margin-top: auto;
+    flex-shrink: 0;
     text-align: center;
-    padding-top: 1rem;
+    padding-top: 0.75rem;
     position: relative;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pr-sidebar-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    padding-bottom: 0.5rem;
 }
 
 .pr-footer-tagline-wrap {
@@ -566,9 +574,11 @@ body {
     font-weight: 600;
     color: #10774a;
     text-decoration: none;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.2rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .pr-view-all:hover {
@@ -606,6 +616,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.65rem;
     padding: 0.45rem 0;
     font-size: 0.8rem;
     border-bottom: 1px dashed #f0f4f1;
@@ -618,7 +629,9 @@ body {
 .pr-activity-time {
     font-weight: 600;
     color: #111d17;
-    width: 65px;
+    min-width: 68px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .pr-activity-guest {

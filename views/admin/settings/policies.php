@@ -97,7 +97,7 @@ $filterType = $_GET['filter_type'] ?? '';
 $querySql = "SELECT * FROM policies ";
 $params = [];
 if (!empty($filterType) && isset($categories[$filterType])) {
-    $querySql .= "WHERE type = :ft ";
+    $querySql .= "WHERE LOWER(type) = LOWER(:ft) ";
     $params[':ft'] = $filterType;
 }
 $querySql .= "ORDER BY id ASC";
@@ -111,7 +111,8 @@ $policyCounts = [];
 try {
     $countRows = $pdo->query("SELECT type, COUNT(*) as cnt FROM policies GROUP BY type")->fetchAll(PDO::FETCH_ASSOC);
     foreach ($countRows as $cr) {
-        $policyCounts[$cr['type']] = (int)$cr['cnt'];
+        $tKey = strtolower(trim((string)$cr['type']));
+        $policyCounts[$tKey] = ($policyCounts[$tKey] ?? 0) + (int)$cr['cnt'];
     }
 } catch (Exception $e) {}
 
@@ -315,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </thead>
                             <tbody>
                                 <?php foreach ($categories as $cSlug => $cat): 
-                                    $pCount = $policyCounts[$cSlug] ?? 0;
+                                    $pCount = $policyCounts[strtolower($cSlug)] ?? 0;
                                 ?>
                                 <tr>
                                     <td>
@@ -383,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </label>
                             <select class="form-select" name="type" required>
                                 <?php foreach ($categories as $catKey => $catInfo): ?>
-                                    <option value="<?php echo $catKey; ?>" <?php echo ($editMode && $editData['type'] == $catKey) ? 'selected' : ''; ?>>
+                                    <option value="<?php echo $catKey; ?>" <?php echo ($editMode && strtolower(trim((string)$editData['type'])) === strtolower((string)$catKey)) ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($catInfo['name']); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -453,7 +454,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         <tbody>
                             <?php if (count($policies) > 0): ?>
                                 <?php foreach ($policies as $idx => $pol): 
-                                    $catMeta = $categories[$pol['type']] ?? [
+                                    $polTypeKey = strtolower(trim((string)$pol['type']));
+                                    $catMeta = $categories[$pol['type']] ?? $categories[$polTypeKey] ?? [
                                         'name' => ucfirst($pol['type']),
                                         'admin_badge' => 'bg-secondary text-white'
                                     ];
